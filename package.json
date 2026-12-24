@@ -22,8 +22,8 @@
     "test": "vitest run",
     "sync": "bun scripts/sync/main.ts",
     "lighthouse": "lhci autorun",
-    "import:avatars": "bun scripts/avatars/import.ts",
-    "a11y": "bun scripts/a11y/run.ts"
+    "import:avatars": "node scripts/avatars/import.ts",
+    "a11y": "node scripts/a11y/run.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",

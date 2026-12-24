@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { AVATARS, buildAvatar } from "./avatars";
+import { AVATARS, buildAvatar } from "./avatars.ts";
 
 const OUT_DIR = fileURLToPath(new URL("../../src/assets/", import.meta.url));
 

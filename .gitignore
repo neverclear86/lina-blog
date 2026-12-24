@@ -38,3 +38,6 @@ pnpm-debug.log*
 
 # Build output, local state and generated types of cf
 .cloudflare/
+
+# direnv
+.direnv/

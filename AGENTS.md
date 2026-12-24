@@ -4,6 +4,8 @@
 
 ## 開発
 
+Bun と Node.js の版は `flake.nix` で決め、CI も同じ版を使う。direnv を使わないシェルでは、`nix develop --command <コマンド>` で実行する。
+
 dev サーバーは背景で立てる。
 
 ```

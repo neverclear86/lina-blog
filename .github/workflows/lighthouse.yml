@@ -6,16 +6,18 @@ on:
 permissions:
   contents: read
 
+# Every command runs with the Bun and Node.js of flake.nix.
+defaults:
+  run:
+    shell: nix develop --command bash -eo pipefail {0}
+
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - uses: oven-sh/setup-bun@v2
+      - uses: cachix/install-nix-action@v32
       - run: bun install --frozen-lockfile
       - run: bun run build
         env:
