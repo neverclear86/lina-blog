@@ -1,4 +1,4 @@
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 import { timingSafeEqual } from "hono/utils/buffer";
 import type { PublishEnv } from "./env";
 import { errorBody } from "./errors";
@@ -16,7 +16,7 @@ const PREFIX = "Bearer ";
  * missing secret never lets requests through. Both errors carry a body from `errorBody`, with
  * the code `unauthorized` or `misconfigured`.
  */
-export const requireBearerToken = createMiddleware<PublishEnv>(
+export const requireBearerToken = defineMiddleware<PublishEnv>(
   async (c, next) => {
     const secret = c.env?.PUBLISH_TOKEN;
     if (!secret) {
