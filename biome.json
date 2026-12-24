@@ -9,6 +9,7 @@
     "includes": [
       "**",
       "!!**/dist",
+      "!!**/.cloudflare",
       "!!.claude",
       "!!design",
       "!!public/favicon",

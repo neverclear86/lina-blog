@@ -66,11 +66,11 @@ Articles are published by a separate Worker (`workers/publish/`, also Hono).
 
 The tree names directories only, so that it does not repeat the comment at the top of each file. `src/test/readme-tree.test.ts` fails when the tree names a directory that does not exist or leaves out one that holds files; `src/content/blog/`, where the publishing Worker commits posts, is listed even while it is empty, and below `src/pages/<name>/` a directory is a part of a URL and is not listed.
 
-Pages are prerendered unless they export `prerender = false`. The Worker runs first only for `/` and `/api/*` (`assets.run_worker_first` in `wrangler.jsonc`); other static files are served from Workers Static Assets, and a `GET` for a path with no file gets `/404.html` (`src/pages/404.astro`) with status 404 without starting the Worker (`assets.not_found_handling`), so a page that exports `prerender = false` must also be added to `assets.run_worker_first`. `/` has no page: the route in `src/lib/server/api.ts` answers command-line clients such as curl (`src/lib/server/user-agent.ts`) with `text/plain`, and redirects other clients to `/en/` when `Accept-Language` prefers English over Japanese and to `/ja/` otherwise. The text is the text art `/ansi/color.txt`, a blank line and the text version `/text/en.txt` or `/text/ja.txt`, chosen by `Accept-Language` in the same way, which the Worker fetches through the `ASSETS` binding (`assets.binding` in `wrangler.jsonc`). Without the text art it is the text version alone; without the text version it is a short notice with the top page's URL and status 503. All three responses carry `Vary: User-Agent, Accept-Language`. Every response of `/` and `/api/*` also carries the security headers of Hono's `secureHeaders()`, added by middleware in `src/lib/server/api.ts`, because a `_headers` file applies to static assets only and not to responses from the Worker. `Content-Security-Policy` (`frame-ancestors 'none'` only), `X-Frame-Options`, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy` and `Strict-Transport-Security` take the values of the `/*` rule in `public/_headers`, and `src/lib/server/api.test.ts` checks that both agree; the other headers, such as `Cross-Origin-Opener-Policy`, keep Hono's defaults. Do not add `src/pages/index.astro`, because the adapter serves a prerendered page before the Hono app sees the request. Requests to `/` and `/api/*` go to the Hono app in `src/fetch.ts`, which serves the routes in `src/lib/server/api.ts`; a request that no route matches, such as `/api/nope` or a `POST` to `/`, gets the same 404 page from Astro's handlers. Astro calls that app with the request only, so `src/fetch.ts` passes the Worker's bindings and secrets (`env` from `cloudflare:workers`) to it.
+Pages are prerendered unless they export `prerender = false`. The Worker runs first only for `/` and `/api/*` (`assets.runWorkerFirst` in `cloudflare.config.ts`); other static files are served from Workers Static Assets, and a `GET` for a path with no file gets `/404.html` (`src/pages/404.astro`) with status 404 without starting the Worker (`assets.not_found_handling`), so a page that exports `prerender = false` must also be added to `assets.run_worker_first`. `/` has no page: the route in `src/lib/server/api.ts` answers command-line clients such as curl (`src/lib/server/user-agent.ts`) with `text/plain`, and redirects other clients to `/en/` when `Accept-Language` prefers English over Japanese and to `/ja/` otherwise. The text is the text art `/ansi/color.txt`, a blank line and the text version `/text/en.txt` or `/text/ja.txt`, chosen by `Accept-Language` in the same way, which the Worker fetches through the `ASSETS` binding (`ASSETS` in `cloudflare.config.ts`). Without the text art it is the text version alone; without the text version it is a short notice with the top page's URL and status 503. All three responses carry `Vary: User-Agent, Accept-Language`. Every response of `/` and `/api/*` also carries the security headers of Hono's `secureHeaders()`, added by middleware in `src/lib/server/api.ts`, because a `_headers` file applies to static assets only and not to responses from the Worker. `Content-Security-Policy` (`frame-ancestors 'none'` only), `X-Frame-Options`, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy` and `Strict-Transport-Security` take the values of the `/*` rule in `public/_headers`, and `src/lib/server/api.test.ts` checks that both agree; the other headers, such as `Cross-Origin-Opener-Policy`, keep Hono's defaults. Do not add `src/pages/index.astro`, because the adapter serves a prerendered page before the Hono app sees the request. Requests to `/` and `/api/*` go to the Hono app in `src/fetch.ts`, which serves the routes in `src/lib/server/api.ts`; a request that no route matches, such as `/api/nope` or a `POST` to `/`, gets the same 404 page from Astro's handlers. Astro calls that app with the request only, so `src/fetch.ts` passes the Worker's bindings and secrets (`env` from `cloudflare:workers`) to it.
 
 Pages that exist in every language go in `src/pages/[lang]/` and are generated once for each locale in `src/i18n/locales.ts` (`/ja/`, `/en/`); their UI strings come from `src/i18n/ui.ts`. Pages outside `[lang]/`, such as the Japanese-only blog under `/blog/`, have no language prefix. Astro's `i18n()` handler in `src/fetch.ts` is never reached, so `astro build` warns that the project does not call it; running it would answer 404 for those unprefixed paths. The layout links every page to the same path in the other locales (`src/i18n/paths.ts`); a page without a language prefix links to the other locale's top page. Every page also has a canonical link and hreflang alternates, as absolute URLs under `site` in `astro.config.mjs` (`canonicalUrl` and `alternateLinks` in `src/i18n/paths.ts`): a page under `[lang]/` lists itself in each locale and `x-default` pointing to `/`, and a page without a language prefix lists only itself, in Japanese.
 
-Blog posts are Markdown files in `src/content/blog/`, committed by the publishing Worker. Posts for checking how pages look go in `src/content/blog-dev/`: `astro dev` loads them into the same `blog` collection and checks them with the same schema. `astro build` leaves them out unless `LINA_DEV_PAGES=1` is set (see “CSS”); with it they reach `dist/` like other posts, in `/blog/`, the tag pages, their own pages `/blog/<slug>/`, the latest posts on the home page, `/rss.xml`, the text version and the OGP images `/og/blog/<slug>.png`, so that build is only for screenshots and is never deployed.
+Blog posts are Markdown files in `src/content/blog/`, committed by the publishing Worker. Posts for checking how pages look go in `src/content/blog-dev/`: `astro dev` loads them into the same `blog` collection and checks them with the same schema. `astro build` leaves them out unless `LINA_DEV_PAGES=1` is set (see “CSS”); with it they reach the build output like other posts, in `/blog/`, the tag pages, their own pages `/blog/<slug>/`, the latest posts on the home page, `/rss.xml`, the text version and the OGP images `/og/blog/<slug>.png`, so that build is only for screenshots and is never deployed.
 
 Whether a post is on Nostr is decided at build time from `src/content/published.json`, the published record that the publishing Worker writes (`docs/publish-api.md`): a post is on Nostr when the record has an entry for its slug whose `hash` is not `null`. `astro.config.mjs` reads the record in Node and exports the slugs as the virtual module `virtual:lina-published-slugs`, which pages can import; `isNostrPublished` in `src/lib/blog/published-articles.ts` looks a slug up. The page of a post that is on Nostr has the link `nostr ↗` (`mirror`) in the row of the date and the author, to its article on njump, `https://njump.me/<naddr>` (`nostrArticleUrl` in `src/lib/blog/nostr-address.ts`, with the npub of `src/lib/profile-links.ts`), which opens in a new tab. A missing file means that no post is on Nostr, and a record in another form fails the build. The sample posts have their own record, `src/content/blog-dev/published.json`, read only when the sample posts are: `dev-preview-sample` is on Nostr, `dev-preview-newer` has an entry with `hash: null`, and the other sample posts have no entry. A change to a record is picked up by restarting `astro dev`.
 
@@ -79,11 +79,11 @@ Markdown is rendered by Sätteri with the plugins in `src/markdown/`. `/dev/mark
 `astro build` also writes the text version of the site for command-line clients to `/text/ja.txt` and `/text/en.txt` (`src/pages/text/[lang].txt.ts`, built by `src/lib/text-site.ts`): the about text, the five latest posts, the profile links and how to get in touch (the contact form and a DM on Twitter (self-proclaimed X)), with every line in 80 terminal columns. The profile links come from `src/lib/profile-links.ts`, which `/llms.txt`, the sections of the top page, the links column of the site footer and the contact page use as well.
 
 Unit tests (`*.test.ts` next to the code) cover logic such as the Hono routes, the blog frontmatter schema, the RSS items and the Markdown plugins; `src/lib/server/api.ts` and
-`workers/publish/src/app.ts` are tested with `app.request()`, and the plugins in `src/markdown/` with Sätteri's `markdownToHtml()`. `src/test/css-source.ts` reads the CSS of a `.css` file or of the `<style>` of an `.astro` file as rules with their `@media` and `@supports` conditions (`parseCss` and the other functions), so that a test can ask which rules set a property under which condition instead of matching the text of the CSS. Pages are checked by eye instead. What still moves under `prefers-reduced-motion: reduce` is measured in a browser: `node scripts/audit/reduced-motion.mjs --root . --port 4612` uses Playwright's Chromium (`bunx playwright install chromium` if it is not installed yet) and serves `dist/` without building it, so run `bun run build` first. It opens every page in `dist/client` but the top pages, whose stage still fades between its sections, and `/404` at 1440px and 390px in both themes, counts the running animations and transitions after the page opens, a Tab, hovers, a scroll and clicks, and exits with 1 when any is left (build with `LINA_DEV_PAGES=1` to include the sample posts and the dev pages); `--motion no-preference` only lists them. `src/styles/reduced-motion.test.ts` fails when a rule outside `@media (prefers-reduced-motion: reduce)` in a `.css` file or in a `<style>` element of an `.astro` file under `src/`, except the stage (see “The stage”), sets `transition` or a `transition-*` property to a value other than `none`, and one of its selectors is in no rule after it in the same source that is directly in `@media (prefers-reduced-motion: reduce)` and sets `transition: none`. `node scripts/audit/external-links.mjs dist/client` reads every HTML file in headless Chromium and exits with 1 when a link to another host lacks `target="_blank"`, `rel="noopener"` or the note that says it opens in a new tab, or when a link on the site has `target="_blank"` or the note; `--skip <css>` leaves out the links inside the elements it matches. It does not run in CI.
+`workers/publish/src/app.ts` are tested with `app.request()`, and the plugins in `src/markdown/` with Sätteri's `markdownToHtml()`. `src/test/css-source.ts` reads the CSS of a `.css` file or of the `<style>` of an `.astro` file as rules with their `@media` and `@supports` conditions (`parseCss` and the other functions), so that a test can ask which rules set a property under which condition instead of matching the text of the CSS. Pages are checked by eye instead. What still moves under `prefers-reduced-motion: reduce` is measured in a browser: `node scripts/audit/reduced-motion.mjs --root . --port 4612` uses Playwright's Chromium (`bunx playwright install chromium` if it is not installed yet) and serves the build without building it again, so run `bun run build` first. It opens every page in `dist/client` but the top pages, whose stage still fades between its sections, and `/404` at 1440px and 390px in both themes, counts the running animations and transitions after the page opens, a Tab, hovers, a scroll and clicks, and exits with 1 when any is left (build with `LINA_DEV_PAGES=1` to include the sample posts and the dev pages); `--motion no-preference` only lists them. `src/styles/reduced-motion.test.ts` fails when a rule outside `@media (prefers-reduced-motion: reduce)` in a `.css` file or in a `<style>` element of an `.astro` file under `src/`, except the stage (see “The stage”), sets `transition` or a `transition-*` property to a value other than `none`, and one of its selectors is in no rule after it in the same source that is directly in `@media (prefers-reduced-motion: reduce)` and sets `transition: none`. `node scripts/audit/external-links.mjs` reads every HTML file in headless Chromium and exits with 1 when a link to another host lacks `target="_blank"`, `rel="noopener"` or the note that says it opens in a new tab, or when a link on the site has `target="_blank"` or the note; `--skip <css>` leaves out the links inside the elements it matches. It does not run in CI.
 
 Colors are tested the same way. `src/styles/tokens.test.ts` checks that the plan A tokens have the values of the design, that every foreground and background token pair used for text (a translucent background is laid over each fill that can come under it) reaches 4.5:1 (WCAG AA) in both themes, that the text of the stage reaches it on the grounds of the stage, and that 3:1 is reached by `--focus-ring` on the page backgrounds, every diff bar of a code block on its line and the focus ring of a code block on `--code`, and `src/styles/hardcoded-colors.test.ts` fails when a color value (`#rrggbb`, `rgb()`, `hsl()` and the like) is written in a `.css` file other than `src/styles/tokens.css`, or in a `<style>` element or a `style`, `fill`, `stroke`, `stop-color` or `color` attribute of an `.astro` file. Use the tokens (`var(--text)` and so on) instead; inline SVG takes `currentColor`. `src/styles/token-references.test.ts` fails when a `var(--name)` without a fallback in an `.astro`, `.css` or `.ts` file under `src/` reads a custom property that no file under `src/` defines (`--font-body`, `--font-mono-latin` and `--font-stage`, which the Fonts API defines, count as defined), because a browser does not report such a read and the property falls back to its inherited or initial value.
 
-`bun run a11y` audits the built site in headless Chromium: every page of `dist/client/` at 1440px and 390px in both themes. It fails on an axe result with `serious` or `critical` impact or any `color-contrast` result. Axe cannot decide the contrast of some text, for example over a gradient, an image, a pseudo-element or another element, so `scripts/a11y/run.ts` measures that text on a screenshot with the glyphs hidden and fails under 4.5:1 (3:1 for large text). Run `LINA_DEV_PAGES=1 bun run build` first to include the posts and the dev pages; it does not run in CI. It opens the pages without their Content Security Policy (Playwright's `bypassCSP`), which would block the style tag that hides the glyphs for the contrast check. Pass paths, `--widths` or `--themes` to narrow it.
+`bun run a11y` audits the built site in headless Chromium: every page of the build at 1440px and 390px in both themes. It fails on an axe result with `serious` or `critical` impact or any `color-contrast` result. Axe cannot decide the contrast of some text, for example over a gradient, an image, a pseudo-element or another element, so `scripts/a11y/run.ts` measures that text on a screenshot with the glyphs hidden and fails under 4.5:1 (3:1 for large text). Run `LINA_DEV_PAGES=1 bun run build` first to include the posts and the dev pages; it does not run in CI. It opens the pages without their Content Security Policy (Playwright's `bypassCSP`), which would block the style tag that hides the glyphs for the contrast check. Pass paths, `--widths` or `--themes` to narrow it.
 
 ## 🎨 CSS
 
@@ -130,7 +130,7 @@ A container query (`@container` in `ContactForm.astro`) switches on the width of
 | `1280px` | The title and the end of an article lose the rules for the narrower widths |
 
 `src/dev/components.astro` shows the plan A styles and the components on one page, with a file for each section in `src/dev/sections/` and the data of the samples in `src/dev/samples.ts`, and `src/dev/markdown.astro` shows `src/markdown/sample.md` the way articles are rendered.
-`astro dev` serves them at `/dev/components/` and `/dev/markdown/`, and `astro build` leaves them out of `dist/` unless `LINA_DEV_PAGES=1` is set.
+`astro dev` serves them at `/dev/components/` and `/dev/markdown/`, and `astro build` leaves them out of the build unless `LINA_DEV_PAGES=1` is set.
 Add `?theme=dark` or `?theme=light` to the URL of `/dev/components/` to see that theme whatever is saved.
 To check them in a build, run `LINA_DEV_PAGES=1 bun run build`.
 That build also loads the posts in `src/content/blog-dev/` (see “Project Structure”), so pages that list posts, such as `/blog/`, and the page of a post, such as `/blog/dev-preview-sample/` with an older and a newer post beside it, can be checked with posts in them.
@@ -201,7 +201,7 @@ The files that the Fonts API downloads are WOFF2 split into unicode-range chunks
 renderers such as Satori cannot read. `src/lib/og/og-font.ts` downloads Zen Kaku Gothic New 900, the
 weight of the headings, and JetBrains Mono 400 and 700, the weights of the labels, as one
 TrueType file each from the same Google Fonts CSS API, in Node. Nothing is written to the
-repository or to `dist/`.
+repository or to the build output.
 
 ## 🖼️ Images and caching
 
@@ -221,7 +221,7 @@ Satori and sharp, in Node: the ink ground and grid of plan A in the dark colors 
 also has a "PR" chip and a row with the sponsor's name. A title is cut after three lines with an
 ellipsis, and a sponsor's name after one.
 
-`astro build` writes an OGP image for every post to `dist/client/og/`, at `/og/blog/<slug>.png`
+`astro build` writes an OGP image for every post to `og/` in the build output, at `/og/blog/<slug>.png`
 (`src/lib/og/og-pages.ts` gives the paths and what each image says). They are drawn in Node, because
 sharp cannot be loaded in workerd, where the pages are prerendered. The endpoint
 `src/pages/og/images.json.ts` lists the images, and the `ogImages()` integration in
@@ -234,7 +234,7 @@ The avatar `src/assets/main-visual.webp` is turned into text art for terminals. 
 Vite plugin in `astro.config.mjs` calls `decodeAnsiArtSource()` in
 `src/lib/ansi-art/ansi-art-source.ts`, which resizes it with sharp to 80 pixels wide, and the
 endpoints in `src/pages/ansi/` are prerendered to `/ansi/color.txt` (24-bit color) and
-`/ansi/plain.txt` (no escape sequences) in `dist/client/`. The figure is centred in a transparent
+`/ansi/plain.txt` (no escape sequences) in the build output. The figure is centred in a transparent
 frame, so it is indented by blank cells. Every line fits in 80 columns.
 
 The avatars of the character are cut from v2.1, a set of transparent PNGs of 2160 × 3840,
@@ -249,14 +249,14 @@ commit. The output is the same on every run. A component that shows one passes `
 it is shown at, at 1x and 2x, as `widths`, and the matching `sizes`, as `ArticleEnd.astro` does.
 
 Every file whose name carries a content hash, images and fonts included, is written to
-`/_astro/`. `astro build` copies `public/_headers` to `dist/client/_headers`, and the
+`/_astro/`. `astro build` copies `public/_headers` to the build output, and the
 Cloudflare adapter puts its `/_astro/*` rule before the rules of that file. `public/_headers`
 sets the security headers on `/*` (see Project Structure) and `Cache-Control` on the `.bin` files of `/stage/`; every
 other `Cache-Control` comes from the adapter's rule and from the Workers Static Assets default.
 
 | Path        | `Cache-Control`                         | Set by                                  |
 | :---------- | :-------------------------------------- | :-------------------------------------- |
-| `/_astro/*` | `public, max-age=31536000, immutable`   | The Cloudflare adapter (`dist/client/_headers`) |
+| `/_astro/*` | `public, max-age=31536000, immutable`   | The Cloudflare adapter (`_headers` in the build output) |
 | `/stage/films/*`, `/stage/rigs/*`, `/stage/type.bin` | `public, max-age=604800, stale-while-revalidate=31536000` | `public/_headers` |
 | HTML pages  | `public, max-age=0, must-revalidate`    | The Workers Static Assets default (with an `ETag`) |
 | `/favicon/*`, `/stage/*.jpg` | `public, max-age=0, must-revalidate`   | The Workers Static Assets default (with an `ETag`) |
@@ -293,7 +293,7 @@ Before the site goes public, open the `ikili.pro` zone in the Cloudflare dashboa
 1. Security > Settings, filtered by "Bot traffic": turn off "Set your preference to block training in robots.txt" (managed robots.txt, which prepends rules that disallow AI crawlers to `/robots.txt`). See https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/.
 2. On the same page, allow every category in "Configure AI bot policies", and turn off the older "Block AI bots" if it is still shown (https://developers.cloudflare.com/bots/additional-configurations/block-ai-bots/).
 3. In AI Crawl Control, set the action of every crawler that shows Block to Allow (https://developers.cloudflare.com/ai-crawl-control/features/manage-ai-crawlers/).
-4. Check that `curl -fsS https://ikili.pro/robots.txt` prints the same text as `dist/client/robots.txt`.
+4. Check that `curl -fsS https://ikili.pro/robots.txt` prints the same text as `robots.txt` in the build output.
 
 ## 🔒 Content Security Policy
 
@@ -325,7 +325,7 @@ instead.
 the `Content-Security-Policy` header, which holds nothing else. The header and the `<meta>`
 therefore never need the same hashes.
 
-To check the policy, run `bun run preview:wrangler` and open the pages: the console of the browser
+To check the policy, run `bun run preview:worker` and open the pages: the console of the browser
 lists the violations. Turnstile loads only when focus first enters the contact form or at the first
 submission, so opening the page does not load it.
 
@@ -337,17 +337,17 @@ All commands are run from the root of the project, from a terminal:
 | :-------------------- | :-------------------------------------------------- |
 | `bun install`         | Installs dependencies                               |
 | `bun dev`             | Starts local dev server at `localhost:4321`         |
-| `bun run build`       | Builds the site to `./dist/`                        |
+| `bun run build`       | Builds the site to `.cloudflare/output/v1/`         |
 | `bun preview`         | Previews the build locally in `workerd`             |
-| `bun run preview:wrangler` | Builds, then serves the Worker with `wrangler dev` |
-| `bun run dev:publish` | Serves the publish Worker with `wrangler dev` (secret from `workers/publish/.dev.vars`) |
+| `bun run preview:worker` | Builds, then serves the built Worker with `astro preview` |
+| `bun run dev:publish` | Serves the publish Worker with `cf dev` (secret from `workers/publish/.dev.vars`) |
 | `bun run format`      | Formats files with Biome                            |
 | `bun run lint`        | Lints files with Biome                              |
 | `bun run check`       | Runs Biome formatting, lint and import checks       |
 | `bun run test`        | Runs unit tests with Vitest                         |
 | `bun run sync -- --vault <path>` | Syncs the Vault's articles to the publish Worker (`PUBLISH_URL`, `PUBLISH_TOKEN`); `--dry-run` only compares |
-| `bun run a11y [path...]` | Audits `dist/client/` with axe and a contrast check (build with `LINA_DEV_PAGES=1` first) |
-| `bun run lighthouse`  | Measures four pages of `./dist/` with Lighthouse CI (see "CI and deployment") |
+| `bun run a11y [path...]` | Audits the build with axe and a contrast check (build with `LINA_DEV_PAGES=1` first) |
+| `bun run lighthouse`  | Measures four pages of the build with Lighthouse CI (see "CI and deployment") |
 | `bun run import:avatars <dir>` | Makes the four avatar images in `src/assets/` from the v2.1 originals in `<dir>` |
 | `bun astro ...`       | Runs CLI commands like `astro add`, `astro check`   |
 
@@ -374,18 +374,18 @@ GitHub Actions runs four workflows:
 - `.github/workflows/ci.yml` runs on every pull request: `biome ci`, `astro check`, `bun run test` and `bun run build`.
 - `.github/workflows/lighthouse.yml` runs on every pull request: it builds the site with
   `LINA_DEV_PAGES=1`, measures `/ja/`, `/en/`, `/blog/` and `/blog/dev-preview-sample/` served
-  by `wrangler dev` with Lighthouse CI as mobile (three runs each, set in `lighthouserc.cjs`) and
+  by `astro preview` with Lighthouse CI as mobile (three runs each, set in `lighthouserc.cjs`) and
   writes the scores of Performance, Accessibility, Best Practices and SEO to the job summary
   (Actions > the run > Summary). A Performance score under the page's target in
   `lighthouserc.cjs` fails the job: the target of `/blog/` is 95 and those of `/ja/`, `/en/` and
   `/blog/dev-preview-sample/` are lower. A score of another category under 95 only makes a
   warning in the log.
-- `.github/workflows/deploy.yml` builds the site and runs `wrangler deploy`. For now it only runs when started manually (Actions > Deploy > Run workflow); it will run on every push to `main` once the site is ready to go public. A running deploy always finishes; if several runs are queued meanwhile, only the latest waiting run is kept.
-- `.github/workflows/deploy-publish.yml` runs `wrangler deploy` for the publish Worker in
+- `.github/workflows/deploy.yml` builds the site and runs `cf deploy --prebuilt`. For now it only runs when started manually (Actions > Deploy > Run workflow); it will run on every push to `main` once the site is ready to go public. A running deploy always finishes; if several runs are queued meanwhile, only the latest waiting run is kept.
+- `.github/workflows/deploy-publish.yml` runs `cf deploy` for the publish Worker in
   `workers/publish/`. Like the site deploy, it only runs when started manually for now (Actions >
   Deploy publish Worker > Run workflow).
 
-Until then, check the Worker locally with `bun run preview:wrangler`, which builds the site and serves `dist/` with `wrangler dev` (static pages, `/api/*` and the other Hono routes).
+Until then, check the Worker locally with `bun run preview:worker`, which builds the site and serves it with `astro preview` at `localhost:4321` (static pages, `/api/*` and the other Hono routes).
 
 Check the publish Worker locally by copying `workers/publish/.dev.vars.example` to
 `workers/publish/.dev.vars` and running `bun run dev:publish`. Every route needs
@@ -394,8 +394,8 @@ Check the publish Worker locally by copying `workers/publish/.dev.vars.example` 
 without GitHub, add `GITHUB_API_URL=http://127.0.0.1:<port>` to `.dev.vars` and serve a
 directory with `python3 -m http.server <port>`: the list is empty until the directory has
 `repos/neverclear86/lina-blog/contents/src/content/published.json`.
-`HEAD` and `PUT /images/<sha256>.<ext>` use a local R2 bucket that `wrangler dev` keeps in
-`workers/publish/.wrangler/state`.
+`HEAD` and `PUT /images/<sha256>.<ext>` use a local R2 bucket that `cf dev` keeps in
+`workers/publish/.cloudflare/state`.
 `PUT /articles/<slug>` checks the article, looks up its `image:` references in that bucket,
 commits the article and `src/content/published.json` to `main` with `GITHUB_TOKEN`, and posts
 its Nostr event signed by the bunker of `NOSTR_BUNKER_URL`; with `.dev.vars.example` no bunker
@@ -413,8 +413,7 @@ alone GitHub answers 401 (`step: "record"`); with a mock at `GITHUB_API_URL` tha
 reading the record.
 
 Run Lighthouse CI locally with `LINA_DEV_PAGES=1 bun run build` and then `bun run lighthouse`,
-which starts `wrangler dev` itself (on port 4321, or on `LHCI_PORT`; the inspector uses the next
-port) and keeps the reports in `.lighthouseci/`, which git ignores. Set `CHROME_PATH` if Chrome
+which starts `astro preview` itself (on port 4321, or on `LHCI_PORT`) and keeps the reports in `.lighthouseci/`, which git ignores. Set `CHROME_PATH` if Chrome
 is not found.
 `bun scripts/lighthouse/report.ts` prints the table that the workflow writes to the job summary.
 
@@ -430,18 +429,18 @@ Both deploy workflows need the same two repository secrets:
    ```
 
 The publish Worker also needs four secrets on Cloudflare, each set once: its shared secret
-(`bunx wrangler secret put PUBLISH_TOKEN -c workers/publish/wrangler.jsonc`), a GitHub token
+(`bunx cf workers secrets update PUBLISH_TOKEN --worker lina-blog-publish`), a GitHub token
 with read and write access to the contents of this repository and of `neverclear86/zenn-contents`
 (fine-grained: "Contents: Read and write" on both)
-(`bunx wrangler secret put GITHUB_TOKEN -c workers/publish/wrangler.jsonc`), the private key
+(`bunx cf workers secrets update GITHUB_TOKEN --worker lina-blog-publish`), the private key
 (64 hex digits) of its NIP-46 client
-(`bunx wrangler secret put NOSTR_CLIENT_KEY -c workers/publish/wrangler.jsonc`), and the bunker
+(`bunx cf workers secrets update NOSTR_CLIENT_KEY --worker lina-blog-publish`), and the bunker
 URL issued by nostr-no-su, `bunker://<pubkey>?relay=...&secret=...`, which contains a secret and
 is never committed
-(`bunx wrangler secret put NOSTR_BUNKER_URL -c workers/publish/wrangler.jsonc`).
+(`bunx cf workers secrets update NOSTR_BUNKER_URL --worker lina-blog-publish`).
 
 It also stores images in the R2 bucket `lina-blog-images`, created once with
-`bunx wrangler r2 bucket create lina-blog-images`. Connect `img.ikili.pro` to the bucket as a
+`bunx cf r2 buckets create --name lina-blog-images`. Connect `img.ikili.pro` to the bucket as a
 custom domain (R2 > lina-blog-images > Settings > Custom Domains) and leave the `r2.dev` URL
 disabled; it is rate-limited and meant for development.
 
@@ -449,8 +448,8 @@ disabled; it is rate-limited and meant for development.
 
 `src/lib/contact/turnstile.ts` checks Turnstile tokens with Cloudflare's siteverify API. The secret key is a Worker secret named `TURNSTILE_SECRET_KEY` and is never committed:
 
-- In production, register it with `bunx wrangler secret put TURNSTILE_SECRET_KEY`.
-- Locally, put it in `.dev.vars` at the root of the repository (ignored by git). `wrangler dev`, which `bun run preview:wrangler` runs, reads it and prints `Using secrets defined in .dev.vars` on startup.
+- In production, register it with `bunx cf workers secrets update TURNSTILE_SECRET_KEY --worker lina-blog`.
+- Locally, put it in `.dev.vars` at the root of the repository (ignored by git). `bun run preview:worker` reads it.
 
 The contact form (`src/components/contact/ContactForm.astro`) renders the widget with the site key `TURNSTILE_SITE_KEY`, a public variable declared with `astro:env` in `astro.config.mjs`. Pages are prerendered, so `astro build` reads it from the environment or from `.env` at the root of the repository (ignored by git), not from `.dev.vars`. Without it the build uses Cloudflare's test site key `1x00000000000000000000AA`, whose widget always passes with the dummy token `XXXX.DUMMY.TOKEN.XXXX`. A production secret key rejects that token, so a production build must set the real site key.
 
@@ -482,23 +481,23 @@ To check a test key through the contact form route, see the `curl` example in "C
 ## 📧 Contact notifications
 
 `POST /api/contact` (`src/lib/server/api.ts`) sends the contact form notification to the site owner
-through the `CONTACT_MAIL` binding (`send_email` in `wrangler.jsonc`). The recipient address is
+through the `CONTACT_MAIL` binding (`bindings.sendEmail` in `cloudflare.config.ts`). The recipient address is
 kept out of the repository and is given as the `CONTACT_MAIL_TO` secret.
 
 1. In the Cloudflare dashboard, enable Email Routing for `ikili.pro`. A Worker can only send
    from an address on a domain with Email Routing enabled; the sender is `noreply@ikili.pro`,
-   the only address in `allowed_sender_addresses`.
+   the only address in `allowedSenderAddresses`.
 2. In Email Routing > Destination addresses, add the recipient address and open the link in the
    verification mail. The binding only sends to verified destination addresses.
 3. Register the recipient as a Worker secret:
 
    ```sh
-   bunx wrangler secret put CONTACT_MAIL_TO
+   bunx cf workers secrets update CONTACT_MAIL_TO --worker lina-blog
    ```
 
 For local checks, put the address in `.dev.vars` at the repository root (ignored by Git), next
 to a Turnstile test secret key (see "Turnstile" above).
-`wrangler dev` (`bun run preview:wrangler`) reads it and does not deliver the mail:
+`bun run preview:worker` reads it and does not deliver the mail:
 
 ```sh
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
@@ -517,11 +516,11 @@ answers with JSON:
 | 500 | `{"ok":false,"error":"failed"}` | A secret is not set, or sending failed |
 | 503 | `{"ok":false,"error":"failed"}` | siteverify could not be reached |
 
-With the `.dev.vars` above, this request answers 200 and `wrangler dev` prints the mail instead
+With the `.dev.vars` above, this request answers 200 and the server prints the mail instead
 of sending it. With `TURNSTILE_SECRET_KEY=2x0000000000000000000000000000000AA` it answers 403:
 
 ```sh
-curl -sS -X POST http://localhost:8787/api/contact -F kind=work -F name=Lina \
+curl -sS -X POST http://localhost:4321/api/contact -F kind=work -F name=Lina \
   -F email=you@example.com -F message=Hello -F cf-turnstile-response=XXXX.DUMMY.TOKEN.XXXX
 ```
 
@@ -546,7 +545,7 @@ video is on the page a few minutes after it came out. The feed also lists Shorts
 titles that `--font-stage` does not have, for each weight, as a small font from Google Fonts; it is
 empty as long as the videos are those of the build.
 
-Workers Caching (`cache` in `wrangler.jsonc`) is not used for this: it would also bill the requests
+Workers Caching (`cache` in `cloudflare.config.ts`) is not used for this: it would also bill the requests
 for static files, which are free without it.
 
 ## 📚 Docs

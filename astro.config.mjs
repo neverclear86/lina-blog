@@ -227,13 +227,13 @@ const inlineHash = (source) =>
   );
 
 /**
- * Writes the OGP images to `dist/client/og/` when the build is done.
+ * Writes the OGP images to `og/` in the build output when the build is done.
  *
  * The images are drawn here, in Node, because sharp cannot be loaded in workerd, where the pages
  * are prerendered. `astro:content` cannot be imported in this file, so the endpoint
  * `src/pages/og/images.json.ts`, which is prerendered with the pages, lists the images
- * (`ogImagePages` in `src/lib/og/og-pages.ts`) in `dist/client/og/images.json`. This hook draws each
- * image of the list with the fonts of `loadOgFonts`, writes it to its path in `dist/client/` and
+ * (`ogImagePages` in `src/lib/og/og-pages.ts`) in `og/images.json` there. This hook draws each
+ * image of the list with the fonts of `loadOgFonts`, writes it to its path in the build output and
  * deletes the list, so Workers Static Assets does not serve it. A missing list, or a font that
  * cannot be downloaded, fails the build.
  * @returns {import('astro').AstroIntegration}

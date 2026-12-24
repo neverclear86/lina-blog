@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures what still moves under `prefers-reduced-motion`. Serves a built worktree (dist/ must
+// Measures what still moves under `prefers-reduced-motion`. Serves a built worktree (the build must
 // exist) with `astro preview` and opens every page in headless Chromium through Playwright.
 // At each page, width and theme it lists the animations and transitions whose `playState` is
 // `running` (`document.getAnimations()`), sampled 60ms after each of these steps: the page opens,
@@ -13,7 +13,7 @@
 // With --motion no-preference it only reports, and a list that is not empty shows that the
 // measurement sees the motion of the pages.
 //
-// The pages are every index.html under dist/client and /404, unless paths are given, without the
+// The pages are every index.html of the build and /404, unless paths are given, without the
 // top pages: with reduced motion their stage still fades from one section to the next instead of
 // cutting (src/stage/), which this script would report. The sample posts of src/content/blog-dev/
 // and the /dev/* pages exist only in a build with `LINA_DEV_PAGES=1`.
@@ -74,10 +74,10 @@ const port = Number(values.port);
 const widths = values.widths.split(",").map(Number);
 const themes = values.themes.split(",");
 const base = `http://127.0.0.1:${port}`;
-const client = join(root, "dist", "client");
+const client = join(root, ".cloudflare/output/v1/workers/default/assets");
 
 if (!existsSync(client)) {
-  console.error(`dist/client not found. run bun run build in ${root} first`);
+  console.error(`No build output. run bun run build in ${root} first`);
   process.exit(1);
 }
 

@@ -1,5 +1,6 @@
+import { bindings } from "cf/config";
 import { describe, expect, it } from "vitest";
-import { experimental_readRawConfig } from "wrangler";
+import config from "../../../cloudflare.config";
 import {
   buildContactMail,
   CONTACT_MAIL_FROM,
@@ -71,12 +72,9 @@ describe("buildContactMail", () => {
     },
   );
 
-  it("wrangler.jsonc の CONTACT_MAIL バインディングが送信元を CONTACT_MAIL_FROM だけに許す", () => {
-    const { rawConfig } = experimental_readRawConfig({
-      config: "wrangler.jsonc",
-    });
-    expect(rawConfig.send_email).toEqual([
-      { name: "CONTACT_MAIL", allowed_sender_addresses: [CONTACT_MAIL_FROM] },
-    ]);
+  it("cloudflare.config.ts の CONTACT_MAIL バインディングが送信元を CONTACT_MAIL_FROM だけに許す", () => {
+    expect(config.worker.env.CONTACT_MAIL).toEqual(
+      bindings.sendEmail({ allowedSenderAddresses: [CONTACT_MAIL_FROM] }),
+    );
   });
 });

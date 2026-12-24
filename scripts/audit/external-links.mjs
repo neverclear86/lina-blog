@@ -7,7 +7,7 @@
 // Prints one JSON line per file, {file, links, external, problems}, where a problem is
 // "<kind> <href> <name>" with the kind no-target, target-inside, no-noopener, no-note or
 // note-inside, then `external-links: ok` (exit 0) or `external-links: FAILED <n> problems` (exit 1).
-// Usage: node scripts/audit/external-links.mjs [--skip <css>] <dist/client>
+// Usage: node scripts/audit/external-links.mjs [--skip <css>] <assets>
 //   --skip <css>  leaves out the links inside the elements this selector matches
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -21,7 +21,9 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: { skip: { type: "string" } },
 });
-const root = resolve(positionals[0] ?? "dist/client");
+const root = resolve(
+  positionals[0] ?? ".cloudflare/output/v1/workers/default/assets",
+);
 const files = readdirSync(root, { recursive: true, encoding: "utf8" })
   .filter((file) => file.endsWith(".html"))
   .sort();

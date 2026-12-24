@@ -1,6 +1,9 @@
 {
   "name": "lina-blog",
   "type": "module",
+  "workspaces": [
+    "workers/publish"
+  ],
   "version": "0.0.1",
   "engines": {
     "node": ">=22.23.4"
@@ -9,8 +12,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "preview:wrangler": "astro build && wrangler dev",
-    "dev:publish": "wrangler dev -c workers/publish/wrangler.jsonc",
+    "preview:worker": "astro build && astro preview",
+    "dev:publish": "cd workers/publish && cf dev --port 8787",
     "astro": "astro",
     "format": "biome format --write",
     "lint": "biome lint",
@@ -22,7 +25,7 @@
     "a11y": "bun scripts/a11y/run.ts"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.11",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/markdown-satteri": "^0.5.1",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
@@ -44,13 +47,14 @@
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.12",
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@lhci/cli": "^0.18.0",
     "@types/node": "^26",
     "@types/opentype.js": "1.3.10",
+    "cf": "^1.4.0",
     "opentype.js": "1.3.4",
     "playwright": "1.66.1",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2",
-    "wrangler": "^4.177.0"
+    "vitest": "^5.1.2"
   }
 }

@@ -1,12 +1,12 @@
 import type { ImageBucket } from "./images";
 
 /**
- * Hono environment of the publish Worker. Secrets come from `wrangler secret put` in
- * production and from `workers/publish/.dev.vars` in `wrangler dev`. `GITHUB_API_URL` is set
+ * Hono environment of the publish Worker. Secrets come from `cf workers secrets update` in
+ * production and from `workers/publish/.dev.vars` in `cf dev`. `GITHUB_API_URL` is set
  * only in `.dev.vars`, to call a local mock instead of GitHub.
  * `NOSTR_INDEX_RELAYS` is not a secret and is left unset to use the default relays; set it in
- * `vars` of `wrangler.jsonc` or in `.dev.vars`. `IMAGES` is the R2 bucket
- * bound in `wrangler.jsonc`, which `wrangler dev` simulates locally.
+ * `env` of `cloudflare.config.ts` or in `.dev.vars`. `IMAGES` is the R2 bucket
+ * bound in `cloudflare.config.ts`, which `cf dev` simulates locally.
  */
 export type PublishEnv = {
   Bindings: {

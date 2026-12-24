@@ -21,7 +21,7 @@ const FAILING_IMPACTS = new Set(["serious", "critical"]);
 
 /**
  * Returns the URL paths of the pages in a build. `files` are the paths of the files under
- * `dist/client/`, relative to it and separated by `/`. `dir/index.html` gives `/dir/` and
+ * the assets of the build, relative to it and separated by `/`. `dir/index.html` gives `/dir/` and
  * `index.html` gives `/`; `404.html` gives `NOT_FOUND_PATH`. Other files are ignored. The result
  * is sorted.
  */

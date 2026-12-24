@@ -1,5 +1,6 @@
+import { bindings } from "cf/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { experimental_readRawConfig } from "wrangler";
+import config from "../cloudflare.config";
 import app from "./app";
 import { DATE_LINE_MESSAGE } from "./article-markdown";
 import { contentHash } from "./content-hash";
@@ -514,13 +515,10 @@ describe("images", () => {
     expect(bucket.head).not.toHaveBeenCalled();
   });
 
-  it("wrangler.jsonc の IMAGES バインディングが公開用 R2 バケットを指す", () => {
-    const { rawConfig } = experimental_readRawConfig({
-      config: "workers/publish/wrangler.jsonc",
-    });
-    expect(rawConfig.r2_buckets).toEqual([
-      { binding: "IMAGES", bucket_name: "lina-blog-images" },
-    ]);
+  it("cloudflare.config.ts の IMAGES バインディングが公開用 R2 バケットを指す", () => {
+    expect(config.worker.env.IMAGES).toEqual(
+      bindings.r2({ name: "lina-blog-images" }),
+    );
   });
 });
 
