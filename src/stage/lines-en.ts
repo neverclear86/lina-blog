@@ -151,9 +151,9 @@ export const en: Script = {
       a: [
         {
           face: "notice",
-          text: "Thank you. The form or a DM, please.\nWhen Lina earns, my budget grows, too.",
+          text: "Thank you. An email or a DM, please.\nWhen Lina earns, my budget grows, too.",
           short:
-            "The form or a DM, please.\nWhen Lina earns,\nmy budget grows, too.",
+            "An email or a DM, please.\nWhen Lina earns,\nmy budget grows, too.",
         },
       ],
     },
