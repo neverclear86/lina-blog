@@ -133,9 +133,9 @@ const ja = {
   // Label in front of the name of the sponsor in the OGP image of a sponsored post.
   "og.sponsor.label": "スポンサー",
   // Description of the site: the meta description and og:description of the pages that do not
-  // pass their own, such as the top page.
+  // pass their own, such as the top page, and the summary in /llms.txt.
   "site.description":
-    "創好リナ（Tsukusu Lina）の個人サイト兼ブログ。創好リナはバーチャルイキリプログラマで、ITで遊ぶ動画と配信を、Resoniteを中心に届けている。",
+    "創好リナ（Tsukusu Lina）の個人サイト兼ブログ。創好リナはフリーランスエンジニア兼個人勢プログラマVTuberで、プログラミングとエンジニアの面白さを、動画と配信で伝えている。",
   // Label of a link to Twitter, which is never "X" alone.
   "social.twitter": "Twitter(自称X)",
   // The stage of the top page: the parts around the sections. "stage.pause" (which becomes "stage.resume") and "stage.turn"
@@ -166,7 +166,8 @@ const ja = {
   "top.hero.role": "バーチャルイキリプログラマ",
   "top.hero.job": "個人勢プログラマVTuber",
   "top.hero.posts": "最新記事を見る",
-  // The profile. A "\n" breaks the line.
+  // The profile. A "\n" breaks the line. The text version of the site prints it too, so each
+  // line must fit in 80 terminal columns.
   "top.about.lead":
     "僭越ながらバーチャルイキリプログラマをやらせていただいております。\nフリーランスエンジニア兼個人勢プログラマVTuberです。\n役に立つ情報よりもプログラミングとエンジニアが面白すぎるのを伝えたいです。",
   "top.about.job": "Works",
@@ -308,7 +309,7 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     "notFound.topLink": "Go to the English top page",
     "og.sponsor.label": "Sponsored by",
     "site.description":
-      'Personal site and blog of Tsukusu Lina (創好リナ), a virtual "ikiri" programmer who makes videos and streams about playing with IT, mostly in Resonite.',
+      "Personal site and blog of Tsukusu Lina (創好リナ), a freelance engineer and indie programmer VTuber who makes videos and streams about how fun programming and engineers are.",
     "social.twitter": "Twitter (self-proclaimed X)",
     "stage.title": "Tsukusu Lina (創好リナ) official site",
     "stage.loading": "Loading",

@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { translate } from "../i18n/ui";
 import { buildLlmsTxt } from "./llms";
 
 const text = buildLlmsTxt(new URL("https://example.com"));
 
 describe("buildLlmsTxt", () => {
-  it("H1 のサイト名の次に引用の要約を置く", () => {
+  it("H1 のサイト名の次に、サイトの説明文を引用で置く", () => {
     const lines = text.split("\n");
     expect(lines[0]).toBe("# ikili.pro");
     expect(lines[1]).toBe("");
-    expect(lines[2]).toMatch(/^> \S/);
+    expect(lines[2]).toBe(`> ${translate("ja", "site.description")}`);
   });
 
   it("言語ごとのトップページへのリンクを site の絶対 URL で書く", () => {
@@ -19,6 +20,12 @@ describe("buildLlmsTxt", () => {
   it("言語ごとのお問い合わせのページへのリンクを、トップページの次の行に書く", () => {
     expect(text).toContain(
       "- [トップ（英語）](https://example.com/en/)\n- [お問い合わせ（日本語）](https://example.com/ja/contact/)\n- [お問い合わせ（英語）](https://example.com/en/contact/)\n",
+    );
+  });
+
+  it("ページの節の末尾に、ブログと RSS へのリンクを書く", () => {
+    expect(text).toContain(
+      "- [ブログ](https://example.com/blog/)\n- [ブログのRSS](https://example.com/rss.xml)\n\n## リンク\n",
     );
   });
 

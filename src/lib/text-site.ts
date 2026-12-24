@@ -7,6 +7,7 @@
 
 import { contactPagePath } from "../components/site/site-nav";
 import type { Locale } from "../i18n/locales";
+import { translate } from "../i18n/ui";
 import { FEED_PATH, rssItemTitle } from "./blog/blog-rss";
 import type { BlogFrontmatter } from "./blog/blog-schema";
 import { PROFILE_LINKS, profileLink } from "./profile-links";
@@ -33,18 +34,16 @@ interface TextSiteStrings {
     links: string;
     contact: string;
   };
-  about: readonly string[];
+  /** The first line of the about section. The profile of the top page follows it. */
+  name: string;
   noPosts: string;
   /**
-   * The contact section: the line that invites contact, the label before the form's URL and the
-   * label before the URL of the Twitter (self-proclaimed X) profile.
+   * The contact section, after the line of the top page that invites contact: the label before
+   * the form's URL and the label before the URL of the Twitter (self-proclaimed X) profile.
    */
-  contact: { lead: string; formLabel: string; dmLabel: string };
+  contact: { formLabel: string; dmLabel: string };
 }
 
-// Provisional: the wording of the about text is not decided yet. It uses the design's
-// sentences. The contact lines point to the contact page and to the Twitter (self-proclaimed X)
-// profile.
 /** Text of the text version in each locale. The type requires every locale. */
 const STRINGS: Record<Locale, TextSiteStrings> = {
   ja: {
@@ -54,15 +53,9 @@ const STRINGS: Record<Locale, TextSiteStrings> = {
       links: "$ cat ~/links  # リンク",
       contact: "$ mail lina  # お問い合わせ",
     },
-    about: [
-      "創好リナ（Tsukusu Lina）",
-      "バーチャルイキリプログラマ。名前の由来はLinux。",
-      "配信もするし、開発もする。",
-      "ITで遊ぶ動画と配信を、Resoniteを中心に届けています。",
-    ],
+    name: "創好リナ（Tsukusu Lina）",
     noPosts: "まだ記事はありません。",
     contact: {
-      lead: "お仕事のご相談やコラボのお誘いなどはこちらから。",
       formLabel: "フォーム:",
       dmLabel: "Twitter(自称X) の DM:",
     },
@@ -74,17 +67,11 @@ const STRINGS: Record<Locale, TextSiteStrings> = {
       links: "$ cat ~/links  # Links",
       contact: "$ mail lina  # Contact",
     },
-    about: [
-      "Tsukusu Lina (創好リナ)",
-      'A virtual "ikiri" programmer, named after Linux.',
-      "Streams and builds software.",
-      "Makes videos and streams about playing with IT, mostly in Resonite.",
-    ],
+    name: "Tsukusu Lina (創好リナ)",
     noPosts: "No posts yet.",
     contact: {
-      lead: "For work inquiries, collaborations and more,",
-      formLabel: "use the form:",
-      dmLabel: "or send a DM on Twitter (self-proclaimed X):",
+      formLabel: "Form:",
+      dmLabel: "DM on Twitter (self-proclaimed X):",
     },
   },
 };
@@ -140,7 +127,8 @@ function fitWidth(text: string, maxWidth: number): string {
 /**
  * Returns the text version of the site in `locale`, ending with one newline.
  *
- * The latest posts are the newest `LATEST_POSTS_LIMIT` of `posts` by date, each with its date in
+ * The about section is the name and the profile of the top page (`top.about.lead` in
+ * `src/i18n/ui.ts`), and the line that invites contact is `top.contact.lead`. The latest posts are the newest `LATEST_POSTS_LIMIT` of `posts` by date, each with its date in
  * Japan time, its title (with `【PR】` for a sponsored post, cut with `...` to fit the line) and
  * the absolute URL of its page; without posts, a line says there are none. The profile links
  * print `shortForm` instead of `url` when a link has one. The contact section ends with a line
@@ -184,7 +172,8 @@ export function buildTextSite(
     "ikili.pro",
     "",
     strings.headings.about,
-    ...strings.about,
+    strings.name,
+    ...translate(locale, "top.about.lead").split("\n"),
     "",
     strings.headings.latest,
     ...postLines,
@@ -197,7 +186,7 @@ export function buildTextSite(
     ]),
     "",
     strings.headings.contact,
-    strings.contact.lead,
+    translate(locale, "top.contact.lead"),
     `${strings.contact.formLabel} ${new URL(contactPagePath(locale), site).toString()}`,
     `${strings.contact.dmLabel} ${profileLink("twitter").url}`,
     "",
