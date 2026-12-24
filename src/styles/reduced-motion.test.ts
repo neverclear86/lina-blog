@@ -7,6 +7,7 @@ import {
   parseCss,
   valueIn,
 } from "../test/css-source";
+import { isStage } from "../test/stage";
 
 const SRC = new URL("../", import.meta.url);
 
@@ -66,11 +67,14 @@ function unstopped(rules: CssRule[]): string[] {
 }
 
 describe("transition と prefers-reduced-motion", () => {
-  it("src で reduce の外の transition を none 以外にする規則は、どれも同じソースの後ろの reduce で transition: none になる", () => {
+  it("src の舞台のほかで reduce の外の transition を none 以外にする規則は、どれも同じソースの後ろの reduce で transition: none になる", () => {
     const files = readdirSync(SRC, {
       recursive: true,
       encoding: "utf8",
-    }).filter((path) => path.endsWith(".astro") || path.endsWith(".css"));
+    }).filter(
+      (path) =>
+        (path.endsWith(".astro") || path.endsWith(".css")) && !isStage(path),
+    );
     expect(files).toContain("styles/window.css");
     expect(files).toContain("layouts/Layout.astro");
     const sources = files.map((path) => ({

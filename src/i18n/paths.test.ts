@@ -31,8 +31,8 @@ describe("localizedPath", () => {
 
 describe("absoluteUrl", () => {
   it("サイト内のパスを site の絶対 URL にする", () => {
-    expect(absoluteUrl("/og/ja.png", site)).toBe(
-      "https://example.com/og/ja.png",
+    expect(absoluteUrl("/stage/ogp-ja.jpg", site)).toBe(
+      "https://example.com/stage/ogp-ja.jpg",
     );
   });
 });

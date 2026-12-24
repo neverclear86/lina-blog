@@ -1,5 +1,6 @@
 /**
- * The color theme of every page: the `data-theme` attribute on `<html>`, "light" or "dark".
+ * The color theme of every page but the top page, which is always dark: the `data-theme` attribute
+ * on `<html>`, "light" or "dark".
  *
  * `THEME_SCRIPT` runs in the `<head>` of `src/layouts/Layout.astro` before the first paint. It
  * sets "light" when `localStorage` holds "light" under `THEME_STORAGE_KEY`, and "dark" in every

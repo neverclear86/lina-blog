@@ -9,7 +9,7 @@ import {
   isExternalLink,
 } from "../../lib/external-link";
 import { PROFILE_LINKS } from "../../lib/profile-links";
-import { contactPagePath, homeSectionPath } from "./site-nav";
+import { contactPagePath, homeSectionPath, topPagePath } from "./site-nav";
 
 /**
  * Which footer a page shows: "full" has the name logo, the site and links columns and the band
@@ -32,7 +32,7 @@ export interface FooterSiteLink {
  */
 export function footerSiteLinks(lang: Locale): FooterSiteLink[] {
   return [
-    { key: "nav.top", href: `/${lang}/` },
+    { key: "nav.top", href: topPagePath(lang) },
     { key: "nav.about", href: homeSectionPath(lang, "about") },
     { key: "nav.blog", href: "/blog/" },
     { key: "nav.contact", href: contactPagePath(lang) },

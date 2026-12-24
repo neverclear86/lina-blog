@@ -1,10 +1,5 @@
 ---
 import ArticleBody from "../../components/article/ArticleBody.astro";
-import GitHubIcon from "../../components/icons/GitHubIcon.astro";
-import RssIcon from "../../components/icons/RssIcon.astro";
-import XIcon from "../../components/icons/XIcon.astro";
-import YouTubeIcon from "../../components/icons/YouTubeIcon.astro";
-import { translate } from "../../i18n/ui";
 ---
 
 <section id="plan-a-controls" class="dev-section">
@@ -13,15 +8,6 @@ import { translate } from "../../i18n/ui";
     <a class="btn btn-acc" href="#plan-a-controls">お問い合わせ</a>
     <a class="btn btn-acc is-hover" href="#plan-a-controls">お問い合わせ</a>
     <a class="btn btn-acc is-focus" href="#plan-a-controls">お問い合わせ</a>
-  </div>
-  <div class="dev-row">
-    <a class="btn btn-ink" href="#plan-a-controls">フォームをひらく →</a>
-    <a class="btn btn-ink is-hover" href="#plan-a-controls"
-      >フォームをひらく →</a
-    >
-    <a class="btn btn-ink is-focus" href="#plan-a-controls"
-      >フォームをひらく →</a
-    >
   </div>
   <div class="dev-row">
     <a class="btn btn-ghost" href="#plan-a-controls">YouTubeチャンネルへ</a>
@@ -35,24 +21,6 @@ import { translate } from "../../i18n/ui";
   <div class="dev-row">
     <a class="btn btn-acc narrow-btn" href="#plan-a-controls"
       >長い文言のボタンは幅の中で折り返し、横にはみ出さない</a
-    >
-  </div>
-  <div class="dev-row">
-    <a class="sq" href="#plan-a-controls" aria-label="YouTube"
-      ><YouTubeIcon /></a
-    >
-    <a
-      class="sq"
-      href="#plan-a-controls"
-      aria-label={translate("ja", "social.twitter")}
-      rel="me"
-      ><XIcon /></a
-    >
-    <a class="sq is-hover" href="#plan-a-controls" aria-label="GitHub"
-      ><GitHubIcon /></a
-    >
-    <a class="sq is-focus" href="#plan-a-controls" aria-label="RSS"
-      ><RssIcon /></a
     >
   </div>
   <div class="dev-row">
@@ -174,11 +142,6 @@ import { translate } from "../../i18n/ui";
 
 .narrow-btn {
   max-width: 200px;
-}
-
-.sq :global(svg) {
-  width: 18px;
-  height: 18px;
 }
 
 .on-keyword {

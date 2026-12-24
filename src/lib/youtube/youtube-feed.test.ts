@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchLatestVideos, parseYouTubeFeed } from "./youtube-feed";
+import {
+  fetchLatestVideos,
+  hasLargeThumbnail,
+  parseYouTubeFeed,
+} from "./youtube-feed";
 
 const FEED =
   "https://www.youtube.com/feeds/videos.xml?channel_id=UCxkOLgdNumvVIQqn5ps_bJA";
@@ -58,7 +62,7 @@ const ids = (videos: { id: string }[] | null) =>
   videos?.map((video) => video.id);
 
 describe("parseYouTubeFeed", () => {
-  it("entry を ID・タイトル・公開日時・URL・WebP のサムネイルに変える", () => {
+  it("entry を ID・タイトル・公開日時に変える", () => {
     expect(
       parseYouTubeFeed(feed(entry({ id: "abcDEF_12-3", title: "A &amp; B" }))),
     ).toEqual([
@@ -66,12 +70,6 @@ describe("parseYouTubeFeed", () => {
         id: "abcDEF_12-3",
         title: "A & B",
         publishedAt: new Date("2026-09-01T12:00:00Z"),
-        url: "https://www.youtube.com/watch?v=abcDEF_12-3",
-        thumbnail: {
-          src: "https://i.ytimg.com/vi_webp/abcDEF_12-3/hqdefault.webp",
-          srcset:
-            "https://i.ytimg.com/vi_webp/abcDEF_12-3/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/abcDEF_12-3/hqdefault.webp 480w",
-        },
       },
     ]);
   });
@@ -86,13 +84,11 @@ describe("parseYouTubeFeed", () => {
     expect(ids(videos)).toEqual(["watched0001"]);
   });
 
-  it("ショートも載せ、URL は watch の形にする", () => {
+  it("ショートも載せる", () => {
     const videos = parseYouTubeFeed(
       feed(entry({ id: "short000001", path: "shorts/short000001" })),
     );
-    expect(videos?.[0]?.url).toBe(
-      "https://www.youtube.com/watch?v=short000001",
-    );
+    expect(ids(videos)).toEqual(["short000001"]);
   });
 
   it("公開日時の新しい順に並べる", () => {
@@ -165,15 +161,12 @@ describe("fetchLatestVideos", () => {
     vi.useRealTimers();
   });
 
-  /** Returns a `fetch` stub that answers the feed with `body` and a `HEAD` with `status`. */
-  const stubFetch = (body: string, status = 200) =>
-    vi.fn<typeof fetch>(async (input) =>
-      String(input).includes("feeds")
-        ? new Response(body)
-        : new Response(null, { status }),
-    );
+  /** Returns a `fetch` stub that answers with `body`. */
+  const stubFetch = (body: string) =>
+    vi.fn<typeof fetch>(async () => new Response(body));
 
-  it("チャンネルの RSS を取得し、新しい順に limit 件を返す", async () => {
+  it("チャンネルの RSS だけを、古い写しが返らないよう時刻を付けて取得し、新しい順に limit 件を返す", async () => {
+    vi.useFakeTimers({ now: 1798113600000 });
     const fetchImpl = stubFetch(
       feed(
         entry({ id: "oldest00001", published: "2026-09-01T00:00:00+00:00" }),
@@ -182,32 +175,9 @@ describe("fetchLatestVideos", () => {
     );
     const result = await fetchLatestVideos({ limit: 1 }, fetchImpl);
     expect(result.ok && ids(result.videos)).toEqual(["newest00001"]);
-    expect(fetchImpl.mock.calls[0]?.[0]).toBe(FEED);
-    expect(fetchImpl).toHaveBeenCalledTimes(2);
-  });
-
-  it("WebP のサムネイルが無いと JPEG に戻す", async () => {
-    const fetchImpl = stubFetch(feed(entry({ id: "noWebp00001" })), 404);
-    const result = await fetchLatestVideos({ limit: 3 }, fetchImpl);
-    expect(fetchImpl.mock.calls[1]?.[1]?.method).toBe("HEAD");
-    expect(result.ok && result.videos[0]?.thumbnail).toEqual({
-      src: "https://i.ytimg.com/vi/noWebp00001/hqdefault.jpg",
-      srcset:
-        "https://i.ytimg.com/vi/noWebp00001/mqdefault.jpg 320w, https://i.ytimg.com/vi/noWebp00001/hqdefault.jpg 480w",
-    });
-  });
-
-  it("WebP の確認が失敗しても JPEG に戻す", async () => {
-    const fetchImpl = vi.fn<typeof fetch>(async (input) => {
-      if (String(input).includes("feeds")) {
-        return new Response(feed(entry({ id: "noWebp00001" })));
-      }
-      throw new TypeError("fetch failed");
-    });
-    const result = await fetchLatestVideos({ limit: 3 }, fetchImpl);
-    expect(result.ok && result.videos[0]?.thumbnail.src).toBe(
-      "https://i.ytimg.com/vi/noWebp00001/hqdefault.jpg",
-    );
+    expect(fetchImpl.mock.calls.map(([input]) => input)).toEqual([
+      `${FEED}&t=1798113600000`,
+    ]);
   });
 
   it("ネットワークの失敗は unavailable を返す", async () => {
@@ -258,26 +228,6 @@ describe("fetchLatestVideos", () => {
     });
   });
 
-  it("時限までに WebP の確認が終わらなければ JPEG に戻す", async () => {
-    vi.useFakeTimers();
-    const fetchImpl = vi.fn<typeof fetch>(async (input, init) => {
-      if (String(input).includes("feeds")) {
-        return new Response(feed(entry({ id: "slowWebp001" })));
-      }
-      return new Promise<Response>((_resolve, reject) => {
-        init?.signal?.addEventListener("abort", () =>
-          reject(new DOMException("aborted", "AbortError")),
-        );
-      });
-    });
-    const pending = fetchLatestVideos({ limit: 3 }, fetchImpl);
-    await vi.advanceTimersByTimeAsync(10_000);
-    const result = await pending;
-    expect(result.ok && result.videos[0]?.thumbnail.src).toBe(
-      "https://i.ytimg.com/vi/slowWebp001/hqdefault.jpg",
-    );
-  });
-
   it("10 秒で応答が無ければ打ち切って unavailable を返す", async () => {
     vi.useFakeTimers();
     const fetchImpl = vi.fn<typeof fetch>(
@@ -300,5 +250,27 @@ describe("fetchLatestVideos", () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(settled).toBe(true);
     expect(await pending).toEqual({ ok: false, reason: "unavailable" });
+  });
+});
+
+describe("hasLargeThumbnail", () => {
+  it("大きいサムネイルがあるかを、中身を取らずに確かめる", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => new Response(null));
+    expect(await hasLargeThumbnail("AAAAAAAAAAA", fetchImpl)).toBe(true);
+    expect(fetchImpl.mock.calls[0]).toMatchObject([
+      "https://i.ytimg.com/vi/AAAAAAAAAAA/maxresdefault.jpg",
+      { method: "HEAD" },
+    ]);
+  });
+
+  it("無いときも、つながらないときも false を返す", async () => {
+    const missing = vi.fn<typeof fetch>(
+      async () => new Response(null, { status: 404 }),
+    );
+    expect(await hasLargeThumbnail("AAAAAAAAAAA", missing)).toBe(false);
+    const down = vi.fn<typeof fetch>(async () => {
+      throw new TypeError("fetch failed");
+    });
+    expect(await hasLargeThumbnail("AAAAAAAAAAA", down)).toBe(false);
   });
 });

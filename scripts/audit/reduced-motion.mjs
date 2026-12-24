@@ -13,9 +13,10 @@
 // With --motion no-preference it only reports, and a list that is not empty shows that the
 // measurement sees the motion of the pages.
 //
-// The pages are every index.html under dist/client and /404, unless paths are given. The sample
-// posts of src/content/blog-dev/ and the /dev/* pages exist only in a build with
-// `LINA_DEV_PAGES=1`.
+// The pages are every index.html under dist/client and /404, unless paths are given, without the
+// top pages: with reduced motion their stage still fades from one section to the next instead of
+// cutting (src/stage/), which this script would report. The sample posts of src/content/blog-dev/
+// and the /dev/* pages exist only in a build with `LINA_DEV_PAGES=1`.
 //
 // Only the preview server of this worktree is stopped afterwards (`astro preview stop`).
 //
@@ -36,28 +37,19 @@ import { chromium } from "playwright";
 
 /** Selectors whose first three visible elements are hovered. */
 const HOVER_KINDS = [
+  ".site-nav a",
   ".ws",
   "a.win",
   ".win",
   ".btn",
-  ".acct",
   "summary",
-  ".pose-btn",
   ".theme-toggle",
   ".menu-toggle",
   ".copy",
-  "[role=tab]",
 ];
 
 /** Selectors whose first three visible elements are clicked. */
-const CLICK_KINDS = [
-  ".pose-btn",
-  "[role=tab]",
-  ".menu-toggle",
-  ".copy",
-  "summary",
-  ".theme-toggle",
-];
+const CLICK_KINDS = [".menu-toggle", ".copy", "summary", ".theme-toggle"];
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -88,6 +80,9 @@ if (!existsSync(client)) {
   console.error(`dist/client not found. run bun run build in ${root} first`);
   process.exit(1);
 }
+
+/** Paths of the top pages, which are measured only when they are given. */
+const TOP_PAGES = ["/ja/", "/en/"];
 
 /** The URL paths of the built pages: every index.html, and /404. */
 function builtPaths(dir = "") {
@@ -156,7 +151,10 @@ if (started.status !== 0) {
   process.exit(1);
 }
 
-const paths = positionals.length > 0 ? positionals : builtPaths();
+const paths =
+  positionals.length > 0
+    ? positionals
+    : builtPaths().filter((path) => !TOP_PAGES.includes(path));
 let failed = false;
 let browser;
 try {

@@ -34,11 +34,11 @@ const HIDDEN = {
   "white-space": "nowrap",
 };
 
-const GLOBAL = parseCss(source("styles/global.css"));
+const SR_ONLY = parseCss(source("styles/sr-only.css"));
 
 describe("視覚的に隠す CSS", () => {
   it(".sr-only と、フォーカスが無い間の .sr-only-focusable は、1px の切り抜いた箱の 1 つの規則を共有する", () => {
-    const rules = rulesFor(GLOBAL, ".sr-only");
+    const rules = rulesFor(SR_ONLY, ".sr-only");
     expect(rules).toHaveLength(1);
     expect(rules[0].selectors).toEqual([
       ".sr-only",
@@ -49,20 +49,20 @@ describe("視覚的に隠す CSS", () => {
   });
 
   it(".sr-only-narrow は 767px までだけ同じ箱にし、768px からは何も宣言しない", () => {
-    const rules = rulesFor(GLOBAL, ".sr-only-narrow");
+    const rules = rulesFor(SR_ONLY, ".sr-only-narrow");
     expect(rules).toHaveLength(1);
     expect(hasCondition(rules[0], "@media (max-width: 767px)")).toBe(true);
     expect(declared(rules[0])).toEqual(HIDDEN);
   });
 
-  it("global.css 以外の CSS と <style> は、切り抜いて隠す宣言（clip-path: inset(50%)）を持たない", () => {
+  it("sr-only.css 以外の CSS と <style> は、切り抜いて隠す宣言（clip-path: inset(50%)）を持たない", () => {
     const files = readdirSync(new URL("../", import.meta.url), {
       recursive: true,
       encoding: "utf8",
     }).filter(
       (name) =>
         (name.endsWith(".css") || name.endsWith(".astro")) &&
-        name !== "styles/global.css",
+        name !== "styles/sr-only.css",
     );
     const copies = files.filter((name) => {
       const css = name.endsWith(".css")

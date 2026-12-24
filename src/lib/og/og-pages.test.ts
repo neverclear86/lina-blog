@@ -1,5 +1,7 @@
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { translate } from "../../i18n/ui";
+import { LOCALES } from "../../i18n/locales";
 import { ogImagePages, postOgImagePath, topOgImagePath } from "./og-pages";
 
 /** A post as `ogImagePages` needs it, with `patch` over a post with one tag and no sponsor. */
@@ -15,10 +17,26 @@ function post(patch: Record<string, unknown> = {}) {
 }
 
 describe("topOgImagePath", () => {
-  it("トップの画像のパスは言語ごとに /og/<言語>.png になる", () => {
-    expect(topOgImagePath("ja")).toBe("/og/ja.png");
-    expect(topOgImagePath("en")).toBe("/og/en.png");
+  it("トップの画像のパスは言語ごとに /stage/ogp-<言語>.jpg になる", () => {
+    expect(topOgImagePath("ja")).toBe("/stage/ogp-ja.jpg");
+    expect(topOgImagePath("en")).toBe("/stage/ogp-en.jpg");
   });
+
+  it.each(LOCALES)(
+    "%s の画像は public/ にある 1200 × 630 の JPEG である",
+    async (lang) => {
+      const file = new URL(
+        `../../../public${topOgImagePath(lang)}`,
+        import.meta.url,
+      );
+      const meta = await sharp(fileURLToPath(file)).metadata();
+      expect([meta.format, meta.width, meta.height]).toEqual([
+        "jpeg",
+        1200,
+        630,
+      ]);
+    },
+  );
 });
 
 describe("postOgImagePath", () => {
@@ -30,40 +48,21 @@ describe("postOgImagePath", () => {
 });
 
 describe("ogImagePages", () => {
-  it("記事が無くても、トップの日英の画像を ja、en の順に返す", () => {
-    expect(ogImagePages([]).map((page) => page.path)).toEqual([
-      "/og/ja.png",
-      "/og/en.png",
-    ]);
+  it("記事が無ければ、描く画像も無い", () => {
+    expect(ogImagePages([])).toEqual([]);
   });
 
-  it("トップの画像の題はヒーローの見出しで、日本語は続けて、英語は空白でつなぐ", () => {
-    const [ja, en] = ogImagePages([]);
-    expect(ja?.input).toEqual({
-      title:
-        translate("ja", "hero.headingLead") +
-        translate("ja", "hero.headingMark"),
-      lang: "ja",
-    });
-    expect(en?.input).toEqual({
-      title: `${translate("en", "hero.headingLead")} ${translate("en", "hero.headingMark")}`,
-      lang: "en",
-    });
-  });
-
-  it("記事の画像はトップの後ろに、渡した記事の順に並ぶ", () => {
+  it("画像は、渡した記事の順に 1 枚ずつ並ぶ", () => {
     const pages = ogImagePages([post(), post({ slug: "second-post-0002" })]);
     expect(pages.map((page) => page.path)).toEqual([
-      "/og/ja.png",
-      "/og/en.png",
       "/og/blog/hello-world-0001.png",
       "/og/blog/second-post-0002.png",
     ]);
   });
 
   it("記事の画像には、題と日本語と最初のタグをカテゴリとして渡す", () => {
-    const pages = ogImagePages([post({ tags: ["日記", "技術"] })]);
-    expect(pages[2]?.input).toEqual({
+    const [page] = ogImagePages([post({ tags: ["日記", "技術"] })]);
+    expect(page?.input).toEqual({
       title: "記事の題",
       lang: "ja",
       category: "日記",
@@ -73,7 +72,7 @@ describe("ogImagePages", () => {
 
   it("sponsor がある記事の画像には、スポンサー名だけを渡す", () => {
     const sponsor = { name: "ACME", url: "https://example.com/" };
-    const pages = ogImagePages([post({ sponsor })]);
-    expect(pages[2]?.input.sponsor).toBe("ACME");
+    const [page] = ogImagePages([post({ sponsor })]);
+    expect(page?.input.sponsor).toBe("ACME");
   });
 });

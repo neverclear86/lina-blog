@@ -1,0 +1,27 @@
+---
+/**
+ * What lies behind the text of the top page: the canvas of the stage, the shade at its top, the
+ * bands that cover the window on a jump to a far section, and the mark that is shown while the
+ * stage loads.
+ */
+import faceMark from "../../assets/icon/icon-ivory.svg";
+import type { Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+
+interface Props {
+  /** Language of the page. */
+  lang: Locale;
+}
+
+const t = useTranslations(Astro.props.lang);
+---
+
+<canvas id="stage" role="img" aria-label={t("stage.alt.hero")}></canvas>
+<div class="shade" aria-hidden="true"></div>
+<div class="wipe" aria-hidden="true">
+  <i></i>
+  <p><b></b></p>
+</div>
+<div class="boot" role="status" aria-label={t("stage.loading")}>
+  <img src={faceMark.src} width="92" height="92" alt=""><b><i></i></b>
+</div>

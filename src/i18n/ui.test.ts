@@ -5,11 +5,11 @@ import { translate, type UiKey, ui, useTranslations } from "./ui";
 
 describe("translate", () => {
   it("日本語を指定すると日本語の文言を返す", () => {
-    expect(translate("ja", "home.comingSoon")).toBe("準備中です。");
+    expect(translate("ja", "nav.skip")).toBe("本文へ移動");
   });
 
   it("英語を指定すると英語の文言を返す", () => {
-    expect(translate("en", "home.comingSoon")).toBe("Coming soon.");
+    expect(translate("en", "nav.skip")).toBe("Skip to main content");
   });
 
   it("Twitter のラベルは日本語で Twitter(自称X)、英語で Twitter (self-proclaimed X) になる", () => {
@@ -64,13 +64,13 @@ describe("translate", () => {
 describe("useTranslations", () => {
   it("日本語を指定すると、キーから日本語の文言を返す関数になる", () => {
     const t = useTranslations("ja");
-    expect(t("home.comingSoon")).toBe("準備中です。");
+    expect(t("nav.skip")).toBe("本文へ移動");
     expect(t("nav.top")).toBe("トップ");
   });
 
   it("英語を指定すると、キーから英語の文言を返す関数になる", () => {
     const t = useTranslations("en");
-    expect(t("home.comingSoon")).toBe("Coming soon.");
+    expect(t("nav.skip")).toBe("Skip to main content");
     expect(t("nav.top")).toBe("Top");
   });
 

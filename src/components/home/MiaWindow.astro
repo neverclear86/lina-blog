@@ -1,0 +1,40 @@
+---
+/**
+ * Mia's window: her face, what she says, and the button that opens the questions. While she is out
+ * on the stage, the window is empty and says so (`data-away`). The stage fills in the lines and the
+ * questions (`src/stage/ui/guide.ts`) and moves the window to the side of the text.
+ */
+import type { Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+
+interface Props {
+  /** Language of the page. */
+  lang: Locale;
+}
+
+const t = useTranslations(Astro.props.lang);
+---
+
+<aside
+  class="mia"
+  data-side="l"
+  data-shot="hero"
+  aria-label={t("stage.mia.label")}
+>
+  <div class="cam" data-away={t("stage.mia.away")} aria-hidden="true">
+    <canvas width="224" height="224"></canvas>
+  </div>
+  <div class="talk" aria-hidden="true">
+    <p class="who">MIA<span class="re"></span></p>
+    <p class="line"></p>
+  </div>
+  <button class="ask" type="button" aria-expanded="false" aria-controls="asks">
+    {t("stage.mia.ask")}
+  </button>
+  <fieldset
+    class="asks"
+    id="asks"
+    aria-label={t("stage.mia.asks")}
+    hidden
+  ></fieldset>
+</aside>

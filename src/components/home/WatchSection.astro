@@ -1,0 +1,103 @@
+---
+/**
+ * The newest videos of the channel on the top page: the newest one in a large window, and a list of
+ * three beside it (`topVideos` in `src/lib/youtube/featured-videos.ts`). They are those of the time
+ * of the build; the script of the page (`src/stage/ui/tv.ts`) puts the ones that came out later in
+ * their place, and shows a video of the list in the large window when the reader points at it. The
+ * titles are in Japanese, as the videos are.
+ */
+import type { Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+import { externalLinkAttrs, requireSite } from "../../lib/external-link";
+import { YOUTUBE_URL } from "../../lib/profile-links";
+import {
+  type TopVideo,
+  thumbnailUrl,
+  watchUrl,
+} from "../../lib/youtube/featured-videos";
+import ExternalNote from "../site/ExternalNote.astro";
+import StageSection from "./StageSection.astro";
+
+interface Props {
+  /** Language of the page. */
+  lang: Locale;
+  /** The videos, the one in the large window first. */
+  videos: readonly TopVideo[];
+  /** Whether that one has the thumbnail of 1280 × 720. */
+  large: boolean;
+}
+
+const { lang, videos, large } = Astro.props;
+const t = useTranslations(lang);
+const site = requireSite(Astro.site);
+const japanese = lang === "ja" ? undefined : "ja";
+const [first, ...others] = videos;
+const hashtag = "https://x.com/hashtag/linatx";
+---
+
+<StageSection id="watch" side="r" alt={t("stage.alt.watch")}>
+  <h2 id="t-watch" class="head in" tabindex="-1">
+    <code aria-hidden="true">watch</code>{t("top.watch.title")}
+  </h2>
+  <div class="tv in">
+    <a
+      class="feat"
+      href={watchUrl(first.id)}
+      data-show
+      {...externalLinkAttrs(watchUrl(first.id), site)}
+    >
+      <img
+        src={thumbnailUrl(first.id, large ? "maxresdefault" : "hqdefault")}
+        width="1280"
+        height="720"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      >
+      <span class="d">{first.mark}</span>
+      <span class="cap"
+        ><span class="t" lang={japanese}>{first.title}</span></span
+      >
+      <ExternalNote lang={lang} />
+    </a>
+    <ul class="vids">
+      {others.map((video) => (
+  <li>
+    <a
+      href={watchUrl(video.id)}
+      {...externalLinkAttrs(watchUrl(video.id), site)}
+    >
+      <img
+        src={thumbnailUrl(video.id, "mqdefault")}
+        width="320"
+        height="180"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      >
+      <span class="d">{video.mark}</span>
+      <span class="t" lang={japanese}>
+        {video.title}
+      </span>
+      <ExternalNote lang={lang} />
+    </a>
+  </li>
+))}
+    </ul>
+  </div>
+  <p class="more in">
+    <a
+      class="link"
+      href={YOUTUBE_URL}
+      {...externalLinkAttrs(YOUTUBE_URL, site, "me")}
+      >{t("top.watch.all")}<ExternalNote lang={lang} /></a
+    >
+    <span
+      >{t("top.watch.tagBefore")}<a
+        href={hashtag}
+        {...externalLinkAttrs(hashtag, site)}
+        >#linatx<ExternalNote lang={lang} /></a
+      >{t("top.watch.tagAfter")}</span
+    >
+  </p>
+</StageSection>

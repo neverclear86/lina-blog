@@ -1,0 +1,19 @@
+---
+/**
+ * A text of `src/i18n/ui.ts` whose parts stay whole when it takes more than one row: the clauses
+ * up to `、`, what stands in round brackets, and the items of a list with `/`, each with the slash
+ * after it.
+ */
+interface Props {
+  text: string;
+}
+
+const parts = Astro.props.text.split(/(?<=、)|(?=\()|(?<=\/ )/u);
+---
+
+{parts.map((part) => (
+  <>
+    <span class="whole">{part.trimEnd()}</span>
+    {part.endsWith(" ") && " "}
+  </>
+))}

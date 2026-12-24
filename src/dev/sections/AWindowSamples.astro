@@ -1,10 +1,10 @@
 ---
 import { Image } from "astro:assets";
-import { THUMBS_UP_BAND } from "../../lib/avatar-images";
+import thumbsUp from "../../assets/lgtm-bastup.webp";
 ---
 
 <section id="a-window" class="dev-section">
-  <h2>A案: 窓・角の目盛り・背景の装飾</h2>
+  <h2>A案: 窓・背景の方眼・アバターの影</h2>
   <div class="dev-samples">
     <div class="win a-sample"><code>div.win</code></div>
     <a class="win a-sample" href="#a-window"><code>a.win</code></a>
@@ -14,31 +14,9 @@ import { THUMBS_UP_BAND } from "../../lib/avatar-images";
     <a class="win is-focus a-sample" href="#a-window"
       ><code>a.win.is-focus</code></a
     >
-    <div class="ticks a-sample"><code>div.ticks</code></div>
-    <div class="win acct a-sample">
-      <a class="ticks-acc a-inner" href="#a-window"
-        ><code>div.win.acct a.ticks-acc</code></a
-      >
-    </div>
-    <div class="win acct is-hover a-sample">
-      <div class="ticks-acc a-inner">
-        <code>div.win.acct.is-hover</code>
-      </div>
-    </div>
-    <div class="win acct is-focus a-sample">
-      <div class="ticks-acc a-inner">
-        <code>div.win.acct.is-focus</code>
-      </div>
-    </div>
     <div class="gridbg a-sample"><code>div.gridbg</code></div>
-    <Image
-      src={THUMBS_UP_BAND.src}
-      alt=""
-      width={240}
-      class="av-shadow a-avatar"
-    />
+    <Image src={thumbsUp} alt="" width={240} class="av-shadow a-avatar" />
   </div>
-  <div class="stripes"></div>
 </section>
 
 <style>
@@ -48,13 +26,6 @@ import { THUMBS_UP_BAND } from "../../lib/avatar-images";
   justify-content: center;
   min-height: 112px;
   padding: 16px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.a-inner {
-  display: block;
-  padding: 6px;
   color: var(--text);
   text-decoration: none;
 }

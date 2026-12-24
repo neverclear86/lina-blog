@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  externalLabel,
   externalLinkAttrs,
   externalNote,
   isExternalLink,
@@ -106,24 +105,6 @@ describe("externalNote", () => {
   it("英語は半角の空白で始まる", () => {
     expect(externalNote("en")).toBe(" (external site, opens in a new tab)");
   });
-});
-
-describe("externalLabel", () => {
-  it.each([
-    ["ja", "YouTube", "YouTube（外部サイト・新しいタブで開く）"],
-    ["ja", "Twitter(自称X)", "Twitter(自称X)（外部サイト・新しいタブで開く）"],
-    ["en", "YouTube", "YouTube (external site, opens in a new tab)"],
-    [
-      "en",
-      "Twitter (self-proclaimed X)",
-      "Twitter (self-proclaimed X) (external site, opens in a new tab)",
-    ],
-  ] as const)(
-    "%s の %s は名前の後ろに注記を続ける",
-    (lang, label, expected) => {
-      expect(externalLabel(lang, label)).toBe(expected);
-    },
-  );
 });
 
 describe("requireSite", () => {

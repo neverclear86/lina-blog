@@ -1,0 +1,50 @@
+---
+/** The site and Lina as structured data (https://schema.org) for search engines, in the `<head>` of the top page. */
+import type { Locale } from "../../i18n/locales";
+import { absoluteUrl } from "../../i18n/paths";
+import { translate } from "../../i18n/ui";
+import { pageDescription } from "../../lib/page-meta";
+import { PROFILE_LINKS } from "../../lib/profile-links";
+
+interface Props {
+  /** Language of the page. */
+  lang: Locale;
+  /** Site-relative path of the picture of Lina. */
+  image: string;
+}
+
+const { lang, image } = Astro.props;
+const site = absoluteUrl("/", Astro.site);
+const lina = `${site}#lina`;
+const data = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${site}#site`,
+      name: "ikili.pro",
+      alternateName: translate(lang, "stage.title"),
+      url: site,
+      inLanguage: lang,
+      about: { "@id": lina },
+    },
+    {
+      "@type": "Person",
+      "@id": lina,
+      name: "創好リナ",
+      alternateName: ["つくす りな", "Tsukusu Lina", "LinaTsukusu"],
+      description: pageDescription(lang, undefined),
+      url: site,
+      image: absoluteUrl(image, Astro.site),
+      jobTitle: translate(lang, "top.hero.job"),
+      sameAs: PROFILE_LINKS.map((profile) => profile.url),
+    },
+  ],
+};
+---
+
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={JSON.stringify(data).replaceAll("<", "\\u003c")}
+/>

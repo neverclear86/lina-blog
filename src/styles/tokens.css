@@ -1,5 +1,6 @@
 /*
- * Color tokens for every page, imported by `src/layouts/Layout.astro`.
+ * Color tokens for every page, imported by `src/layouts/Layout.astro` and, for the top page, by
+ * `src/layouts/StageLayout.astro`.
  *
  * The theme is the `data-theme` attribute on `<html>` ("light" or "dark"). `:root` holds the
  * light values, which also apply when the attribute is missing, and `:root[data-theme="dark"]`
@@ -7,17 +8,14 @@
  * "dark", so the dark values apply unless `src/lib/theme.ts` finds "light" saved.
  *
  * The plan A tokens are copied from `.lx` (dark) and `.lx.light` of `design/Main.dc.html`, with
- * `--code` from `design/AArticle.dc.html` and `--ov` from `design/AMobile.dc.html`, under the
- * design's names. `--focus-ring` is not in the design: the keyword orange is 2.53:1 on the light
- * `--bg`, below the 3:1 of WCAG 2.2 SC 1.4.11, so it is the orange in the dark theme and the text
- * color in the light theme.
- * The light `--hdr` is not the design's either: at 0.88 the header over
- * a code block (`--code`) is 4.44:1 for `--muted`, the text of its navigation, and at 0.9 it is
- * 4.63:1.
+ * `--code` from `design/AArticle.dc.html`, under the design's names; the variables of the design
+ * that no part uses are left out. `--focus-ring` is not in the design: the keyword orange is 2.53:1
+ * on the light `--bg`, below the 3:1 of WCAG 2.2 SC 1.4.11, so it is the orange in the dark theme
+ * and the text color in the light theme. The light `--hdr` is not the design's either: at 0.88 the
+ * header over a code block (`--code`) is 4.44:1 for `--muted`, the text of its language switch, and
+ * at 0.9 it is 4.63:1.
  *
- * `--icon-yt` and `--icon-x` are not in the design: they are the only colors that the brand
- * guidelines of YouTube and Twitter (self-proclaimed X) allow for their marks (Almost Black and
- * black, and white in the dark theme). The hex digits are lowercase because Biome formats them so.
+ * The hex digits are lowercase because Biome formats them so.
  *
  * The colors in the group that stays the same in both themes are named after the color rather
  * than a role because the design uses each of them for several roles (text, fills, dots and
@@ -28,18 +26,20 @@
  * `--code-line` is the line under the title of a code block and `--code-line2` a stronger line
  * on a code block. They have the values of `--line` and `--line2` in the dark theme.
  *
+ * The `--stage-*` colors are those of the top page alone (`src/stage/stage.css`), beside the ones
+ * it shares with the other pages.
+ *
  * `tokens.test.ts` checks the plan A tokens against the design, checks that every foreground and
- * background pair used for text reaches 4.5:1 (WCAG AA) in both themes, and checks 3:1 for the
- * icon colors on `--panel`, `--bg` and `--bg2`, for `--focus-ring` on `--bg`, `--bg2` and
- * `--panel`, for the diff bars of code blocks on their lines and for the focus ring of code blocks
- * (`--keyword`) on `--code`. Components use these tokens instead of color values.
+ * background pair used for text reaches 4.5:1 (WCAG AA) in both themes, and checks 3:1 for
+ * `--focus-ring` on `--bg` and `--panel`, for the diff bars of code blocks on their lines and for
+ * the focus ring of code blocks (`--keyword`) on `--code`. Components use these tokens instead of
+ * color values.
  */
 :root {
   color-scheme: light;
 
   /* Plan A tokens that change with the theme. */
   --bg: #eceae5;
-  --bg2: #e2e0da;
   --panel: #f6f5f1;
   --hdr: rgba(236, 234, 229, 0.9);
   --line: rgba(35, 36, 39, 0.14);
@@ -53,14 +53,8 @@
   --av-soft: rgba(35, 36, 39, 0.22);
   --lg-n: #232427;
   --lg-c: #5a5b5f;
-  --lg-r: #c9c6bf;
   --code: #17181b;
-  --ov: rgba(236, 234, 229, 0.82);
   --focus-ring: #232427;
-
-  /* Icon colors that change with the theme. */
-  --icon-yt: #212121;
-  --icon-x: #000000;
 
   /* Colors that stay the same in both themes. */
   --keyword: #e8731a;
@@ -68,6 +62,45 @@
   --ink: #17181b;
   --ivory: #eceae5;
   --comment: #a3a3a0;
+
+  /* Colors of the stage (src/stage/stage.css), the same in both themes: the top page is always dark. */
+  --stage-bg: #0f1012;
+  --stage-soft: #c6c5c1;
+  --stage-line: rgba(236, 234, 229, 0.17);
+  --stage-plate: rgba(15, 16, 18, 0.9);
+  --stage-white: #ffffff;
+  --stage-scrollbar: #4a4c54;
+  --stage-stripe: rgba(236, 234, 229, 0.035);
+  --stage-shade: rgba(15, 16, 18, 0.38);
+  --stage-rail: rgba(236, 234, 229, 0.16);
+  --stage-line-strong: rgba(236, 234, 229, 0.3);
+  --stage-ivory-press: #cfcdc6;
+  --stage-note: #b9b8b4;
+  --stage-plate-strong: rgba(15, 16, 18, 0.94);
+  --stage-keyword-text: #f0924a;
+  --stage-asks: #0c1119;
+  --stage-veil-93: rgba(15, 16, 18, 0.93);
+  --stage-veil-98: rgba(15, 16, 18, 0.985);
+  --stage-veil-92: rgba(15, 16, 18, 0.92);
+  --stage-keyword-deep: #a34a06;
+
+  /* Mia's blue side of the stage. */
+  --stage-mia: #1677ff;
+  --stage-mia-deep: #0f6bec;
+  --stage-mia-text: #8dbcff;
+  --stage-mia-bg: #0e1620;
+  --stage-mia-bubble: #cfe1ff;
+  --stage-mia-cam: #14202f;
+  --stage-mia-note: rgba(190, 212, 245, 0.85);
+  --stage-mia-note-soft: rgba(190, 212, 245, 0.72);
+  --stage-mia-fill: rgba(22, 119, 255, 0.16);
+  --stage-mia-chat: #15243a;
+
+  /* The top page on paper. */
+  --stage-print-text: #111111;
+  --stage-print-soft: #333333;
+  --stage-print-comment: #555555;
+  --stage-print-line: rgba(0, 0, 0, 0.25);
 
   /* Colors of code blocks, the same in both themes. */
   --code-fg: #eceae5;
@@ -90,7 +123,6 @@
   color-scheme: dark;
 
   --bg: #17181b;
-  --bg2: #1c1e22;
   --panel: #202227;
   --hdr: rgba(23, 24, 27, 0.86);
   --line: rgba(236, 234, 229, 0.12);
@@ -104,11 +136,6 @@
   --av-soft: rgba(0, 0, 0, 0.5);
   --lg-n: #eceae5;
   --lg-c: #a3a3a0;
-  --lg-r: #3a3c42;
   --code: #121316;
-  --ov: rgba(23, 24, 27, 0.8);
   --focus-ring: #e8731a;
-
-  --icon-yt: #ffffff;
-  --icon-x: #ffffff;
 }

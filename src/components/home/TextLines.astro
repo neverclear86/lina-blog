@@ -1,0 +1,15 @@
+---
+/** A text of `src/i18n/ui.ts` with a `<br>` at each `\n`. */
+interface Props {
+  text: string;
+}
+
+const lines = Astro.props.text.split("\n");
+---
+
+{lines.map((line, index) => (
+  <>
+    {index > 0 && <br />}
+    {line}
+  </>
+))}

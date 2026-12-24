@@ -1,0 +1,58 @@
+---
+/**
+ * The bar of the top page: the name logo, which leads back to the first section and takes commands
+ * after its `$` (`src/stage/ui/prompt.ts`), the links to the sections, and the link to the page in
+ * the other language. The cursor of the logo blinks inside the picture, so the stage changes the
+ * picture while the movement is stopped (`data-still`). A narrow window shows the face mark in
+ * place of the logo, and the language link at the end of the page instead (`ContactSection`).
+ */
+import faceMark from "../../assets/icon/icon-ivory.svg";
+import logo from "../../assets/name-logo/t3_full_for-dark.svg";
+import blinkingLogo from "../../assets/name-logo/t3_full_for-dark_blink.svg";
+import type { Locale } from "../../i18n/locales";
+import { translate } from "../../i18n/ui";
+import { languageLinks } from "../site/site-nav";
+
+interface Props {
+  /** Language of the page. */
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const others = languageLinks(lang, Astro.url.pathname).filter(
+  (link) => !link.current,
+);
+---
+
+<header class="top">
+  <div class="brand">
+    <a class="logo" href="#hero" data-note="prompt"
+      ><span class="sr-only">{translate(lang, "header.homeLabel")}</span
+      ><picture class="full"
+        ><source srcset={logo.src} media="(prefers-reduced-motion: reduce)">
+        <img
+          src={blinkingLogo.src}
+          data-still={logo.src}
+          data-blink={blinkingLogo.src}
+          width="257"
+          height="32"
+          alt=""
+        ></picture
+      ><img class="face" src={faceMark.src} width="40" height="40" alt=""></a
+    ><span class="prompt" aria-hidden="true"></span>
+  </div>
+  <div class="menu">
+    <nav class="tabs" aria-label={translate(lang, "nav.label")}>
+      <a href="#about">about</a>
+      <a href="#blog">blog</a>
+      <a href="#watch">watch</a>
+      <a href="#mia">mia</a>
+      <a href="#contact">contact</a>
+    </nav>
+    {others.map(({ locale, href }) => (
+  <a class="lang" href={href} hreflang={locale} lang={locale}>
+    {locale.toUpperCase()}
+  </a>
+))}
+  </div>
+</header>

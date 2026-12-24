@@ -5,12 +5,11 @@ import SiteFooter from "../components/site/SiteFooter.astro";
 import SiteHeader from "../components/site/SiteHeader.astro";
 import SkipLink from "../components/site/SkipLink.astro";
 import { DEFAULT_LOCALE, type Locale } from "../i18n/locales";
-import { absoluteUrl, alternateLinks, canonicalUrl } from "../i18n/paths";
-import { FEED_PATH, FEED_TITLE } from "../lib/blog/blog-rss";
-import { openGraphTags, pageDescription, twitterTags } from "../lib/page-meta";
 import { THEME_SCRIPT } from "../lib/theme";
+import HeadTags from "./HeadTags.astro";
 import "../styles/tokens.css";
 import "../styles/global.css";
+import "../styles/sr-only.css";
 import "../styles/controls.css";
 import "../styles/window.css";
 import "../styles/labels.css";
@@ -22,21 +21,11 @@ interface Props {
    * footer. Defaults to `DEFAULT_LOCALE`.
    */
   lang?: Locale;
-  /**
-   * Name of the page, such as the title of a post. `<title>` is `<name> | ikili.pro`, or
-   * `ikili.pro` alone when the name is omitted or is `ikili.pro` itself.
-   */
+  /** Name of the page, such as the title of a post; see `HeadTags.astro`. */
   title?: string;
-  /**
-   * Description of the page, written to `<meta name="description">` and `og:description`, such as
-   * the description of a post. Defaults to the description of the site in `lang`.
-   */
+  /** Description of the page; see `HeadTags.astro`. */
   description?: string;
-  /**
-   * Site-relative path of the OGP image of the page, such as `/og/ja.png`. A page with an image
-   * has `og:image` (as an absolute URL), its size and `twitter:image`, and its Twitter card is
-   * `summary_large_image`. Defaults to no image.
-   */
+  /** Site-relative path of the OGP image of the page; see `HeadTags.astro`. */
   image?: string;
   /** Footer of the page: "full" or "compact". Defaults to "full". */
   footer?: FooterVariant;
@@ -52,23 +41,6 @@ const {
   footer = "full",
   readingProgress = false,
 } = Astro.props;
-
-const pageTitle =
-  title && title !== "ikili.pro" ? `${title} | ikili.pro` : "ikili.pro";
-
-const canonical = canonicalUrl(Astro.url.pathname, Astro.site);
-const alternates = alternateLinks(Astro.url.pathname, Astro.site);
-const metaDescription = pageDescription(lang, description);
-const imageUrl =
-  image === undefined ? undefined : absoluteUrl(image, Astro.site);
-const openGraph = openGraphTags({
-  lang,
-  title: pageTitle,
-  description: metaDescription,
-  url: canonical,
-  image: imageUrl,
-});
-const twitter = twitterTags(imageUrl);
 ---
 
 <!doctype html>
@@ -78,40 +50,12 @@ const twitter = twitterTags(imageUrl);
     <meta name="viewport" content="width=device-width">
     {/* Sets <html data-theme> before the first paint; see THEME_SCRIPT in src/lib/theme.ts. */}
     <script is:inline set:html={THEME_SCRIPT} />
-    {/* The mark /li of the brand kit on ink, unchanged in public/favicon/. The PNGs are for browsers without SVG favicons and for home screens. */}
-    <link rel="icon" type="image/svg+xml" href="/favicon/t3_mark_on-ink.svg">
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="/favicon/t3_mark_on-ink_32.png"
-    >
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="192x192"
-      href="/favicon/t3_mark_on-ink_192.png"
-    >
-    <link rel="apple-touch-icon" href="/favicon/t3_mark_on-ink_180.png">
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={FEED_TITLE}
-      href={FEED_PATH}
-    >
-    {/* The canonical URL and the same page in each language; see src/i18n/paths.ts. */}
-    <link rel="canonical" href={canonical}>
-    {alternates.map(({ hreflang, href }) => (
-  <link rel="alternate" hreflang={hreflang} href={href}>
-))}
-    {/* The description, the Open Graph tags and the Twitter card; see src/lib/page-meta.ts. */}
-    <meta name="description" content={metaDescription}>
-    {openGraph.map(({ property, content }) => (
-  <meta property={property} content={content}>
-))}
-    {twitter.map(({ name, content }) => <meta name={name} content={content}>)}
-    <meta name="generator" content={Astro.generator}>
-    <title>{pageTitle}</title>
+    <HeadTags
+      lang={lang}
+      title={title}
+      description={description}
+      image={image}
+    />
     <Font cssVariable="--font-body" />
     <Font cssVariable="--font-mono-latin" />
     {/* Elements that a page adds to <head> with slot="head". */}

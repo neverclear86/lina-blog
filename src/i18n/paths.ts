@@ -1,7 +1,7 @@
 /**
- * Paths of the same page in each locale: for the language switch of the site header, and as the
- * absolute URLs of the canonical and hreflang links and of the OGP image that the layout puts in
- * `<head>`.
+ * Paths of the same page in each locale: for the language links of the site header and of the top
+ * page, and as the absolute URLs of the canonical and hreflang links and of the OGP image that
+ * `src/layouts/HeadTags.astro` puts in `<head>`.
  */
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "./locales";
 

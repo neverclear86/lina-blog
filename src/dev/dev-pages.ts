@@ -2,8 +2,8 @@
  * Pages for checking how components and rendered Markdown look, left out of the production build.
  *
  * `devPages()` adds them with `injectRoute` in `astro dev`, and in `astro build` only when the
- * environment variable `LINA_DEV_PAGES` is `1`, so that `.claude/scripts/screenshot.mjs`, which
- * serves `dist/`, can capture them. `astro.config.mjs` registers the integration.
+ * environment variable `LINA_DEV_PAGES` is `1`, so that they can be checked in a build too.
+ * `astro.config.mjs` registers the integration.
  */
 import type { AstroIntegration } from "astro";
 

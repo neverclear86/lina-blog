@@ -1,6 +1,6 @@
 // @ts-check
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,18 +12,26 @@ import { devPages, devPagesEnabled } from "./src/dev/dev-pages.ts";
 import { DEFAULT_LOCALE, LOCALES } from "./src/i18n/locales.ts";
 import { renderAnsiArt, renderPlainArt } from "./src/lib/ansi-art/ansi-art.ts";
 import { decodeAnsiArtSource } from "./src/lib/ansi-art/ansi-art-source.ts";
+import { loadPostTexts } from "./src/lib/blog/post-texts-source.ts";
 import { loadNostrPublishedSlugs } from "./src/lib/blog/published-articles-source.ts";
 import { loadOgFonts } from "./src/lib/og/og-font.ts";
 import { renderOgImage } from "./src/lib/og/og-image.ts";
 import { OG_IMAGES_LIST_PATH } from "./src/lib/og/og-pages.ts";
 import { isSitemapPage, withXDefault } from "./src/lib/sitemap.ts";
 import { THEME_SCRIPT } from "./src/lib/theme.ts";
+import { SHOWN_VIDEOS, topVideos } from "./src/lib/youtube/featured-videos.ts";
+import {
+  fetchLatestVideos,
+  hasLargeThumbnail,
+} from "./src/lib/youtube/youtube-feed.ts";
 import { tableFocusable, taskItemLabel } from "./src/markdown/a11y.ts";
 import { codeFilename } from "./src/markdown/code-filename.ts";
 import { externalLinks } from "./src/markdown/external-links.ts";
 import { highlightCodeBlocks } from "./src/markdown/highlight.ts";
 import { tableAlignToClass } from "./src/markdown/table-align.ts";
 import { youtubeEmbed } from "./src/markdown/youtube.ts";
+import { stageBootScript } from "./src/stage/boot.ts";
+import { stageGlyphs } from "./src/stage/glyphs.ts";
 
 /** Same pattern Astro uses to read a page's `export const prerender`. */
 const PRERENDER_EXPORT = /^\s*export\s+const\s+prerender\s*=\s*(true|false);?/m;
@@ -60,12 +68,12 @@ function prerenderByDefault() {
   };
 }
 
-/** Virtual module with the text art of the Hero's fourth pose, built by `linaAnsiArt()`. */
+/** Virtual module with the text art of `/ansi/`, built by `linaAnsiArt()`. */
 const ANSI_ART_MODULE = "virtual:lina-ansi-art";
 
 /**
- * Builds the text art of the Hero's fourth pose (`ANSI_ART_SOURCE` in `src/lib/ansi-art/ansi-art-source.ts`)
- * for terminals as the virtual module `virtual:lina-ansi-art`, which exports `ansiArt` (24-bit
+ * Builds the text art of Lina (`ANSI_ART_SOURCE` in `src/lib/ansi-art/ansi-art-source.ts`) for
+ * terminals as the virtual module `virtual:lina-ansi-art`, which exports `ansiArt` (24-bit
  * color) and `plainArt` (no escape sequences).
  *
  * The endpoints in `src/pages/ansi/` are prerendered in workerd, which cannot load sharp, so
@@ -135,6 +143,89 @@ function linaPublishedSlugs() {
   };
 }
 
+/** The command that reads this file, as far as the sample posts depend on it (`devPagesEnabled`). */
+const COMMAND = process.argv.includes("dev") ? "dev" : "build";
+
+/** Virtual module with what the stage of the top page needs from Node, built by `linaStage()`. */
+const STAGE_MODULE = "virtual:lina-stage";
+
+/** The files that the stage fetches: films, layered pictures and lettering (`src/stage/assets.ts`). */
+const STAGE_FILES = new URL("./public/stage/", import.meta.url);
+
+/**
+ * Returns the version of the files under `public/stage/`: the first 8 hex digits of the SHA-1 of
+ * their names and contents. It is the query of their URLs, so a browser fetches them again only
+ * when one of them has changed.
+ * @returns {string}
+ */
+function stageFilesVersion() {
+  const hash = createHash("sha1");
+  const files = readdirSync(STAGE_FILES, { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".bin"))
+    .map((file) => file.replaceAll("\\", "/"))
+    .sort();
+  for (const file of files) {
+    hash
+      .update(file)
+      .update(readFileSync(new URL(encodeURI(file), STAGE_FILES)));
+  }
+  return hash.digest("hex").slice(0, 8);
+}
+
+const STAGE_VERSION = stageFilesVersion();
+
+/**
+ * The videos of the top page, the newest of the channel. They are read here and not in the page,
+ * because the subset of the font below needs the characters of their titles. The page asks for the
+ * videos that came out later when it is opened (`src/stage/ui/tv.ts`). Without the feed, the page is
+ * built with the videos chosen by hand.
+ */
+const videos = topVideos(
+  await fetchLatestVideos({ limit: SHOWN_VIDEOS }).then((result) => {
+    if (result.ok) return result.videos;
+    console.warn(`Newest videos: the YouTube feed failed (${result.reason}).`);
+    return [];
+  }),
+);
+/** Whether the video in the large window has a picture of its size. */
+const largeThumbnail = await hasLargeThumbnail(videos[0].id);
+
+/** The characters that the top page can show. */
+const STAGE_GLYPHS = stageGlyphs([
+  ...loadPostTexts(devPagesEnabled(COMMAND, process.env)),
+  ...videos.map((video) => video.title),
+]);
+
+/**
+ * Serves the virtual module `virtual:lina-stage` (`src/types/lina-stage.d.ts`): the version of the
+ * files of the stage, and the characters and the videos of the top page.
+ * @returns {import('vite').Plugin}
+ */
+function linaStage() {
+  const resolvedId = `\0${STAGE_MODULE}`;
+  return {
+    name: "lina-stage",
+    resolveId(id) {
+      if (id === STAGE_MODULE) return resolvedId;
+    },
+    load(id) {
+      if (id !== resolvedId) return;
+      return [
+        `export const stageVersion = ${JSON.stringify(STAGE_VERSION)};`,
+        `export const glyphs = ${JSON.stringify(STAGE_GLYPHS.join(""))};`,
+        `export const videos = ${JSON.stringify(videos)};`,
+        `export const largeThumbnail = ${largeThumbnail};`,
+      ].join("\n");
+    },
+  };
+}
+
+/** Returns the hash of an inline script for the Content Security Policy. @param {string} source */
+const inlineHash = (source) =>
+  /** @type {`sha256-${string}`} */ (
+    `sha256-${createHash("sha256").update(source).digest("base64")}`
+  );
+
 /**
  * Writes the OGP images to `dist/client/og/` when the build is done.
  *
@@ -143,8 +234,8 @@ function linaPublishedSlugs() {
  * `src/pages/og/images.json.ts`, which is prerendered with the pages, lists the images
  * (`ogImagePages` in `src/lib/og/og-pages.ts`) in `dist/client/og/images.json`. This hook draws each
  * image of the list with the fonts of `loadOgFonts`, writes it to its path in `dist/client/` and
- * deletes the list, so Workers Static Assets does not serve it. A missing or empty list, or a
- * font that cannot be downloaded, fails the build.
+ * deletes the list, so Workers Static Assets does not serve it. A missing list, or a font that
+ * cannot be downloaded, fails the build.
  * @returns {import('astro').AstroIntegration}
  */
 function ogImages() {
@@ -214,10 +305,11 @@ export default defineConfig({
     }),
     ogImages(),
   ],
-  vite: { plugins: [linaAnsiArt(), linaPublishedSlugs()] },
+  vite: { plugins: [linaAnsiArt(), linaPublishedSlugs(), linaStage()] },
   // Astro writes each page's Content Security Policy into a <meta> at the end of <head>, with the
-  // hashes of the scripts and styles it bundles and `font-src 'self'`. `THEME_SCRIPT` is rendered
-  // with `is:inline`, which Astro does not hash, so its hash is computed from the constant. No
+  // hashes of the scripts and styles it bundles and `font-src 'self'`. `THEME_SCRIPT` and the boot
+  // script of the stage are rendered with `is:inline`, which Astro does not hash, so their hashes
+  // are computed from the same texts. No
   // `style` attribute is allowed. `frame-ancestors` has no effect in a <meta> and is sent as a
   // header by `public/_headers` and `src/lib/server/api.ts`.
   security: {
@@ -232,7 +324,8 @@ export default defineConfig({
         // Turnstile's api.js, added by the contact form.
         resources: ["'self'", "https://challenges.cloudflare.com"],
         hashes: [
-          `sha256-${createHash("sha256").update(THEME_SCRIPT).digest("base64")}`,
+          inlineHash(THEME_SCRIPT),
+          inlineHash(stageBootScript(STAGE_VERSION)),
         ],
       },
     },
@@ -258,16 +351,34 @@ export default defineConfig({
     defaultLocale: DEFAULT_LOCALE,
     routing: { prefixDefaultLocale: true },
   },
-  // Fonts are downloaded from Google Fonts during `astro build` and served from /_astro/fonts/,
-  // so pages never request a font CDN. Google splits Zen Kaku Gothic New's Japanese glyphs into
+  // Fonts are downloaded from Google Fonts during `astro build` and served from /_astro/fonts/, so
+  // pages never request a font CDN. Google splits Zen Kaku Gothic New's Japanese glyphs into
   // numbered unicode-range chunks without a subset name, which are always kept; `subsets` only
   // drops the named Latin Extended, Greek and Cyrillic chunks. Browsers download only the chunks
-  // whose characters a page uses. The design's Zen Kaku Gothic New 500 is not loaded and is
-  // written as 400. Google serves JetBrains Mono as one variable file for every weight, so it is
-  // loaded as the range 400-800. Its variable is `--font-mono-latin`: `src/styles/global.css`
-  // builds `--font-mono` from it and `--font-body`, because Astro renames each loaded family
-  // with a hash and a fallback here cannot name the loaded Zen Kaku Gothic New.
+  // whose characters a page uses. The design's Zen Kaku Gothic New 500 is not loaded for
+  // `--font-body` and is written as 400. Google serves JetBrains Mono as one variable file for
+  // every weight, so it is loaded as the range 400-800. Its variable is `--font-mono-latin`:
+  // `src/styles/global.css` builds `--font-mono` from it and `--font-body`, because Astro renames
+  // each loaded family with a hash and a fallback here cannot name the loaded Zen Kaku Gothic New.
+  //
+  // The top page has a font of its own, `--font-stage`: Zen Kaku Gothic New with only the
+  // characters that the page can show (`stageGlyphs`), as one file for each weight. The rules of
+  // the chunks above alone are 270KB in every page, too much for a page that has to be on screen
+  // before its films.
   fonts: [
+    {
+      provider: fontProviders.google(),
+      name: "Zen Kaku Gothic New",
+      cssVariable: "--font-stage",
+      weights: [500, 700, 900],
+      styles: ["normal"],
+      display: "swap",
+      fallbacks: ["Hiragino Sans", "Noto Sans JP", "sans-serif"],
+      optimizedFallbacks: false,
+      options: {
+        experimental: { glyphs: STAGE_GLYPHS },
+      },
+    },
     {
       provider: fontProviders.google(),
       name: "Zen Kaku Gothic New",

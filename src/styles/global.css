@@ -1,10 +1,10 @@
 /*
- * Global element styles for every page, imported by `src/layouts/Layout.astro` after
- * `tokens.css`: the frame of the page (`html`, `body` and `.site-content`), the side padding and
- * the width of the content (`--page-gutter` and `.page-width`), the variables of `html` that
- * several components share, the colors, the links, the keyboard focus outline, the scroll padding
- * and the classes that hide text from the eyes.
- * Colors come only from the tokens in `tokens.css`.
+ * Global element styles, imported by `src/layouts/Layout.astro` after `tokens.css`: the frame of
+ * the page (`html`, `body` and `.site-content`), the side padding and the width of the content
+ * (`--page-gutter` and `.page-width`), the variables of `html` that several components share, the
+ * colors, the links, the keyboard focus outline and the scroll padding. Colors come only from the
+ * tokens in `tokens.css`. The top page does not load this file: it has a layout and CSS of its own
+ * (`src/layouts/StageLayout.astro`, `src/stage/stage.css`).
  */
 
 html,
@@ -73,15 +73,14 @@ body {
 html {
   --font-mono: var(--font-mono-latin), var(--font-body);
   /*
-   * The height of the site header: the 44px content of `.bar` (the `.brand` logo, the `.iconbtn`
-   * buttons and, from 1024px, the `.bar .contact` button) with 8px of padding above and below,
-   * and the 1px line under it. `.site-header` sets no `height`; its content gives it this height.
+   * The height of the site header: the 44px content of `.bar` (the `.brand` logo and the `.iconbtn`
+   * buttons) with 8px of padding above and below, and the 1px line under it. `.site-header` sets no
+   * `height`; its content gives it this height.
    */
   --header-h: 61px;
   /*
-   * The easing of the movements of the page (the appearance of its parts when it opens and of a
-   * figure when its tab is chosen, the turn of the border of a window, the spread of its ticks,
-   * the slide of the mark of the navigation).
+   * The easing of the movements of the page (the turn of the border of a window and the block that
+   * grows behind an item of the navigation).
    */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   font-family: var(--font-body);
@@ -169,46 +168,4 @@ main[tabindex="-1"]:focus {
  */
 html {
   scroll-padding: calc(var(--header-h) + 11px) 0 8px;
-}
-
-/*
- * Text that only assistive technology reads is a 1px box cut down to nothing. Unlike
- * `display: none` and `hidden`, it stays in the accessibility tree and stays focusable.
- * `min-height`, `margin`, `padding` and `border` are reset as well, so that `.btn` of
- * `controls.css` cannot make the box of `.sr-only-focusable` larger than 1px.
- *
- * `.sr-only-focusable` is the same box until the element has the focus (`.is-focus` shows that
- * state without the keyboard), and `.sr-only-narrow` is the same box below 768px and no box
- * from 768px. `.sr-only` and `.sr-only-narrow` have the specificity of one class, so that a rule
- * of a part, whose scope attribute makes it higher, can override a declaration;
- * `.sr-only-focusable:not(:focus, .is-focus)` has two, so that it wins over `.btn` of
- * `controls.css`.
- */
-.sr-only,
-.sr-only-focusable:not(:focus, .is-focus) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-@media (max-width: 767px) {
-  .sr-only-narrow {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    border: 0;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 }

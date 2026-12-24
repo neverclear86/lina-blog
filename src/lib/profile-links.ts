@@ -1,18 +1,15 @@
 /**
- * Links to the profiles on other services, shared by `/llms.txt` (`src/lib/llms.ts`), the text
- * version of the site (`src/lib/text-site.ts`), the large window and the video list of the Latest
- * section (`src/components/home/LatestVideoFeature.astro`,
- * `src/components/home/LatestVideoList.astro`), the account window of the hero
- * (`src/components/home/hero-account.ts`), the links column of the site footer
+ * Links to the profiles on other services, shared by the sections of the top page
+ * (`src/components/home/`), `/llms.txt` (`src/lib/llms.ts`), the text version of the site
+ * (`src/lib/text-site.ts`), the links column of the site footer
  * (`src/components/site/footer-links.ts`) and the line about a DM on Twitter (self-proclaimed X) in
- * the contact page and the contact band (`src/pages/[lang]/contact/index.astro`,
- * `src/components/home/ContactBand.astro`).
+ * the contact page (`src/pages/[lang]/contact/index.astro`).
  */
 import type { Locale } from "../i18n/locales";
 
 /** A profile on another service. */
 export interface ProfileLink {
-  /** Service of the profile, which picks its icon in the account window of the hero. */
+  /** Service of the profile, by which `profileLink` finds it. */
   id: "youtube" | "twitter" | "github" | "nostr" | "zenn";
   /** Name of the service in each locale. */
   label: Record<Locale, string>;
@@ -27,7 +24,7 @@ export interface ProfileLink {
   shortForm?: string;
 }
 
-/** The channel page on YouTube, also linked from the Latest section of the home page. */
+/** The channel page on YouTube, which two sections of the top page link to. */
 export const YOUTUBE_URL = "https://www.youtube.com/@LinaTsukusu";
 
 /**
@@ -39,9 +36,8 @@ export const NOSTR_NPUB =
   "npub1ljnatxkrh9mqzkj5h5pu6s97yk582xzdqp55afcch98rsaadec9sz4g9vt";
 
 /**
- * Profiles on other services, in the order of the design's icon row (without RSS). X is
- * written "Twitter(自称X)" in Japanese and "Twitter (self-proclaimed X)" in English everywhere
- * except in its icon.
+ * Profiles on other services, in the order they are listed. X is written "Twitter(自称X)" in
+ * Japanese and "Twitter (self-proclaimed X)" in English everywhere.
  */
 export const PROFILE_LINKS: readonly ProfileLink[] = [
   {

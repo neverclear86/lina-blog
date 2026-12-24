@@ -66,14 +66,6 @@ export function externalNote(lang: Locale): string {
 }
 
 /**
- * Returns `label` followed by `externalNote(lang)`, for the `aria-label` of a link that leaves
- * the site and has no text of its own to put the note in.
- */
-export function externalLabel(lang: Locale, label: string): string {
-  return label + externalNote(lang);
-}
-
-/**
  * Returns `site`, which a component passes to `isExternalLink` and `externalLinkAttrs`:
  * `Astro.site` is the `URL | undefined` that `astro.config.mjs` sets.
  *

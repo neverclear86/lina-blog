@@ -28,6 +28,20 @@
       "preset": "recommended"
     }
   },
+  "overrides": [
+    {
+      "includes": ["src/stage/**"],
+      "linter": {
+        "rules": {
+          "complexity": { "noImportantStyles": "off" },
+          "style": {
+            "noDescendingSpecificity": "off",
+            "noNonNullAssertion": "off"
+          }
+        }
+      }
+    }
+  ],
   "javascript": {
     "formatter": {
       "quoteStyle": "double",

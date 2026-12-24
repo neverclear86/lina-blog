@@ -2,10 +2,10 @@
  * Reads the fonts for the text on OGP images, in Node.
  *
  * The files that the Fonts API (`fonts` in `astro.config.mjs`) downloads are WOFF2 and split
- * into numbered unicode-range chunks, which image renderers such as Satori cannot read. This
- * module asks the same Google Fonts CSS API without a browser `User-Agent`, which answers with
- * one unsplit TrueType file per weight.
+ * into numbered unicode-range chunks, which image renderers such as Satori cannot read, so this
+ * module downloads one TrueType file per weight (`loadTrueType`).
  */
+import { loadTrueType } from "../google-font.ts";
 
 /** A weight that Satori accepts for a font. */
 export type OgFontWeight = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900;
@@ -35,47 +35,15 @@ export interface OgFont {
   data: ArrayBuffer;
 }
 
-/** Google Fonts CSS API request for one weight of a family. */
-const cssUrl = ({ family, weight }: OgFontFace): string =>
-  `https://fonts.googleapis.com/css2?family=${family.replaceAll(" ", "+")}:wght@${weight}`;
-
-/**
- * Finds the URL of the first TrueType file in the `src` of a Google Fonts stylesheet.
- *
- * @param css The body of a Google Fonts CSS API response.
- * @returns The URL of the first `url(...) format('truetype')`, or `null` when there is none,
- *   such as in a stylesheet for browsers that lists only WOFF2 files.
- */
-export function truetypeUrlFromCss(css: string): string | null {
-  return (
-    css.match(/url\(([^)\s]+)\)\s*format\(['"]truetype['"]\)/)?.[1] ?? null
-  );
-}
-
 async function loadFace(
   face: OgFontFace,
   fetchImpl: typeof fetch,
 ): Promise<OgFont> {
-  const url = cssUrl(face);
-  const cssResponse = await fetchImpl(url);
-  if (!cssResponse.ok) {
-    throw new Error(`Google Fonts answered ${cssResponse.status} for ${url}`);
-  }
-  const fontUrl = truetypeUrlFromCss(await cssResponse.text());
-  if (fontUrl === null) {
-    throw new Error(`Google Fonts listed no TrueType file for ${url}`);
-  }
-  const fontResponse = await fetchImpl(fontUrl);
-  if (!fontResponse.ok) {
-    throw new Error(
-      `Google Fonts answered ${fontResponse.status} for ${fontUrl}`,
-    );
-  }
   return {
     name: face.family,
     weight: face.weight,
     style: "normal",
-    data: await fontResponse.arrayBuffer(),
+    data: await loadTrueType(face, fetchImpl),
   };
 }
 

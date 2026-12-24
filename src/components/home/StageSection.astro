@@ -1,0 +1,35 @@
+---
+/**
+ * A section of the top page: the text beside the person on the stage. On a wide window the sections
+ * lie on top of each other and one is shown at a time; on a narrow one they follow each other and
+ * the stage stays behind them.
+ *
+ * The stage (`src/stage/index.ts`) reads `data-alt`, the name of what it shows in this section, and
+ * `data-side`, the side of the text. `data-on` marks the section that is open, and the page starts
+ * with the first one.
+ */
+interface Props {
+  /** The `#fragment` of the section, which is also the name of its pose on the stage (`ShotId` in `src/stage/shots.ts`). */
+  id: string;
+  /** Side of the window on which the text stands: left or right. */
+  side: "l" | "r";
+  /** What the stage shows, for assistive technology. */
+  alt: string;
+  /** Whether the page starts with this section. */
+  first?: boolean;
+}
+
+const { id, side, alt, first = false } = Astro.props;
+---
+
+<section
+  id={id}
+  data-alt={alt}
+  data-side={side}
+  aria-labelledby={`t-${id}`}
+  data-on={first ? "" : undefined}
+>
+  <div class="pin">
+    <div class="col"><slot /></div>
+  </div>
+</section>

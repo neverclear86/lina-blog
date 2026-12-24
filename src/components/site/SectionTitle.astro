@@ -1,7 +1,7 @@
 ---
 /**
- * The heading of a section of plan A: a bar with the number chip (`01`), the English name
- * (`about`), a line that fades from `--keyword` to `--line2` and the path (`~/about`), and under
+ * The heading of a section of plan A: a bar with the number chip (`404`), the English name
+ * (`not found`), a line that fades from `--keyword` to `--line2` and the path (`~/404`), and under
  * it the Japanese heading.
  *
  * With `title`, the heading element holds the title and the English name is a plain label. With
@@ -19,13 +19,13 @@
  * margin; the margins around it are the caller's.
  */
 interface Props {
-  /** Number of the section in the chip, such as `01`. */
+  /** Number of the section in the chip, such as `404`. */
   no: string;
-  /** English name of the section, such as `about`. */
+  /** English name of the section, such as `not found`. */
   label: string;
-  /** Path at the right end, such as `~/about`. Hidden below 768px. */
+  /** Path at the right end, such as `~/404`. Hidden below 768px. */
   path?: string;
-  /** Japanese heading under the bar, such as `さいきんの配信`. */
+  /** Japanese heading under the bar, such as `ページが見つからないよ`. */
   title?: string;
   /** Heading element, chosen by the level of the section in the page. */
   as?: "h1" | "h2" | "h3";

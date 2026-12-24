@@ -37,8 +37,8 @@ Astro のドキュメント: https://docs.astro.build
 
 記事の本文の書き方（Markdown と、記事に生の HTML で書くメッセージボックスとアコーディオン）の作業の前に、[記事の本文の書き方](docs/markdown.md)を読む。
 
-## issue ワークフロー
+トップページ（`src/components/home/`、`src/stage/`）の作業の前に、README の「The stage」と「Fonts」を読む。文言は `src/i18n/ui.ts`、リナとミアのセリフは `src/stage/lines-ja.ts` と `src/stage/lines-en.ts` で直す。人物の絵と映像、帯の文字（`public/stage/`）、静止画（`src/stage/stills/`）、大きな見出しの書体（`src/stage/fonts/`）は、このリポジトリの外の道具の出力なので、手で書き換えず、作り直しを作者に頼む。3D モデルは、このリポジトリに入れない。
 
-- issue を番号で頼まれたら、スキル `issue-workflow`（`.claude/skills/issue-workflow/`）で進める。
-- PR を作る前の検査は `.claude/agents/issue-implementer.md` の「PR を作る前の検査」にある。`package.json` のスクリプトと食い違わないようにする。
-- `.claude/issue-workflow-kit.json` はワークフローの導入の記録である。ワークフローは生成されたファイルを手で直さず、ユーザーレベルのスキル `issue-workflow-kit` の「更新」で更新する。
+## PR を作る前の検査
+
+CI（`.github/workflows/ci.yml`）と同じ検査を、手元で通す: `bunx biome ci`、`bunx astro check`、`bun run test`、`bun run build`。

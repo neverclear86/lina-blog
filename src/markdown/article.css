@@ -337,7 +337,7 @@
   font-weight: 400;
 }
 
-/* A warning has diagonal stripes at the top, as `.stripes` in window.css does (a 40px period
+/* A warning has diagonal stripes in the keyword orange and `--ink` at the top (a 40px period
    across), and 6px of padding more to keep the text under them. */
 .article-body aside.warning {
   --stripes:

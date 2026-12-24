@@ -7,6 +7,7 @@ import {
   rulesFor,
   valueIn,
 } from "../test/css-source";
+import { isStage } from "../test/stage";
 
 const SRC = new URL("../", import.meta.url);
 
@@ -25,10 +26,6 @@ const CONTAINERS: [string, string][] = [
   ["components/site/SiteFooter.astro", "main"],
   ["components/site/SiteFooter.astro", "band"],
   ["components/site/SiteFooter.astro", "solo"],
-  ["components/home/Hero.astro", "hero-grid"],
-  ["components/home/About.astro", "about"],
-  ["components/home/LatestSection.astro", "inner"],
-  ["components/home/ContactBand.astro", "inner"],
   ["components/site/PageHead.astro", "inner"],
   ["components/blog/BlogIndex.astro", "list"],
   ["pages/blog/[slug].astro", "body"],
@@ -48,13 +45,6 @@ const OWNED = [
   "padding-inline",
   "padding-left",
   "padding-right",
-];
-
-/** The declarations of `OWNED` that a container may still make: `file class property: value`. */
-const ALLOWED = [
-  "components/home/Hero.astro hero-grid padding-inline: 0",
-  "components/home/ContactBand.astro inner padding-right: 0",
-  "components/home/ContactBand.astro inner padding-right: 16px",
 ];
 
 /** Returns `[conditions, value]` of every rule of `rules` that declares `property`. */
@@ -95,32 +85,12 @@ describe("ページの幅と左右の余白", () => {
     "%s の .%s は page-width を付け、その規則は幅と左右の余白を宣言しない",
     (path, cls) => {
       expect(source(path)).toContain(`class="${cls} page-width"`);
-      const owned = rulesFor(parseCss(cssOf(path)), `.${cls}`).flatMap((rule) =>
-        rule.declarations
-          .filter((d) => OWNED.includes(d.property))
-          .map((d) => `${path} ${cls} ${d.property}: ${d.value}`),
-      );
-      expect(owned.filter((d) => !ALLOWED.includes(d))).toEqual([]);
+      const owned = declarationsOf(
+        rulesFor(parseCss(cssOf(path)), `.${cls}`),
+      ).filter((declaration) => OWNED.includes(declaration.split(":")[0]));
+      expect(owned).toEqual([]);
     },
   );
-
-  it("許す宣言は、Hero の 767px まで、ContactBand の 899px までと 359px までにだけある", () => {
-    const hero = rulesFor(
-      parseCss(cssOf("components/home/Hero.astro")),
-      ".hero-grid",
-    );
-    expect(valuesOf(hero, "padding-inline")).toEqual([
-      [["@media (max-width: 767px)"], "0"],
-    ]);
-    const band = rulesFor(
-      parseCss(cssOf("components/home/ContactBand.astro")),
-      ".inner",
-    );
-    expect(valuesOf(band, "padding-right")).toEqual([
-      [["@media (max-width: 899px)"], "0"],
-      [["@media (max-width: 359px)"], "16px"],
-    ]);
-  });
 
   it.each([
     ["components/site/SiteHeader.astro", ".menu-nav a", "0 var(--page-gutter)"],
@@ -128,16 +98,6 @@ describe("ページの幅と左右の余白", () => {
       "components/site/SiteHeader.astro",
       ".menu-languages",
       "8px calc(var(--page-gutter) - 12px)",
-    ],
-    [
-      "components/site/SiteHeader.astro",
-      ".menu-contact",
-      "4px var(--page-gutter) 16px",
-    ],
-    [
-      "components/home/Hero.astro",
-      ".hero-left",
-      "440px var(--page-gutter) 32px",
     ],
   ])(
     "%s の %s は %s の左右に --page-gutter を使う",
@@ -156,16 +116,14 @@ describe("ページの幅と左右の余白", () => {
     );
   });
 
-  it("global.css のほかに max-width: 1440px を宣言する CSS と <style> は無い", () => {
+  it("舞台のほかでは、global.css だけが max-width: 1440px を宣言する", () => {
     const paths = readdirSync(SRC, {
       recursive: true,
       encoding: "utf8",
     }).filter(
       (path) =>
-        (path.endsWith(".css") || path.endsWith(".astro")) &&
-        path !== "styles/global.css",
+        (path.endsWith(".css") || path.endsWith(".astro")) && !isStage(path),
     );
-    expect(paths).toContain("components/home/Hero.astro");
     const found = paths.filter((path) =>
       parseCss(cssOf(path)).some((rule) =>
         rule.declarations.some(
@@ -173,6 +131,6 @@ describe("ページの幅と左右の余白", () => {
         ),
       ),
     );
-    expect(found).toEqual([]);
+    expect(found).toEqual(["styles/global.css"]);
   });
 });

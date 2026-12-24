@@ -1,14 +1,10 @@
-/** Which files of the brand kit the face icons use, for a size and a face. */
+/** Which files of the brand kit the face mark uses, for a size and a face. */
 
 /** The face the mark is drawn on: "default" for `--bg`, "inverse" for `--text`. */
 export type FaceTone = "default" | "inverse";
 
 /** A mark file of the kit (`icon-<color>.svg`), in the regular or the small version. */
 export type MarkFile = `${"icon" | "icon-small"}-${"dark" | "ivory"}`;
-
-/** An avatar file of the kit, in the regular or the small version. */
-export type AvatarFile =
-  `${"avatar" | "avatar-small"}-${"dark-on-ivory" | "ivory-on-ink"}-square`;
 
 /**
  * Smallest side, in CSS pixels, of the square a mark is drawn in with the regular version. The
@@ -22,9 +18,6 @@ const MARK_REGULAR_MIN = 45;
  * of the small version, so the square needs 24 / (14.5 / 16) = 26.5px.
  */
 const MARK_SMALL_MIN = 27;
-
-/** Smallest side of an avatar with the regular version; the guidelines switch below 40px. */
-const AVATAR_REGULAR_MIN = 40;
 
 /**
  * Returns the files of the mark for a square of `size` CSS pixels, one for each theme: the
@@ -45,20 +38,4 @@ export function markFiles(
   return tone === "inverse"
     ? { light: `${version}-ivory`, dark: `${version}-dark` }
     : { light: `${version}-dark`, dark: `${version}-ivory` };
-}
-
-/**
- * Returns the files of the avatar for a square of `size` CSS pixels, one for each theme: the
- * regular version from 40px and the small one below. The face is dark on ivory in the light
- * theme and ivory on ink in the dark theme.
- */
-export function avatarFiles(size: number): {
-  light: AvatarFile;
-  dark: AvatarFile;
-} {
-  const version = size >= AVATAR_REGULAR_MIN ? "avatar" : "avatar-small";
-  return {
-    light: `${version}-dark-on-ivory-square`,
-    dark: `${version}-ivory-on-ink-square`,
-  };
 }

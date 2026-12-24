@@ -1,0 +1,50 @@
+---
+/** The profile of Lina on the top page: who she is, the work, what she likes, and what she does. */
+import type { Locale } from "../../i18n/locales";
+import { type UiKey, useTranslations } from "../../i18n/ui";
+import StageSection from "./StageSection.astro";
+import TextLines from "./TextLines.astro";
+import WholeParts from "./WholeParts.astro";
+
+interface Props {
+  /** Language of the page. */
+  lang: Locale;
+}
+
+const t = useTranslations(Astro.props.lang);
+const [opening, ...rest] = t("top.about.lead").split("\n");
+
+/** What she does: the name and one line about each. */
+const TOPICS: readonly [UiKey, UiKey][] = [
+  ["top.about.topic1", "top.about.topic1Body"],
+  ["top.about.topic2", "top.about.topic2Body"],
+  ["top.about.topic3", "top.about.topic3Body"],
+  ["top.about.topic4", "top.about.topic4Body"],
+];
+---
+
+<StageSection id="about" side="r" alt={t("stage.alt.about")}>
+  <h2 id="t-about" class="head in" tabindex="-1">
+    <code aria-hidden="true">whoami</code>{t("nav.about")}
+  </h2>
+  <p class="lead in"><b>{opening}</b><TextLines text={rest.join("\n")} /></p>
+  <dl class="spec in">
+    <div>
+      <dt>{t("top.about.job")}</dt>
+      <dd><WholeParts text={t("top.about.jobValue")} /></dd>
+    </div>
+    <div data-note="tools">
+      <dt>{t("top.about.tools")}</dt>
+      <dd><WholeParts text={t("top.about.toolsValue")} /></dd>
+    </div>
+  </dl>
+  <h3 id="t-topics" class="sub in">{t("top.about.topics")}</h3>
+  <ul class="skills in" aria-labelledby="t-topics">
+    {TOPICS.map(([name, body]) => (
+  <li>
+    <b>{t(name)}</b>
+    <span>{t(body)}</span>
+  </li>
+))}
+  </ul>
+</StageSection>

@@ -1,5 +1,5 @@
 /**
- * Data of the samples in `src/dev/sections/`: the posts, videos, table of contents items and
+ * Data of the samples in `src/dev/sections/`: the posts, sponsors, table of contents items and
  * breadcrumbs that the components under test take as props. A file in `src/dev/sections/` imports
  * what its section shows.
  */
@@ -8,10 +8,8 @@ import type ArticleToc from "../components/article/ArticleToc.astro";
 import type PostNav from "../components/article/PostNav.astro";
 import { sponsorNotice } from "../components/article/sponsor-notice";
 import type PostRows from "../components/blog/PostRows.astro";
-import type LatestPosts from "../components/home/LatestPosts.astro";
 import { translate } from "../i18n/ui";
 import { blogCrumbs, blogPostBreadcrumb } from "../lib/blog/blog-pages";
-import type { YouTubeVideo } from "../lib/youtube/youtube-feed";
 
 export const tagCrumbs = blogCrumbs("技術");
 export const postCrumbs = blogPostBreadcrumb(
@@ -26,41 +24,6 @@ export const sampleSite = new URL("https://ikili.pro");
 export const contactCrumbs = [
   { text: "~", href: "/en/", label: translate("en", "nav.top") },
   { text: "contact" },
-];
-
-export const samplePosts: ComponentProps<typeof LatestPosts>["posts"] = [
-  {
-    data: {
-      title: "サイトをAstroで作り直した話",
-      slug: "sample-post-devlog",
-      date: new Date("2026-09-20"),
-      tags: ["制作記"],
-    },
-  },
-  {
-    data: {
-      title: "Cloudflare Workersで静的なページとAPIを同じWorkerから配信する",
-      slug: "sample-post-tech-devlog",
-      date: new Date("2026-09-12"),
-      tags: ["技術", "制作記"],
-    },
-  },
-  {
-    data: {
-      title: "配信の機材を少しずつ入れ替えた一週間",
-      slug: "sample-post-diary",
-      date: new Date("2026-09-05"),
-      tags: ["日記"],
-    },
-  },
-  {
-    data: {
-      title: "いちばん古い記事は出ない",
-      slug: "sample-post-oldest",
-      date: new Date("2026-08-01"),
-      tags: ["技術"],
-    },
-  },
 ];
 
 // Sponsors for the notice samples: one with a URL of another site, whose name is a link that
@@ -145,35 +108,4 @@ export const sampleListPosts: ComponentProps<typeof PostRows>["posts"] = [
       tags: ["技術"],
     },
   },
-];
-
-const sampleVideo = (
-  id: string,
-  title: string,
-  publishedAt: string,
-): YouTubeVideo => ({
-  id,
-  title,
-  publishedAt: new Date(publishedAt),
-  url: `https://www.youtube.com/watch?v=${id}`,
-  thumbnail: {
-    src: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
-    srcset: `https://i.ytimg.com/vi/${id}/mqdefault.jpg 320w, https://i.ytimg.com/vi/${id}/hqdefault.jpg 480w`,
-  },
-});
-
-// Videos for the Latest samples. The IDs do not exist on i.ytimg.com, so the thumbnails do
-// not load and the boxes stay empty.
-export const sampleVideos: YouTubeVideo[] = [
-  sampleVideo(
-    "AAAAAAAAAAA",
-    "長いタイトルの見本。".repeat(10),
-    "2026-09-27T15:30:00Z",
-  ),
-  sampleVideo(
-    "BBBBBBBBBBB",
-    "長いタイトルの見本。".repeat(10),
-    "2026-09-20T10:00:00Z",
-  ),
-  sampleVideo("CCCCCCCCCCC", "短いタイトル", "2026-09-13T10:00:00Z"),
 ];

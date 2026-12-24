@@ -1,0 +1,74 @@
+---
+/**
+ * The last section of the top page: the button to the contact form (`contactPagePath`), the line
+ * about a DM on Twitter (self-proclaimed X), the profiles on other services, and the end of the
+ * page with the copyright and, on a narrow window, the link to the page in the other language.
+ */
+import type { Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+import { externalLinkAttrs, requireSite } from "../../lib/external-link";
+import { PROFILE_LINKS, profileLink } from "../../lib/profile-links";
+import ExternalNote from "../site/ExternalNote.astro";
+import { contactPagePath, languageLinks } from "../site/site-nav";
+import StageSection from "./StageSection.astro";
+import WholeParts from "./WholeParts.astro";
+
+interface Props {
+  /** Language of the page. */
+  lang: Locale;
+}
+
+/** Names of the languages in the language itself, for the link at the end of the page. */
+const LANGUAGE_NAMES: Record<Locale, string> = { ja: "日本語", en: "English" };
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const site = requireSite(Astro.site);
+const twitter = profileLink("twitter");
+/** The profiles in the list: not the one that the line about a DM links to, nor Zenn, which the articles link to. */
+const profiles = PROFILE_LINKS.filter(
+  ({ id }) => id !== "twitter" && id !== "zenn",
+);
+const others = languageLinks(lang, Astro.url.pathname).filter(
+  (link) => !link.current,
+);
+---
+
+<StageSection id="contact" side="l" alt={t("stage.alt.contact")}>
+  <h2 id="t-contact" class="head in" tabindex="-1">
+    <code aria-hidden="true">ping</code>{t("contact.title")}
+  </h2>
+  <p class="lead in">
+    <b><WholeParts text={t("top.contact.lead")} /></b>
+  </p>
+  <p class="acts in">
+    <a class="btn hot go" href={contactPagePath(lang)}>{t("contact.open")}</a>
+  </p>
+  <p class="dm in">
+    {t("top.contact.dmBefore")}<a
+      href={twitter.url}
+      data-note="dm"
+      {...externalLinkAttrs(twitter.url, site, "me")}
+      >{twitter.label[lang]}<ExternalNote lang={lang} /></a
+    >{t("contact.dm.after")}
+  </p>
+  <ul class="links in" aria-label={t("hero.links")}>
+    {profiles.map(({ label, url, note }) => (
+  <li>
+    <a href={url} {...externalLinkAttrs(url, site, "me")}>
+      <b>{label[lang]}</b>
+      <span>{note[lang]}</span>
+      <ExternalNote lang={lang} />
+    </a>
+  </li>
+))}
+  </ul>
+  <footer class="foot in">
+    © {new Date().getFullYear()}{" "}{t("footer.copyrightHolder")}
+    {others.map(({ locale, href }) => (
+  <a class="lang" href={href} hreflang={locale} lang={locale}>
+    {LANGUAGE_NAMES[locale]}
+  </a>
+))}
+  </footer>
+</StageSection>
