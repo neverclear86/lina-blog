@@ -24,8 +24,7 @@ const SUBSCRIPTION_ID = "relay-list";
 
 /** Result of {@link fetchWriteRelays}. `message` explains a failure for the error body. */
 export type WriteRelaysResult =
-  | { ok: true; relays: string[] }
-  | { ok: false; message: string };
+  { ok: true; relays: string[] } | { ok: false; message: string };
 
 /** Answer of one relay to `EVENT`. `message` is the relay's `OK` message or why it failed. */
 export type RelayPublishResult = {

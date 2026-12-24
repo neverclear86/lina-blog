@@ -1,5 +1,5 @@
-import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 import {
   buildZennArticle,
   isZennTarget,
@@ -26,9 +26,9 @@ function frontmatterSource(text: string): string {
   return /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "";
 }
 
-/** The frontmatter of a Zenn article file, read back with `js-yaml`. */
+/** The frontmatter of a Zenn article file, read back with `yaml`. */
 function readFrontmatter(text: string): Record<string, unknown> {
-  return load(frontmatterSource(text)) as Record<string, unknown>;
+  return parse(frontmatterSource(text)) as Record<string, unknown>;
 }
 
 describe("buildZennArticle", () => {
@@ -103,7 +103,7 @@ describe("buildZennArticle", () => {
     ["改行", "一行目\n二行目\t字下げ"],
     ["C1 制御文字と行・段落の区切り", `前${controls}後`],
     ["ZWJ の絵文字", "👨‍👩‍👧‍👦 の家族"],
-  ])("%s title は js-yaml で読み戻すと同じ値になる", (_name, title) => {
+  ])("%s title は YAML で読み戻すと同じ値になる", (_name, title) => {
     const text = buildZennArticle({
       ...INPUT,
       frontmatter: { ...INPUT.frontmatter, title, topics: [title] },

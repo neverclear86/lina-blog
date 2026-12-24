@@ -64,34 +64,39 @@ const languages = languageLinks(lang, pathname);
     </a>
     <nav class="site-nav" aria-label={translate(lang, "nav.label")}>
       {nav.map((item) => (
-  <a href={item.href} aria-current={item.current}>
-    {item.label}
-  </a>
-))}
+        <a href={item.href} aria-current={item.current}>
+          {item.label}
+        </a>
+      ))}
     </nav>
     <div class="actions">
       <div class="languages">
         {languages.map((link, index) => (
-  <>
-    {index > 0 && (
-      <span class="separator" aria-hidden="true">
-        /
-      </span>
-    )}
-    {link.current ? (
-      <span class="lang-now" lang={link.locale} aria-current="page">
-        {link.locale.toUpperCase()}
-        {languages.length === 1 && (
-          <span class="sr-only">{translate(lang, "lang.jaOnly")}</span>
-        )}
-      </span>
-    ) : (
-      <a class="ws" href={link.href} hreflang={link.locale} lang={link.locale}>
-        {link.locale.toUpperCase()}
-      </a>
-    )}
-  </>
-))}
+          <>
+            {index > 0 && (
+              <span class="separator" aria-hidden="true">
+                /
+              </span>
+            )}
+            {link.current ? (
+              <span class="lang-now" lang={link.locale} aria-current="page">
+                {link.locale.toUpperCase()}
+                {languages.length === 1 && (
+                  <span class="sr-only">{translate(lang, "lang.jaOnly")}</span>
+                )}
+              </span>
+            ) : (
+              <a
+                class="ws"
+                href={link.href}
+                hreflang={link.locale}
+                lang={link.locale}
+              >
+                {link.locale.toUpperCase()}
+              </a>
+            )}
+          </>
+        ))}
       </div>
       <ThemeToggle lang={lang} />
       <button
@@ -132,40 +137,49 @@ const languages = languageLinks(lang, pathname);
   <div id="site-menu" class="menu-panel" popover>
     <nav class="menu-nav" aria-label={translate(lang, "nav.label")}>
       {nav.map((item) => (
-  <a href={item.href} aria-current={item.current}>
-    {item.label}
-  </a>
-))}
+        <a href={item.href} aria-current={item.current}>
+          {item.label}
+        </a>
+      ))}
     </nav>
     <div class="menu-languages">
       {languages.map((link, index) => (
-  <>
-    {index > 0 && (
-      <span class="separator" aria-hidden="true">
-        /
-      </span>
-    )}
-    {link.current ? (
-      <span class="current-language" lang={link.locale} aria-current="page">
-        {link.locale.toUpperCase()}
-        {languages.length === 1 && (
-          <span class="sr-only">{translate(lang, "lang.jaOnly")}</span>
-        )}
-      </span>
-    ) : (
-      <a class="ws" href={link.href} hreflang={link.locale} lang={link.locale}>
-        {link.locale.toUpperCase()}
-      </a>
-    )}
-  </>
-))}
+        <>
+          {index > 0 && (
+            <span class="separator" aria-hidden="true">
+              /
+            </span>
+          )}
+          {link.current ? (
+            <span
+              class="current-language"
+              lang={link.locale}
+              aria-current="page"
+            >
+              {link.locale.toUpperCase()}
+              {languages.length === 1 && (
+                <span class="sr-only">{translate(lang, "lang.jaOnly")}</span>
+              )}
+            </span>
+          ) : (
+            <a
+              class="ws"
+              href={link.href}
+              hreflang={link.locale}
+              lang={link.locale}
+            >
+              {link.locale.toUpperCase()}
+            </a>
+          )}
+        </>
+      ))}
     </div>
   </div>
   {readingProgress && (
-  <div class="reading-line">
-    <ReadingProgress variant="line" hidden />
-  </div>
-)}
+    <div class="reading-line">
+      <ReadingProgress variant="line" hidden />
+    </div>
+  )}
 </header>
 
 <style>
@@ -297,6 +311,7 @@ const languages = languageLinks(lang, pathname);
   display: flex;
   flex-direction: column;
 }
+/* biome-ignore lint/style/noDescendingSpecificity: no link is in both .site-nav and .menu-nav */
 .menu-nav a {
   box-sizing: border-box;
   display: flex;
@@ -308,6 +323,7 @@ const languages = languageLinks(lang, pathname);
   font-size: 14px;
   text-decoration: none;
 }
+/* biome-ignore lint/style/noDescendingSpecificity: no link is in both .site-nav and .menu-nav */
 .menu-nav a + a {
   border-top: 1px solid var(--line);
 }

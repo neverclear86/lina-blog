@@ -134,6 +134,7 @@ export function ogImageElement({
     box(
       {
         display: "block",
+        boxSizing: "border-box",
         maxWidth: 400,
         padding: "4px 12px",
         marginRight: 16,
@@ -171,7 +172,16 @@ export function ogImageElement({
         },
         translate(lang, "og.sponsor.label"),
       ),
-      box({ display: "block", fontWeight: 900, lineClamp: 1 }, sponsor),
+      box(
+        {
+          display: "block",
+          minWidth: 0,
+          fontWeight: 900,
+          lineClamp: 1,
+          wordBreak: "break-word",
+        },
+        sponsor,
+      ),
     ],
   );
   return box(
@@ -198,6 +208,7 @@ export function ogImageElement({
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
+          boxSizing: "border-box",
           width: TITLE_WIDTH + 128,
           height: "100%",
           padding: "56px 64px",

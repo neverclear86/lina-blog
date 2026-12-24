@@ -54,21 +54,21 @@ const others = languageLinks(lang, Astro.url.pathname).filter(
   </p>
   <ul class="links in" aria-label={t("hero.links")}>
     {profiles.map(({ label, url, note }) => (
-  <li>
-    <a href={url} {...externalLinkAttrs(url, site, "me")}>
-      <b>{label[lang]}</b>
-      <span>{note[lang]}</span>
-      <ExternalNote lang={lang} />
-    </a>
-  </li>
-))}
+      <li>
+        <a href={url} {...externalLinkAttrs(url, site, "me")}>
+          <b>{label[lang]}</b>
+          <span>{note[lang]}</span>
+          <ExternalNote lang={lang} />
+        </a>
+      </li>
+    ))}
   </ul>
   <footer class="foot in">
     © {new Date().getFullYear()}{" "}{t("footer.copyrightHolder")}
     {others.map(({ locale, href }) => (
-  <a class="lang" href={href} hreflang={locale} lang={locale}>
-    {LANGUAGE_NAMES[locale]}
-  </a>
-))}
+      <a class="lang" href={href} hreflang={locale} lang={locale}>
+        {LANGUAGE_NAMES[locale]}
+      </a>
+    ))}
   </footer>
 </StageSection>

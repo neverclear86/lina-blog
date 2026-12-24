@@ -64,8 +64,7 @@ export type Nip46Session = {
 
 /** Result of the functions here. `message` explains a failure and never holds a key. */
 export type Nip46Result<T> =
-  | ({ ok: true } & T)
-  | { ok: false; message: string };
+  ({ ok: true } & T) | { ok: false; message: string };
 
 /**
  * Derives the keys for talking to a remote signer: the client's public key and the NIP-44

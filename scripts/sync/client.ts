@@ -36,8 +36,7 @@ export type PublishError = {
 
 /** Outcome of an operation of {@link PublishClient}. */
 export type PublishResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: PublishError };
+  { ok: true; value: T } | { ok: false; error: PublishError };
 
 /**
  * One entry of `GET /articles`. `hash` is `null` for an article whose publishing stopped midway.

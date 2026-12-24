@@ -49,59 +49,59 @@ const profileLinks = footerProfileLinks(lang, requireSite(Astro.site));
 
 <footer class:list={["site-footer", variant]}>
   {variant === "full" ? (
-  <>
-    <div class="main page-width">
-      <div class="logo">
-        <NameLogo variant="full" label="/tsukusu/lina $_" />
+    <>
+      <div class="main page-width">
+        <div class="logo">
+          <NameLogo variant="full" label="/tsukusu/lina $_" />
+        </div>
+        <nav class="column" aria-label={translate(lang, "footer.siteLabel")}>
+          <span class="label head" aria-hidden="true">
+            site
+          </span>
+          <ul>
+            {siteLinks.map(({ key, href }) => (
+              <li>
+                <a href={href}>{translate(lang, key)}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav class="column" aria-label={translate(lang, "footer.linksLabel")}>
+          <span class="label head" aria-hidden="true">
+            links
+          </span>
+          <ul>
+            {profileLinks.map(({ label, href, external, target, rel }) => (
+              <li>
+                <a href={href} target={target} rel={rel}>
+                  {label}
+                  {external && <ExternalNote lang={lang} />}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
-      <nav class="column" aria-label={translate(lang, "footer.siteLabel")}>
-        <span class="label head" aria-hidden="true">
-          site
+      <div class="band page-width">
+        <span class="label">
+          {copyright}
+          <span class="id">{ID}</span>
         </span>
-        <ul>
-          {siteLinks.map(({ key, href }) => (
-            <li>
-              <a href={href}>{translate(lang, key)}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <nav class="column" aria-label={translate(lang, "footer.linksLabel")}>
-        <span class="label head" aria-hidden="true">
-          links
+        <span class="badge">
+          <FaceIcon size={28} alt="" />
+          <span class="label">ikili.pro</span>
         </span>
-        <ul>
-          {profileLinks.map(({ label, href, external, target, rel }) => (
-            <li>
-              <a href={href} target={target} rel={rel}>
-                {label}
-                {external && <ExternalNote lang={lang} />}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </div>
-    <div class="band page-width">
+      </div>
+    </>
+  ) : (
+    <div class="solo page-width">
+      <FaceIcon size={28} alt="" />
       <span class="label">
         {copyright}
         <span class="id">{ID}</span>
       </span>
-      <span class="badge">
-        <FaceIcon size={28} alt="" />
-        <span class="label">ikili.pro</span>
-      </span>
     </div>
-  </>
-) : (
-  <div class="solo page-width">
-    <FaceIcon size={28} alt="" />
-    <span class="label">
-      {copyright}
-      <span class="id">{ID}</span>
-    </span>
-  </div>
-)}
+  )}
 </footer>
 
 <style>

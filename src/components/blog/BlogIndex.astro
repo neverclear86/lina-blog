@@ -41,16 +41,16 @@ const crumbs = blogCrumbs(tag);
     <nav class="filter" aria-label={translate("ja", "blog.filter.label")}>
       <ul>
         {tagFilterLinks(tag).map((link) => (
-  <li>
-    <a
-      class:list={["ws", { on: link.current }]}
-      href={link.href}
-      aria-current={link.current ? "page" : undefined}
-    >
-      {translate("ja", link.key)}
-    </a>
-  </li>
-))}
+          <li>
+            <a
+              class:list={["ws", { on: link.current }]}
+              href={link.href}
+              aria-current={link.current ? "page" : undefined}
+            >
+              {translate("ja", link.key)}
+            </a>
+          </li>
+        ))}
       </ul>
     </nav>
   </PageHead>

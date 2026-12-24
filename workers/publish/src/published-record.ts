@@ -12,8 +12,7 @@ export type PublishedArticle = { slug: string; hash: string | null };
 
 /** Result of {@link listPublishedArticles}. `message` explains a failure for the error body. */
 export type PublishedArticlesResult =
-  | { ok: true; articles: PublishedArticle[] }
-  | { ok: false; message: string };
+  { ok: true; articles: PublishedArticle[] } | { ok: false; message: string };
 
 /**
  * An entry of the published record: the content hash of the article (or `null` for an article
@@ -34,8 +33,7 @@ export type PublishedRecord = { articles: Record<string, PublishedEntry> };
 
 /** Result of {@link readPublishedRecord}. `message` explains a failure for the error body. */
 export type PublishedRecordResult =
-  | { ok: true; record: PublishedRecord }
-  | { ok: false; message: string };
+  { ok: true; record: PublishedRecord } | { ok: false; message: string };
 
 /**
  * Tells whether `value` is a `date` of the published record: {@link DATE_PATTERN} on a real

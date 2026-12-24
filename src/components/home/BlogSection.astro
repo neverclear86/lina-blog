@@ -54,33 +54,35 @@ const rows = articles.map((article, index) => {
   </h2>
   <ol class="posts in">
     {rows.map((row) => (
-  <li class:list={{ big: row.big, long: row.big && row.title.length > LONG }}>
-    <a
-      href={row.href}
-      hreflang={japanese}
-      {...externalLinkAttrs(row.href, site)}
-    >
-      <time datetime={row.date.toISOString()}>
-        {row.big ? (
-          <>
-            <b>{row.day}</b>
-            {row.year}
-          </>
-        ) : (
-          `${row.year}.${row.day}`
-        )}
-      </time>
-      <strong lang={japanese}>{row.title}</strong>
-      {row.big && row.description && (
-        <span class="sum" lang={japanese}>
-          {row.description}
-        </span>
-      )}
-      <i>{row.labels}</i>
-      {row.zenn && <ExternalNote lang={lang} />}
-    </a>
-  </li>
-))}
+      <li
+        class:list={{ big: row.big, long: row.big && row.title.length > LONG }}
+      >
+        <a
+          href={row.href}
+          hreflang={japanese}
+          {...externalLinkAttrs(row.href, site)}
+        >
+          <time datetime={row.date.toISOString()}>
+            {row.big ? (
+              <>
+                <b>{row.day}</b>
+                {row.year}
+              </>
+            ) : (
+              `${row.year}.${row.day}`
+            )}
+          </time>
+          <strong lang={japanese}>{row.title}</strong>
+          {row.big && row.description && (
+            <span class="sum" lang={japanese}>
+              {row.description}
+            </span>
+          )}
+          <i>{row.labels}</i>
+          {row.zenn && <ExternalNote lang={lang} />}
+        </a>
+      </li>
+    ))}
   </ol>
   <p class="more in">
     <a class="link" href="/blog/" hreflang={japanese}>{t("latest.blog.all")}</a>

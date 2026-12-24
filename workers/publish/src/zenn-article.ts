@@ -35,7 +35,7 @@ export type ZennArticleInput = {
   published: boolean;
 };
 
-// A JSON string is a YAML double-quoted scalar, which `js-yaml` reads back as the same text.
+// A JSON string is a YAML double-quoted scalar, which a YAML parser reads back as the same text.
 // JSON leaves C1 controls and the line and paragraph separators as they are, so they are
 // escaped here: a YAML parser may reject them or take them for line breaks.
 function yamlString(text: string): string {

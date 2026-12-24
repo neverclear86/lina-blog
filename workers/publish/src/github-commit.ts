@@ -8,8 +8,7 @@ export type CommitFile = { path: string; content: string };
 
 /** Result of {@link getMainHead}. `message` explains a failure for the error body. */
 export type MainHeadResult =
-  | { ok: true; sha: string }
-  | { ok: false; message: string };
+  { ok: true; sha: string } | { ok: false; message: string };
 
 /**
  * Result of {@link commitFiles}. `commit` is the SHA of the new commit, or `null` when the

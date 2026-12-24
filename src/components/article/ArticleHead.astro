@@ -58,15 +58,15 @@ const published = blogPostDate(date);
   <Breadcrumb lang="ja" items={blogPostBreadcrumb(slug, date)} />
   <ul class="chips">
     {tags.map((tag) => (
-  <li>
-    <span class="chip-acc">{tag}</span>
-  </li>
-))}
+      <li>
+        <span class="chip-acc">{tag}</span>
+      </li>
+    ))}
     {topics.map((topic) => (
-  <li>
-    <span class="tag">{topic}</span>
-  </li>
-))}
+      <li>
+        <span class="tag">{topic}</span>
+      </li>
+    ))}
   </ul>
   <h1 class="title">{title}</h1>
   <dl class="meta">
@@ -83,18 +83,18 @@ const published = blogPostDate(date);
       <dd>{translate("ja", "blog.author")}</dd>
     </div>
     {nostrUrl && (
-  <div class="cell">
-    <dt class="label sr-only-narrow" lang="en">
-      mirror
-    </dt>
-    <dd>
-      <a href={nostrUrl} lang="en" {...externalLinkAttrs(nostrUrl, site)}>
-        nostr
-        <ExternalNote lang="ja" arrow />
-      </a>
-    </dd>
-  </div>
-)}
+      <div class="cell">
+        <dt class="label sr-only-narrow" lang="en">
+          mirror
+        </dt>
+        <dd>
+          <a href={nostrUrl} lang="en" {...externalLinkAttrs(nostrUrl, site)}>
+            nostr
+            <ExternalNote lang="ja" arrow />
+          </a>
+        </dd>
+      </div>
+    )}
   </dl>
 </PageHead>
 

@@ -28,17 +28,17 @@ const site = requireSite(Astro.site);
   <span class="chip-acc" aria-hidden="true">{label}</span>
   <p>
     {before}{link ? (
-  <a
-    class="name"
-    href={link.href}
-    {...externalLinkAttrs(link.href, site, link.rel)}
-  >
-    {name}
-    {isExternalLink(link.href, site) && <ExternalNote lang="ja" arrow />}
-  </a>
-) : (
-  <strong class="name">{name}</strong>
-)}{after}
+      <a
+        class="name"
+        href={link.href}
+        {...externalLinkAttrs(link.href, site, link.rel)}
+      >
+        {name}
+        {isExternalLink(link.href, site) && <ExternalNote lang="ja" arrow />}
+      </a>
+    ) : (
+      <strong class="name">{name}</strong>
+    )}{after}
   </p>
 </div>
 
