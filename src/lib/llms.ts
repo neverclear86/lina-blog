@@ -42,7 +42,7 @@ export function buildLlmsTxt(site: URL | undefined): string {
     "",
     `> ${translate("ja", "site.description")}`,
     "",
-    "名前の由来はLinux。サイトは日本語と英語で公開している。",
+    "サイトは日本語と英語で公開している。",
     "",
     "## ページ",
     "",
