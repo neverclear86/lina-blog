@@ -1,6 +1,6 @@
 ---
 import { getCollection } from "astro:content";
-import { newestVideo } from "virtual:lina-stage";
+import { largeThumbnail, videos } from "virtual:lina-stage";
 import type { GetStaticPaths } from "astro";
 import AboutSection from "../../components/home/AboutSection.astro";
 import BlogSection from "../../components/home/BlogSection.astro";
@@ -19,7 +19,6 @@ import { translate } from "../../i18n/ui";
 import StageLayout from "../../layouts/StageLayout.astro";
 import { topArticles } from "../../lib/blog/top-articles";
 import { topOgImagePath } from "../../lib/og/og-pages";
-import { topVideos } from "../../lib/youtube/featured-videos";
 
 export const getStaticPaths = (() =>
   LOCALES.map((lang) => ({
@@ -47,7 +46,7 @@ const image = topOgImagePath(lang);
     <HeroSection lang={lang} />
     <AboutSection lang={lang} />
     <BlogSection lang={lang} articles={articles} />
-    <WatchSection lang={lang} videos={topVideos(newestVideo)} />
+    <WatchSection lang={lang} videos={videos} large={largeThumbnail} />
     <MiaSection lang={lang} />
     <ContactSection lang={lang} />
   </main>

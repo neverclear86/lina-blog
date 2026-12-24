@@ -107,6 +107,8 @@ export class Guide {
    * scrolled
    */
   ongo: (id: ShotId) => Promise<void> = async () => {};
+  /** Mia names the video to watch first */
+  onadvise: () => void = () => {};
   /** Lina's turn to talk in a bubble. false if she cannot say it */ onlina: (
     text: string,
     to: "you" | "mia",
@@ -236,38 +238,31 @@ export class Guide {
   }
 
   /**
-   * Say a word when the visitor's eye rests on a work or video. Not when the page merely moved and
-   * brought it under the cursor
+   * Say a word when the visitor's eye rests on something with a remark (`data-note`). Not when the
+   * page merely moved and brought it under the cursor
    */
   private remarks() {
     let wait = 0,
       on: string | undefined;
     for (const a of document.querySelectorAll<HTMLElement>("[data-note]")) {
-      const l = SCRIPT.notes[a.dataset.note!];
+      const key = a.dataset.note!,
+        l = SCRIPT.notes[key];
       if (!l) continue;
       // A narrow screen has no cursor, so put the same line below the text (.aside in stage.css)
-      const under = a.matches(".btn, .logo, .dm a")
-        ? null
-        : (a.querySelector("dd, .cap, .t") ?? a.querySelector(":scope > span"));
+      const under = a.querySelector("dd");
       if (under) {
         const p = document.createElement("small"),
           who = document.createElement("em");
         p.className = "aside";
         who.textContent = names.mia;
         p.append(who, l.text);
-        if (under.matches("dd")) under.append(p);
-        else (a.matches(".feat") ? a : under).after(p);
+        under.append(p);
         phrases([p]);
       }
       const look = () => {
-          // The large screen shows the video of the link pointed at last (tv.ts), so its remark is
-          // looked up each time
-          const k = a.dataset.note,
-            l = k && SCRIPT.notes[k];
-          if (on === k || this.flow() || !this.closed) return;
-          on = k;
+          if (on === key || this.flow() || !this.closed) return;
+          on = key;
           clearTimeout(wait);
-          if (!l) return;
           // If the visitor moves on partway, it does not count as said. One that was finished is
           // shown in full at once the next time the eye rests there
           wait = window.setTimeout(
@@ -725,16 +720,9 @@ export class Guide {
         ).focus({ preventScroll: true });
     }
   }
-  /**
-   * The text of the window's button. On a narrow screen the window may be folded and the face not
-   * visible, so it also says who is being asked
-   */
+  /** The text of the window's button */
   label() {
-    this.btn.textContent = !this.closed
-      ? buttons.close
-      : this.flow()
-        ? buttons.askMia
-        : buttons.ask;
+    this.btn.textContent = this.closed ? buttons.ask : buttons.close;
   }
   private async answer(a: (typeof SCRIPT.asks)[number]) {
     const n = this.asked.get(a.q) ?? 0,
@@ -743,6 +731,7 @@ export class Guide {
     if (!a.go) return say();
     this.toggle(false);
     await this.ongo(a.go);
+    if (a.advise) this.onadvise();
     // In a section where Mia comes onto the stage, talk after she is out
     if (this.out) this.landed(a.go, say);
     else say();

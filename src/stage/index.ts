@@ -140,10 +140,10 @@ $<HTMLAnchorElement>(".skip").addEventListener("click", (e) => {
   e.preventDefault();
   head(pager.now ?? "hero").focus({ preventScroll: !flow() });
 });
-tv($(".tv"));
+guide.onadvise = tv($(".tv"));
 phrases(
   document.querySelectorAll(
-    ".lead, .cap, .vids .t, .posts strong, .posts span:not(.sr-only), .skills span, .spec dd, .more span, .dm",
+    ".lead, .tv .t, .posts strong, .posts span:not(.sr-only), .skills span, .spec dd, .more span, .dm",
   ),
 );
 
@@ -365,8 +365,9 @@ const lean = () => {
   const list = [...document.querySelectorAll<HTMLElement>(".in")].map(
     (el) => [el, el.offsetHeight] as const,
   );
+  // The blade reaches from 30% above the element to 100% below it
   for (const [el, h] of list)
-    el.style.setProperty("--lean", `${Math.round(h * 1.6 * 0.206)}px`);
+    el.style.setProperty("--lean", `${Math.round(h * 2.3 * 0.206)}px`);
 };
 
 /**

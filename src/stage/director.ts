@@ -1530,10 +1530,16 @@ export class Director {
     mia: 0,
   };
   /** Changes the expression. With start, gives a startled shake */
-  async react(who: Who, face: string, sec = 1.6, start = true) {
+  async react(who: Who, face: string | undefined, sec = 1.6, start = true) {
     const rig = this.rigOf(this.shot),
       n = ++this.calls[who];
     if (start) this.life[who].poke(Math.random() < 0.5 ? -1 : 1);
+    // Without a face, she goes back to her usual one
+    if (!face) {
+      const worn = this.mood[who];
+      if (worn) worn.until = 0;
+      return;
+    }
     await rig.face(who, face).catch(() => {});
     // If the next expression was asked for while loading, keep the face of the later line
     if (

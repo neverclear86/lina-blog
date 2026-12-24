@@ -3,8 +3,7 @@
  * The first section of the top page: who Lina is, with the links to the YouTube channel and to the
  * articles. The heading is the name logo, written into the page itself so that it is there with the
  * first paint. On a wide window the stage draws the same letters behind the person and hides this
- * one. A phone gets the first video to watch in place of the link to the articles, which are the
- * next but one swipe away.
+ * one.
  */
 
 import NameLogo from "../../assets/name-logo/name-lina.svg";
@@ -12,7 +11,6 @@ import type { Locale } from "../../i18n/locales";
 import { useTranslations } from "../../i18n/ui";
 import { externalLinkAttrs, requireSite } from "../../lib/external-link";
 import { YOUTUBE_URL } from "../../lib/profile-links";
-import { FIRST_VIDEO, watchUrl } from "../../lib/youtube/featured-videos";
 import ExternalNote from "../site/ExternalNote.astro";
 import StageSection from "./StageSection.astro";
 
@@ -24,7 +22,6 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const site = requireSite(Astro.site);
-const firstVideo = watchUrl(FIRST_VIDEO.id);
 ---
 
 <StageSection id="hero" side="l" alt={t("stage.alt.hero")} first>
@@ -49,14 +46,6 @@ const firstVideo = watchUrl(FIRST_VIDEO.id);
       {...externalLinkAttrs(YOUTUBE_URL, site, "me")}
       >{t("latest.videos.channel")}<ExternalNote lang={lang} /></a
     >
-    <a class="link fine" href="#blog">{t("top.hero.posts")}</a>
-    <a
-      class="link coarse"
-      href={firstVideo}
-      {...externalLinkAttrs(firstVideo, site)}
-      >{t("top.hero.firstVideo")}<span class="sr-only"
-        >{t("top.hero.firstVideoNote")}</span
-      ></a
-    >
+    <a class="link" href="#blog">{t("top.hero.posts")}</a>
   </p>
 </StageSection>

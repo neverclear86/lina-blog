@@ -19,7 +19,7 @@ const WIRED: readonly (readonly [
   ["components/article/SponsorNotice.astro", 1, []],
   ["components/home/BlogSection.astro", 2, []],
   ["components/home/ContactSection.astro", 2, []],
-  ["components/home/HeroSection.astro", 2, ["top.hero.firstVideoNote"]],
+  ["components/home/HeroSection.astro", 1, []],
   ["components/home/WatchSection.astro", 4, []],
   ["pages/[lang]/contact/index.astro", 1, []],
 ];

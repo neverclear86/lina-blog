@@ -1,4 +1,6 @@
+import { glyphs } from "virtual:lina-stage";
 import { type Context, Hono } from "hono";
+import { cache } from "hono/cache";
 import { secureHeaders } from "hono/secure-headers";
 import type { Locale } from "../../i18n/locales";
 import { negotiateLocale } from "../../i18n/negotiate";
@@ -9,6 +11,7 @@ import {
 } from "../contact/contact";
 import { buildContactMail, type ContactMail } from "../contact/contact-mail";
 import { verifyTurnstile } from "../contact/turnstile";
+import { fetchNewestVideos, type NewestVideos } from "../youtube/newest-videos";
 import { isCommandLineClient } from "./user-agent";
 
 /**
@@ -80,6 +83,29 @@ api.use("/", securityHeaders);
 api.use("/api/*", securityHeaders);
 
 api.get("/api/health", (c) => c.json({ ok: true }));
+
+// The newest videos for the top page. Each data center keeps an answer for five minutes, under one
+// key whatever the query, so YouTube is not asked more often than that. A failure is not kept, and
+// the page then goes on showing the videos of the build. `wait` is needed because `src/fetch.ts`
+// passes no execution context.
+api.get(
+  "/api/videos",
+  cache({
+    cacheName: "videos",
+    keyGenerator: () => "newest",
+    wait: true,
+    onCacheNotAvailable: false,
+  }),
+  async (c) => {
+    const newest = await fetchNewestVideos(glyphs);
+    if (newest === null) {
+      console.error("videos: the YouTube feed could not be read");
+      return c.json({ ok: false, error: "unavailable" }, 503);
+    }
+    c.header("Cache-Control", "public, max-age=60, s-maxage=300");
+    return c.json<NewestVideos>(newest);
+  },
+);
 
 // Validates the form, verifies the Turnstile token, then sends the notification, and answers
 // at the first failure. Logs hold fixed text, Turnstile error codes and error names only.

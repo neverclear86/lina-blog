@@ -10,7 +10,7 @@
 import { type UiKey, ui } from "../i18n/ui.ts";
 import { ZENN_ARTICLES } from "../lib/blog/zenn-articles.ts";
 import { PROFILE_LINKS } from "../lib/profile-links.ts";
-import { FIRST_VIDEO, MORE_VIDEOS } from "../lib/youtube/featured-videos.ts";
+import { CHOSEN_VIDEOS } from "../lib/youtube/featured-videos.ts";
 import { en } from "./lines-en.ts";
 import { ja } from "./lines-ja.ts";
 import type { Script } from "./lines-types.ts";
@@ -65,7 +65,7 @@ export function stageGlyphs(texts: readonly string[]): string[] {
     ...shown,
     ...[ja, en].map(scriptText),
     ...ZENN_ARTICLES.map((article) => article.title),
-    ...[FIRST_VIDEO, ...MORE_VIDEOS].map((video) => video.title),
+    ...CHOSEN_VIDEOS.map((video) => video.title),
     ...PROFILE_LINKS.flatMap(({ label, note }) => [
       ...Object.values(label),
       ...Object.values(note),

@@ -70,6 +70,8 @@ export interface Ask {
   a: Line[];
   /** Section that opens while Mia answers. */
   go?: ShotId;
+  /** Whether the large screen of the videos turns to the one that she names, `FIRST_VIDEO`. */
+  advise?: boolean;
 }
 
 /** Commands of the prompt that have a line of their own (`COMMANDS` in `lines.ts`). */
@@ -100,8 +102,8 @@ export interface Script {
   quote: (name: string, text: string) => string;
   /** What joins two lines of a text when it is read out as one: nothing in Japanese, a space in English. */
   wordSpace: string;
-  /** Texts of the button that opens the questions: on a wide screen, on a small one, and while the questions are open. */
-  buttons: { ask: string; askMia: string; close: string };
+  /** Texts of the button that opens the questions, and of the same button while they are open. */
+  buttons: { ask: string; close: string };
   /** Name of the button over the face of the person on the stage. */
   poke: (name: string) => string;
   /** Added to `poke` where the person can be turned with the arrow keys. */
@@ -125,9 +127,12 @@ export interface Script {
   idle: Line[];
   /** Said first to a visitor between 1 and 5 in the morning. */
   late: Line;
-  /** When someone is touched: Lina's lines, what Mia says about it, Mia's own lines, and after turning someone around. */
+  /**
+   * When someone is touched: Lina's lines (without a face she keeps her usual one), what Mia says
+   * about it, Mia's own lines, and after turning someone around.
+   */
   touch: {
-    lina: { face: LinaFace; text: string }[];
+    lina: { face?: LinaFace; text: string }[];
     mia: Line[];
     self: Line[];
     spun: Line[];

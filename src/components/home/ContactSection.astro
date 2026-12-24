@@ -11,6 +11,7 @@ import { PROFILE_LINKS, profileLink } from "../../lib/profile-links";
 import ExternalNote from "../site/ExternalNote.astro";
 import { contactPagePath, languageLinks } from "../site/site-nav";
 import StageSection from "./StageSection.astro";
+import WholeParts from "./WholeParts.astro";
 
 interface Props {
   /** Language of the page. */
@@ -24,8 +25,10 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const site = requireSite(Astro.site);
 const twitter = profileLink("twitter");
-/** The profiles in the list: all but the one that the line about a DM links to. */
-const profiles = PROFILE_LINKS.filter((profile) => profile !== twitter);
+/** The profiles in the list: not the one that the line about a DM links to, nor Zenn, which the articles link to. */
+const profiles = PROFILE_LINKS.filter(
+  ({ id }) => id !== "twitter" && id !== "zenn",
+);
 const others = languageLinks(lang, Astro.url.pathname).filter(
   (link) => !link.current,
 );
@@ -33,14 +36,16 @@ const others = languageLinks(lang, Astro.url.pathname).filter(
 
 <StageSection id="contact" side="l" alt={t("stage.alt.contact")}>
   <h2 id="t-contact" class="head in" tabindex="-1">
-    <code aria-hidden="true">ping lina</code>{t("contact.title")}
+    <code aria-hidden="true">ping</code>{t("contact.title")}
   </h2>
-  <p class="lead in">{t("top.contact.lead")}<br>{t("contact.lead")}</p>
+  <p class="lead in">
+    <b><WholeParts text={t("top.contact.lead")} /></b>
+  </p>
   <p class="acts in">
     <a class="btn hot go" href={contactPagePath(lang)}>{t("contact.open")}</a>
   </p>
   <p class="dm in">
-    {t("contact.dm.before")}<a
+    {t("top.contact.dmBefore")}<a
       href={twitter.url}
       data-note="dm"
       {...externalLinkAttrs(twitter.url, site, "me")}

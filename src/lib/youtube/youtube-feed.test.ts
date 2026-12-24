@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchLatestVideos, parseYouTubeFeed } from "./youtube-feed";
+import {
+  fetchLatestVideos,
+  hasLargeThumbnail,
+  parseYouTubeFeed,
+} from "./youtube-feed";
 
 const FEED =
   "https://www.youtube.com/feeds/videos.xml?channel_id=UCxkOLgdNumvVIQqn5ps_bJA";
@@ -161,7 +165,8 @@ describe("fetchLatestVideos", () => {
   const stubFetch = (body: string) =>
     vi.fn<typeof fetch>(async () => new Response(body));
 
-  it("チャンネルの RSS だけを取得し、新しい順に limit 件を返す", async () => {
+  it("チャンネルの RSS だけを、古い写しが返らないよう時刻を付けて取得し、新しい順に limit 件を返す", async () => {
+    vi.useFakeTimers({ now: 1798113600000 });
     const fetchImpl = stubFetch(
       feed(
         entry({ id: "oldest00001", published: "2026-09-01T00:00:00+00:00" }),
@@ -170,7 +175,9 @@ describe("fetchLatestVideos", () => {
     );
     const result = await fetchLatestVideos({ limit: 1 }, fetchImpl);
     expect(result.ok && ids(result.videos)).toEqual(["newest00001"]);
-    expect(fetchImpl.mock.calls.map(([input]) => input)).toEqual([FEED]);
+    expect(fetchImpl.mock.calls.map(([input]) => input)).toEqual([
+      `${FEED}&t=1798113600000`,
+    ]);
   });
 
   it("ネットワークの失敗は unavailable を返す", async () => {
@@ -243,5 +250,27 @@ describe("fetchLatestVideos", () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(settled).toBe(true);
     expect(await pending).toEqual({ ok: false, reason: "unavailable" });
+  });
+});
+
+describe("hasLargeThumbnail", () => {
+  it("大きいサムネイルがあるかを、中身を取らずに確かめる", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => new Response(null));
+    expect(await hasLargeThumbnail("AAAAAAAAAAA", fetchImpl)).toBe(true);
+    expect(fetchImpl.mock.calls[0]).toMatchObject([
+      "https://i.ytimg.com/vi/AAAAAAAAAAA/maxresdefault.jpg",
+      { method: "HEAD" },
+    ]);
+  });
+
+  it("無いときも、つながらないときも false を返す", async () => {
+    const missing = vi.fn<typeof fetch>(
+      async () => new Response(null, { status: 404 }),
+    );
+    expect(await hasLargeThumbnail("AAAAAAAAAAA", missing)).toBe(false);
+    const down = vi.fn<typeof fetch>(async () => {
+      throw new TypeError("fetch failed");
+    });
+    expect(await hasLargeThumbnail("AAAAAAAAAAA", down)).toBe(false);
   });
 });

@@ -1,8 +1,8 @@
 ---
 /**
  * The controls at the bottom of the stage: the button that stops all movement, the button that
- * turns the person around once, and the angles of the camera, with a hint that she can be turned by
- * hand. A narrow window has the buttons at the top, over the person.
+ * turns the person around once, and the angles of the camera. A narrow window has the buttons at
+ * the top, over the person.
  */
 import type { Locale } from "../../i18n/locales";
 import { useTranslations } from "../../i18n/ui";
@@ -37,8 +37,4 @@ const t = useTranslations(Astro.props.lang);
     </svg>
   </button>
   <i aria-hidden="true"></i>
-  <b aria-hidden="true"
-    ><span class="fine">{t("stage.turnHint.fine")}</span
-    ><span class="coarse">{t("stage.turnHint.coarse")}</span></b
-  >
 </div>

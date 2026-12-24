@@ -8,66 +8,70 @@ export const en: Script = {
   names: { lina: "Lina", mia: "Mia" },
   quote: (name, text) => `${name}: ${text}`,
   wordSpace: " ",
-  buttons: { ask: "Ask", askMia: "Ask Mia", close: "Close" },
+  buttons: { ask: "Ask Mia", close: "Close" },
   poke: (name) => `Touch ${name}`,
   pokeTurn: ". The left and right arrow keys turn her around once",
   pace: 27,
-  hello: ["Oh, you came.", "Oh, you're back."],
+  hello: ["Domo. Nice to meet you.", "You came back?"],
   guide: {
     hero: [
       {
         face: "base",
-        text: "Hello. I'm Tsukusu Mia, genius AI beauty.\nI work as a secretary between my videos.",
-        short: "Hello. I'm Tsukusu Mia,\ngenius AI beauty.",
-        re: "You said it yourself.",
+        text: "Domo. I'm Tsukusu Mia, genius AI beauty.\nI work as a secretary between my videos.",
+        short: "Domo. I'm Tsukusu Mia,\ngenius AI beauty.",
+        re: "Other way round! Looking after me comes first!",
         reFace: "akire",
-        back: { face: "away", text: "...W-well, it's a fact." },
+        back: { face: "away", text: "...Making videos is more fun, though." },
       },
       {
         face: "base",
-        text: "Welcome back.\nLina has been standing there the whole time.",
-        re: "Can I sit down?",
-        reFace: "akire",
-        back: { face: "base", text: "No." },
+        text: "Welcome back.\nYou came to see me, right?",
+        re: "This is my page, you know!",
+        reFace: "mukure",
       },
       {
         face: "flat",
-        text: '"For real", she says.\nShe is still just playing.',
-        re: "Picky.",
+        text: '"To the fullest", she says.\nSo is her laundry basket.',
+        re: "Don't look.",
         reFace: "mukure",
       },
     ],
     about: [
       {
         face: "doubt",
-        text: "Linux is an OS, you know.\nWho names a person after it?",
-        re: "Good name, right?",
+        text: 'I think you mean\n"freedom-loving misfit programmer".',
+        re: "That's going too far...",
+        reFace: "akire",
       },
       {
         face: "away",
-        text: "I do trust her skills.\n...Please don't tell her.",
+        text: "Her face and her skills aren't bad, I admit.\n...Please don't tell her.",
+        short:
+          "Her face and skills\naren't bad, I admit.\n...Please don't tell her.",
         re: "I can hear you.",
         reFace: "akire",
       },
       {
         face: "side",
-        text: "No photos of her room here.\nWise.",
-        re: "Don't look for them.",
+        text: "I'm more curious about her cats\nthan about Lina.",
+        re: "...I'll post them somewhere else.",
         reFace: "akire",
       },
     ],
     blog: [
       {
         face: "base",
-        text: "Newest first.\nThey are in Japanese, by the way.",
-        re: "Go on, read.",
+        text: "So not all of the posts are about tech.\nThey are in Japanese, by the way.",
+        short:
+          "Not all posts are about tech.\nThey are in Japanese,\nby the way.",
+        re: "There are game diaries, too.",
         reFace: "joy",
       },
       {
-        face: "doubt",
-        text: "By the way, there isn't\na single post about Lisp.",
-        re: "Too many parens.",
-        reFace: "mukure",
+        face: "flat",
+        text: "Please write the next one soon.",
+        re: "I'll do my best...",
+        reFace: "akire",
       },
     ],
     watch: [
@@ -84,15 +88,14 @@ export const en: Script = {
       },
       {
         face: "base",
-        text: "The farming one is four and a half hours long.\nHumans get sleepy halfway, right?",
-        short: "The farming one is\nfour and a half hours long.",
-        re: "Stay awake and watch.",
+        text: "Learn from me\nand stream more often, okay?",
+        re: "I'm trying my best!",
         reFace: "mukure",
       },
     ],
     mia: [
       { face: "base", text: "My window was too small,\nso I came out." },
-      { face: "cat", text: "With this much room,\nwe could keep a cat." },
+      { face: "cat", text: "Someday this site\nwill be mainly about me." },
     ],
     contact: [
       {
@@ -106,11 +109,13 @@ export const en: Script = {
       },
       {
         face: "notice",
-        text: "Is it about work? Please, go ahead.\nI can't offer you tea.",
-        short: "Is it about work?\nPlease, go ahead.\nI can't offer you tea.",
-        re: "I'll make some.",
+        text: "We look forward to\nhearing from you.",
+        re: "I miss notifications, so tell me, Mia.",
         reFace: "joy",
-        back: { face: "doubt", text: "...Can you even boil water?" },
+        back: {
+          face: "doubt",
+          text: "...And you call yourself\na working adult?",
+        },
       },
     ],
   },
@@ -132,6 +137,7 @@ export const en: Script = {
     {
       q: "Which video first?",
       go: "watch",
+      advise: true,
       a: [
         {
           face: "base",
@@ -185,7 +191,7 @@ export const en: Script = {
       q: "Mee-chan",
       a: [
         { face: "flat", text: "Could you stop with the Mee-chan?" },
-        { face: "flat", text: "I did ask you to stop, didn't I?" },
+        { face: "flat", text: "Don't call me Mee-chan!" },
         { face: "pout", text: "I won't guide you anymore!?" },
         { face: "droop", text: "...I will. It's my job." },
       ],
@@ -194,14 +200,14 @@ export const en: Script = {
   freeze: [
     {
       q: "Stop moving",
-      a: { face: "base", text: "Stopped.\nI'm holding my breath, too." },
+      a: { face: "base", text: "Stopped.\nThis world is yours alone." },
     },
     {
       q: "Move again",
-      a: { face: "flat", text: "...Phew.\nSay so a little sooner next time." },
+      a: { face: "flat", text: "And time begins to move again." },
     },
   ],
-  note: "I've stepped out.\nPlease ask me on the stage.",
+  note: "I'm on the big stage.\nPlease look properly.",
   away: {
     face: "base",
     text: "I'm away from my desk.\nIf you need me, look over here.",
@@ -227,11 +233,11 @@ export const en: Script = {
   late: { face: "base", text: "At this hour?\nI thought humans had to sleep." },
   touch: {
     lina: [
-      { face: "wow", text: "Whoa, what!?" },
-      { face: "akire", text: "I'm in the middle of a build." },
-      { face: "joy", text: "Likes go to the videos." },
-      { face: "mukure", text: "Hit the servers, not me." },
-      { face: "shiro", text: "...Kernel panic." },
+      { face: "akire", text: "Wh-what is it?" },
+      { face: "wow", text: "This isn't the contact form!" },
+      { face: "akire", text: "Poke all you like, nothing comes out" },
+      { text: "So you poke! Here and now!!" },
+      { face: "joy", text: "That tickles!!" },
     ],
     mia: [{ face: "flat", text: "Please don't play with Lina." }],
     self: [
@@ -253,28 +259,16 @@ export const en: Script = {
     ],
   },
   notes: {
-    resonite: {
-      face: "base",
-      text: 'Start with this one.\nIt has a chapter called "Fatal flaw".',
-    },
-    farm: {
-      face: "base",
-      text: 'Four and a half hours, and the title\nsays "wanted to". Past tense.',
-    },
-    piet: {
-      face: "flat",
-      text: "Three hours just to print a name.\nPlease let it end.",
-    },
-    lt: {
-      face: "base",
-      text: "That one is from 2018.\nWhat she does hasn't changed.",
-    },
     tools: {
       face: "base",
-      text: "VR, social, languages, music, languages again.\nThere is no pattern.",
+      text: 'Two places after "Clean code"\ncomes "Weird tech".',
     },
     prompt: { face: "notice", text: "You can type there.\nTry whoami or ls." },
-    dm: { face: "notice", text: "Yes, right there.\nIt reaches Lina, not me." },
+    dm: {
+      face: "notice",
+      text: "Yes, right there.\nShe probably answers faster on Twitter.",
+      short: "Yes, right there.\nShe probably answers\nfaster on Twitter.",
+    },
   },
   replies: {
     man: {

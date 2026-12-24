@@ -296,8 +296,8 @@ export const SHOTS: Record<ShotId, ShotLook> = {
       ...AROUND,
       FRONT,
       {
-        ...painted("sudo", BAND.hero, 1.36, 0.52, 0.24),
-        tall: painted("sudo", BAND.hero, 1.69, 0.36, 0.135),
+        ...painted("hello", BAND.hero, 1.36, 0.52, 0.24),
+        tall: painted("hello", BAND.hero, 1.69, 0.36, 0.135),
       },
     ],
   },
@@ -315,9 +315,9 @@ export const SHOTS: Record<ShotId, ShotLook> = {
       ...AROUND,
       FRONT,
       {
-        ...painted("man", BAND.about, 1.4, 0.6, 0.21),
+        ...painted("path", BAND.about, 1.4, 0.6, 0.13),
         // Smaller, to fit between the buttons at the top right and her hair
-        tall: painted("man", BAND.about, 1.27, 0.56, 0.15),
+        tall: painted("path", BAND.about, 1.27, 0.56, 0.085),
       },
     ],
   },
@@ -366,7 +366,7 @@ export const SHOTS: Record<ShotId, ShotLook> = {
     signs: [
       ...degrees([0, 0]),
       ...AROUND,
-      paintedFront("handle", BAND.watch, 2.84, 0.52, 0.33),
+      paintedFront("youtube", BAND.watch, 2.84, 0.52, 0.5),
     ],
   },
   mia: {

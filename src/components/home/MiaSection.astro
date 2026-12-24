@@ -6,6 +6,7 @@ import type { Locale } from "../../i18n/locales";
 import { useTranslations } from "../../i18n/ui";
 import StageSection from "./StageSection.astro";
 import TextLines from "./TextLines.astro";
+import WholeParts from "./WholeParts.astro";
 
 interface Props {
   /** Language of the page. */
@@ -16,7 +17,7 @@ const t = useTranslations(Astro.props.lang);
 ---
 
 <StageSection id="mia" side="l" alt={t("stage.alt.mia")}>
-  <p class="cmd in" aria-hidden="true">su mia</p>
+  <p class="cmd in" aria-hidden="true">mia</p>
   <h2 id="t-mia" class="name in" tabindex="-1">
     <span class="sr-only">{t("top.mia.name")}</span>
     <img src={nameLogo.src} width="838" height="206" alt="">
@@ -33,11 +34,7 @@ const t = useTranslations(Astro.props.lang);
     </div>
     <div>
       <dt>{t("top.mia.likes")}</dt>
-      <dd>{t("top.mia.likesValue")}</dd>
-    </div>
-    <div>
-      <dt>{t("top.mia.unknown")}</dt>
-      <dd>{t("top.mia.unknownValue")}</dd>
+      <dd><WholeParts text={t("top.mia.likesValue")} /></dd>
     </div>
   </dl>
   <p class="acts in">

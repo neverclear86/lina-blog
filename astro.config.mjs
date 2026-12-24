@@ -19,7 +19,11 @@ import { renderOgImage } from "./src/lib/og/og-image.ts";
 import { OG_IMAGES_LIST_PATH } from "./src/lib/og/og-pages.ts";
 import { isSitemapPage, withXDefault } from "./src/lib/sitemap.ts";
 import { THEME_SCRIPT } from "./src/lib/theme.ts";
-import { fetchLatestVideos } from "./src/lib/youtube/youtube-feed.ts";
+import { SHOWN_VIDEOS, topVideos } from "./src/lib/youtube/featured-videos.ts";
+import {
+  fetchLatestVideos,
+  hasLargeThumbnail,
+} from "./src/lib/youtube/youtube-feed.ts";
 import { tableFocusable, taskItemLabel } from "./src/markdown/a11y.ts";
 import { codeFilename } from "./src/markdown/code-filename.ts";
 import { externalLinks } from "./src/markdown/external-links.ts";
@@ -171,27 +175,34 @@ function stageFilesVersion() {
 const STAGE_VERSION = stageFilesVersion();
 
 /**
- * The newest video of the channel, for the list of the top page. It is read here and not in the
- * page, because the subset of the font below needs the characters of its title. Without the feed,
- * the page shows only the videos chosen by hand.
+ * The videos of the top page, the newest of the channel. They are read here and not in the page,
+ * because the subset of the font below needs the characters of their titles. The page asks for the
+ * videos that came out later when it is opened (`src/stage/ui/tv.ts`). Without the feed, the page is
+ * built with the videos chosen by hand.
  */
-const newestVideo = await fetchLatestVideos({ limit: 1 }).then((result) => {
-  if (result.ok) return result.videos[0];
-  console.warn(`Newest video: the YouTube feed failed (${result.reason}).`);
-  return undefined;
-});
+const videos = topVideos(
+  await fetchLatestVideos({ limit: SHOWN_VIDEOS }).then((result) => {
+    if (result.ok) return result.videos;
+    console.warn(`Newest videos: the YouTube feed failed (${result.reason}).`);
+    return [];
+  }),
+);
+/** Whether the video in the large window has a picture of its size. */
+const largeThumbnail = await hasLargeThumbnail(videos[0].id);
+
+/** The characters that the top page can show. */
+const STAGE_GLYPHS = stageGlyphs([
+  ...loadPostTexts(devPagesEnabled(COMMAND, process.env)),
+  ...videos.map((video) => video.title),
+]);
 
 /**
  * Serves the virtual module `virtual:lina-stage` (`src/types/lina-stage.d.ts`): the version of the
- * files of the stage and the newest video.
+ * files of the stage, and the characters and the videos of the top page.
  * @returns {import('vite').Plugin}
  */
 function linaStage() {
   const resolvedId = `\0${STAGE_MODULE}`;
-  const video = newestVideo && {
-    ...newestVideo,
-    publishedAt: newestVideo.publishedAt.toISOString(),
-  };
   return {
     name: "lina-stage",
     resolveId(id) {
@@ -201,8 +212,9 @@ function linaStage() {
       if (id !== resolvedId) return;
       return [
         `export const stageVersion = ${JSON.stringify(STAGE_VERSION)};`,
-        `const video = ${JSON.stringify(video ?? null)};`,
-        "export const newestVideo = video ? { ...video, publishedAt: new Date(video.publishedAt) } : undefined;",
+        `export const glyphs = ${JSON.stringify(STAGE_GLYPHS.join(""))};`,
+        `export const videos = ${JSON.stringify(videos)};`,
+        `export const largeThumbnail = ${largeThumbnail};`,
       ].join("\n");
     },
   };
@@ -364,12 +376,7 @@ export default defineConfig({
       fallbacks: ["Hiragino Sans", "Noto Sans JP", "sans-serif"],
       optimizedFallbacks: false,
       options: {
-        experimental: {
-          glyphs: stageGlyphs([
-            ...loadPostTexts(devPagesEnabled(COMMAND, process.env)),
-            newestVideo?.title ?? "",
-          ]),
-        },
+        experimental: { glyphs: STAGE_GLYPHS },
       },
     },
     {

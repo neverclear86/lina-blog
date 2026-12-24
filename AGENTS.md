@@ -37,6 +37,8 @@ Astro のドキュメント: https://docs.astro.build
 
 記事の本文の書き方（Markdown と、記事に生の HTML で書くメッセージボックスとアコーディオン）の作業の前に、[記事の本文の書き方](docs/markdown.md)を読む。
 
+トップページ（`src/components/home/`、`src/stage/`）の作業の前に、README の「The stage」と「Fonts」を読む。文言は `src/i18n/ui.ts`、リナとミアのセリフは `src/stage/lines-ja.ts` と `src/stage/lines-en.ts` で直す。人物の絵と映像、帯の文字（`public/stage/`）、静止画（`src/stage/stills/`）、大きな見出しの書体（`src/stage/fonts/`）は、このリポジトリの外の道具の出力なので、手で書き換えず、作り直しを作者に頼む。3D モデルは、このリポジトリに入れない。
+
 ## PR を作る前の検査
 
 CI（`.github/workflows/ci.yml`）と同じ検査を、手元で通す: `bunx biome ci`、`bunx astro check`、`bun run test`、`bun run build`。

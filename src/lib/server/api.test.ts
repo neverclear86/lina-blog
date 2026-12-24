@@ -12,9 +12,12 @@ import {
   type TurnstileVerification,
   verifyTurnstile,
 } from "../contact/turnstile";
+import { fetchNewestVideos, type NewestVideos } from "../youtube/newest-videos";
 import api, { type ApiEnv } from "./api";
 
+vi.mock("virtual:lina-stage", () => ({ glyphs: "動画" }));
 vi.mock("../contact/turnstile", () => ({ verifyTurnstile: vi.fn() }));
+vi.mock("../youtube/newest-videos", () => ({ fetchNewestVideos: vi.fn() }));
 
 /**
  * Headers that `secureHeaders()` in `src/lib/server/api.ts` adds, keyed by lower-case name: Hono's
@@ -79,6 +82,32 @@ describe("api", () => {
     const res = await api.request("/api/health");
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
+  });
+
+  it("GET /api/videos は、ページの書体にある文字を渡して最新の動画を引き、そのまま返す", async () => {
+    const newest: NewestVideos = {
+      videos: [{ id: "aaaaaaaaaaa", title: "動画", mark: "NEW" }],
+      large: true,
+      fonts: [],
+    };
+    vi.mocked(fetchNewestVideos).mockResolvedValueOnce(newest);
+    const res = await api.request("/api/videos");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(newest);
+    expect(res.headers.get("Cache-Control")).toBe(
+      "public, max-age=60, s-maxage=300",
+    );
+    expect(fetchNewestVideos).toHaveBeenCalledWith("動画");
+  });
+
+  it("GET /api/videos は、動画が引けなければ 503 を返し、保存させない", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(fetchNewestVideos).mockResolvedValueOnce(null);
+    const res = await api.request("/api/videos");
+    expect(res.status).toBe(503);
+    expect(res.headers.get("Cache-Control")).toBeNull();
+    expect(log).toHaveBeenCalledOnce();
+    log.mockRestore();
   });
 
   it("定義していないパスは 404 を返す", async () => {

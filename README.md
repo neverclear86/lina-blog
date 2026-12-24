@@ -188,6 +188,8 @@ much for a page that has to be on screen before its films. `stageGlyphs()` in `s
 collects the characters for the build: the texts of the page, what Lina and Mia say, the titles of
 the videos, and the titles and descriptions of the newest posts. A character that is missing there is drawn
 with a font of the reader's system, so a new kind of text on the top page has to be added to it.
+The titles of videos that are newer than the build bring their missing characters with them (see
+“Newest videos”).
 `src/layouts/StageLayout.astro` emits the rules of `--font-stage` and `--font-mono-latin`.
 
 The large headings of the top page have a font of their own, `src/stage/fonts/stage-title.woff2`:
@@ -524,6 +526,30 @@ of sending it. With `TURNSTILE_SECRET_KEY=2x0000000000000000000000000000000AA` i
 curl -sS -X POST http://localhost:8787/api/contact -F kind=work -F name=Lina \
   -F email=you@example.com -F message=Hello -F cf-turnstile-response=XXXX.DUMMY.TOKEN.XXXX
 ```
+
+## 📺 Newest videos
+
+The top page shows the four newest videos of the channel. They are in the page twice over:
+
+- `astro build` reads the YouTube RSS feed (`astro.config.mjs`) and writes the videos into the
+  page. When the feed cannot be read, it writes the ones chosen by hand in
+  `src/lib/youtube/featured-videos.ts`.
+- When the page is opened, it asks `GET /api/videos` (`src/lib/server/api.ts`) and replaces them with
+  those that the channel has now (`src/stage/ui/tv.ts`), so a new video needs no deploy. The page
+  cannot read the feed itself, because YouTube does not allow the pages of other sites to.
+
+| Status | Body | When |
+| :-- | :-- | :-- |
+| 200 | `{"videos":[…],"large":true,"fonts":[…]}` | The videos (`NewestVideos` in `src/lib/youtube/newest-videos.ts`) |
+| 503 | `{"ok":false,"error":"unavailable"}` | The feed could not be read. The page keeps the videos of the build |
+
+Each data center of Cloudflare keeps the answer for five minutes and a browser for one, so a new
+video is on the page a few minutes after it came out. The feed also lists Shorts. `fonts` holds the characters of the
+titles that `--font-stage` does not have, for each weight, as a small font from Google Fonts; it is
+empty as long as the videos are those of the build.
+
+Workers Caching (`cache` in `wrangler.jsonc`) is not used for this: it would also bill the requests
+for static files, which are free without it.
 
 ## 📚 Docs
 

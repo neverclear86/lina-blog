@@ -1,7 +1,7 @@
 /**
- * Reads the channel's YouTube RSS feed at build time and turns it into a list of videos for the
- * top page. Every failure is returned as a value, so a feed that cannot be read never stops the
- * build.
+ * Reads the channel's YouTube RSS feed and turns it into a list of videos for the top page, at
+ * build time and when the page is opened (`newest-videos.ts`). Every failure is returned as a value,
+ * so a feed that cannot be read never stops the build.
  */
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 
@@ -9,7 +9,7 @@ import { XMLParser, XMLValidator } from "fast-xml-parser";
 const FEED_URL =
   "https://www.youtube.com/feeds/videos.xml?channel_id=UCxkOLgdNumvVIQqn5ps_bJA";
 
-/** How long {@link fetchLatestVideos} waits for the feed before it gives up. */
+/** How long {@link fetchLatestVideos} and {@link hasLargeThumbnail} wait for an answer before they give up. */
 const FEED_TIMEOUT_MS = 10_000;
 
 /** Shape of a YouTube video ID, which is put into URLs as is. */
@@ -112,6 +112,9 @@ export function parseYouTubeFeed(xml: string): YouTubeVideo[] | null {
 /**
  * Fetches the channel's RSS feed and returns its newest videos. It gives up after 10 seconds.
  *
+ * The time is added to the URL of the feed, because the servers of YouTube each keep an answer for
+ * 15 minutes: without it, a video that has just come out is in some answers and not in others.
+ *
  * @param options.limit How many videos to return at most, zero or more, counted after upcoming
  *   streams are left out.
  * @param fetchImpl The `fetch` to call. Tests pass a stub so that they never reach the network.
@@ -126,7 +129,9 @@ export async function fetchLatestVideos(
   const timer = setTimeout(() => controller.abort(), FEED_TIMEOUT_MS);
   let xml: string;
   try {
-    const res = await fetchImpl(FEED_URL, { signal: controller.signal });
+    const res = await fetchImpl(`${FEED_URL}&t=${Date.now()}`, {
+      signal: controller.signal,
+    });
     if (!res.ok) {
       return { ok: false, reason: "unavailable" };
     }
@@ -140,4 +145,28 @@ export async function fetchLatestVideos(
   return videos === null
     ? { ok: false, reason: "invalid-feed" }
     : { ok: true, videos: videos.slice(0, limit) };
+}
+
+/**
+ * Tells whether YouTube has the thumbnail of 1280 × 720 of a video. It makes none for a video that
+ * was uploaded smaller, and the smaller thumbnails are always there.
+ *
+ * @param id The ID of the video.
+ * @param fetchImpl The `fetch` to call. Tests pass a stub so that they never reach the network.
+ * @returns `false` also when YouTube could not be reached or did not answer within 10 seconds. It
+ *   never throws.
+ */
+export async function hasLargeThumbnail(
+  id: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<boolean> {
+  try {
+    const res = await fetchImpl(
+      `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
+      { method: "HEAD", signal: AbortSignal.timeout(FEED_TIMEOUT_MS) },
+    );
+    return res.ok;
+  } catch {
+    return false;
+  }
 }

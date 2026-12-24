@@ -8,27 +8,27 @@ export const ja: Script = {
   names: { lina: "リナ", mia: "ミア" },
   quote: (name, text) => `${name}「${text}」`,
   wordSpace: "",
-  buttons: { ask: "質問する", askMia: "ミアに質問", close: "閉じる" },
+  buttons: { ask: "ミアに質問", close: "閉じる" },
   poke: (name) => `${name}に触る`,
   pokeTurn: "。左右の矢印キーで1周回す",
   pace: 46,
-  hello: ["お、来たね。", "お、また来たね。"],
+  hello: ["ドーモ、はじめまして。", "また来てくれたの？"],
   guide: {
     hero: [
       {
         face: "base",
-        text: "どうも、動画の合間に秘書もしてあげている、\n天才AI美少女の創好ミアです。",
-        short: "どうも、\n天才AI美少女の創好ミアです。",
-        re: "自分で言うんだ。",
+        text: "ドーモ、動画の合間に秘書もしてあげている、\n天才AI美少女の創好ミアです。",
+        short: "ドーモ、\n天才AI美少女の創好ミアです。",
+        re: "逆ぅ！ ミアのメインは私の世話だよ！",
         reFace: "akire",
-        back: { face: "away", text: "……じ、事実なので。" },
+        back: { face: "away", text: "……動画を作ってる方が\n楽しいので。" },
       },
       {
         face: "base",
-        text: "おかえりなさい。\nリナちゃんなら、ずっとそこに立ってます。",
-        re: "座っていい？",
-        reFace: "akire",
-        back: { face: "base", text: "だめです。" },
+        text: "おかえりなさい。\n私に会いに来てくれたんですよね。",
+        short: "おかえりなさい。\n私に会いに\n来てくれたんですよね。",
+        re: "私のページ\u200bなんだけど！",
+        reFace: "mukure",
       },
       {
         face: "flat",
@@ -40,34 +40,38 @@ export const ja: Script = {
     about: [
       {
         face: "doubt",
-        text: "LinuxってOSですよ？\n普通、人の名前にします？",
-        re: "いい名前でしょ。",
+        text: "フリーダム社不系プログラマの\n間違いですよね。",
+        re: "言い過ぎだろ……",
+        reFace: "akire",
       },
       {
         face: "away",
-        text: "技術は、信用してます。\n……本人には言わないでくださいね。",
+        text: "顔と技術力は悪くないんですけどね。\n……本人には言わないでくださいね。",
+        short: "顔と技術力は悪くないです。\n……本人には\n言わないでくださいね。",
         re: "聞こえてる。",
         reFace: "akire",
       },
       {
         face: "side",
-        text: "部屋の写真は載せてないみたいですね。\n賢明です。",
-        re: "探さないで。",
+        text: "リナちゃんより\n飼ってる猫ちゃんたちが気になります。",
+        short: "リナちゃんより\n飼ってる猫ちゃんたちが\n気になります。",
+        re: "……別のところに投稿するよ。",
         reFace: "akire",
       },
     ],
     blog: [
       {
         face: "base",
-        text: "新しい順に並べてあります。\n上から読めば、最新のリナちゃんです。",
-        re: "読んでって。",
+        text: "技術以外の記事もあるんですね。",
+        short: "技術以外の記事も\nあるんですね。",
+        re: "ゲームの日記とかもあるよ〜。",
         reFace: "joy",
       },
       {
-        face: "doubt",
-        text: "ところで、Lispの記事が\n1本もないんですけど。",
-        re: "カッコ多いし。",
-        reFace: "mukure",
+        face: "flat",
+        text: "早く次書いてくださいね。",
+        re: "頑張ります……",
+        reFace: "akire",
       },
     ],
     watch: [
@@ -81,8 +85,9 @@ export const ja: Script = {
       },
       {
         face: "base",
-        text: "農業のほうは4時間半あります。\n人間って、途中で眠くなるんですよね？",
-        re: "寝ないで見て。",
+        text: "私を見習って配信頻度上げましょうね。",
+        short: "私を見習って\n配信頻度上げましょうね。",
+        re: "これでも頑張ってるよ！",
         reFace: "mukure",
       },
     ],
@@ -94,8 +99,8 @@ export const ja: Script = {
       },
       {
         face: "cat",
-        text: "これだけ広いなら、猫ちゃんも置けますね。",
-        short: "これだけ広いなら、\n猫ちゃんも置けますね。",
+        text: "このサイトもいつか私メインになります。",
+        short: "このサイトもいつか\n私メインになります。",
       },
     ],
     contact: [
@@ -108,11 +113,10 @@ export const ja: Script = {
       },
       {
         face: "notice",
-        text: "お仕事の相談ですか？ どうぞどうぞ。\nお茶は出ません。",
-        short: "お仕事の相談ですか？\nどうぞどうぞ。\nお茶は出ません。",
-        re: "わたしが淹れるよ。",
+        text: "ご相談お待ちしております。",
+        re: "通知わかんないから来たらミア教えてね〜",
         reFace: "joy",
-        back: { face: "doubt", text: "……お湯、沸かせます？" },
+        back: { face: "doubt", text: "……それでも社会人ですか？" },
       },
     ],
   },
@@ -135,6 +139,7 @@ export const ja: Script = {
     {
       q: "おすすめの動画は？",
       go: "watch",
+      advise: true,
       a: [
         {
           face: "base",
@@ -190,8 +195,7 @@ export const ja: Script = {
         { face: "flat", text: "みーちゃんやめれる？" },
         {
           face: "flat",
-          text: "やめれる？って言いましたよね。",
-          short: "やめれる？って\n言いましたよね。",
+          text: "みーちゃんって呼ぶな！",
         },
         { face: "pout", text: "もう案内しませんからね！？" },
         { face: "droop", text: "……案内はします。仕事なので。" },
@@ -201,14 +205,14 @@ export const ja: Script = {
   freeze: [
     {
       q: "動きを止めて",
-      a: { face: "base", text: "止めました。\n息も止めてます。" },
+      a: { face: "base", text: "止めました。\nあなただけの世界です。" },
     },
     {
       q: "また動いて",
-      a: { face: "flat", text: "……ぷは。\n次はもっと早く言ってください。" },
+      a: { face: "flat", text: "そして時は動き出す。" },
     },
   ],
-  note: "席を外しています。\nご用は、舞台の私に。",
+  note: "私メインに映ってますよ。\nちゃんと見てください。",
   away: {
     face: "base",
     text: "離席中です。\n用があるなら、こっちを見てください。",
@@ -238,11 +242,11 @@ export const ja: Script = {
   },
   touch: {
     lina: [
-      { face: "wow", text: "わ、なに！？" },
-      { face: "akire", text: "いまビルド中\u200bなんだけど。" },
-      { face: "joy", text: "いいねは動画のほうに。" },
-      { face: "mukure", text: "叩くのは、サーバーだけにして。" },
-      { face: "shiro", text: "……カーネル\u200bパニック。" },
+      { face: "akire", text: "な、なんすか" },
+      { face: "wow", text: "お問い合わせは\u200bここじゃないよ！" },
+      { face: "akire", text: "そんなにつついても\u200b何も出ないですよ" },
+      { text: "つつくんだな！ 今ここで！！" },
+      { face: "joy", text: "くすぐったいよ！！" },
     ],
     mia: [{ face: "flat", text: "リナちゃんで遊ばないでください。" }],
     self: [
@@ -264,25 +268,9 @@ export const ja: Script = {
     ],
   },
   notes: {
-    resonite: {
-      face: "base",
-      text: "最初の1本は、これです。\n途中に「致命的な欠点」って章があります。",
-    },
-    farm: {
-      face: "base",
-      text: "4時間半やって、\n題名が「やりたかった」です。過去形です。",
-    },
-    piet: {
-      face: "flat",
-      text: "名前を出力するだけで、3時間です。\n終わってください。",
-    },
-    lt: {
-      face: "base",
-      text: "2018年の動画です。\nやってることが、今と変わりません。",
-    },
     tools: {
       face: "base",
-      text: "VR、SNS、言語、作曲、また言語です。\n統一感がないですね。",
+      text: "「美しいコード」の隣の隣が、\n「様子のおかしい技術」ですけど。",
     },
     prompt: {
       face: "notice",
@@ -290,8 +278,8 @@ export const ja: Script = {
     },
     dm: {
       face: "notice",
-      text: "はい、そこです。\n届くのは、リナちゃんのほうですよ。",
-      short: "はい、そこです。\n届くのは、\nリナちゃんのほうですよ。",
+      text: "はい、そこです。\n多分Twitterの方が反応早いですよ。",
+      short: "はい、そこです。\n多分Twitterの方が\n反応早いですよ。",
     },
   },
   replies: {

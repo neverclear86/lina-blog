@@ -127,7 +127,7 @@ button {
 .skip:focus {
   top: 0.75rem;
 }
-/* The wording differs between devices touched with a finger and devices with a mouse */
+/* Words only for devices touched with a finger */
 .coarse {
   display: none;
 }
@@ -142,17 +142,13 @@ button {
   .coarse {
     display: inline;
   }
-  .fine {
-    display: none;
-  }
 }
 /* Do not break in the middle of a word */
 :is(
   .lead,
   .line,
-  .cap,
   .chat p,
-  .vids .t,
+  .tv .t,
   .posts strong,
   .posts span,
   .skills span,
@@ -166,7 +162,7 @@ button {
   line-break: strict;
 }
 /*
- * Mia's one-line remark on a work or a video. Not shown on a screen with a cursor, because there
+ * Mia's one-line remark on a row of the profile. Not shown on a screen with a cursor, because there
  * Mia in the window says it
  */
 .aside {
@@ -222,7 +218,7 @@ button {
   .link[target],
   .links b,
   .posts a[target] strong,
-  .cap
+  .feat .t
 )::after {
   content: "";
   display: inline-block;
@@ -242,7 +238,7 @@ button {
     16% 26%
   );
 }
-:is(.links b, .posts a[target] strong, .cap)::after {
+:is(.links b, .posts a[target] strong, .feat .t)::after {
   opacity: 0.5;
 }
 
@@ -534,10 +530,6 @@ button {
 .orbit:focus-visible {
   outline-offset: -4px;
 }
-.hud b {
-  display: none;
-  font: 700 0.75rem / 1 var(--sans);
-}
 .hud i {
   font-style: normal;
   color: var(--comment);
@@ -547,7 +539,6 @@ button {
  * Do not change the width. If it changed, the button would move away from where you are about to
  * press again
  */
-.paused .hud b,
 .paused .hud .orbit {
   visibility: hidden;
 }
@@ -676,15 +667,15 @@ section[data-side="r"] .pin {
  * The text is cut out by a blade with the same slant as the slash in the logo. --lean is the
  * slant of the blade to suit the height of the element (measured in index.ts). Room is left
  * outside for what sticks out and must not be clipped (the mark of the selected item, the fill of
- * a row)
+ * a row, the list of videos below the large window)
  */
 .js .in {
   opacity: 0;
   clip-path: polygon(
     -10% -30%,
     -10% -30%,
-    calc(-10% - var(--lean, 2rem)) 130%,
-    calc(-10% - var(--lean, 2rem)) 130%
+    calc(-10% - var(--lean, 2rem)) 200%,
+    calc(-10% - var(--lean, 2rem)) 200%
   );
   transition:
     opacity 0.12s linear,
@@ -695,16 +686,16 @@ section[data-side="r"] .pin {
     clip-path: polygon(
       -10% -30%,
       -10% -30%,
-      calc(-10% - var(--lean, 2rem)) 130%,
-      calc(-10% - var(--lean, 2rem)) 130%
+      calc(-10% - var(--lean, 2rem)) 200%,
+      calc(-10% - var(--lean, 2rem)) 200%
     );
   }
   to {
     clip-path: polygon(
       -10% -30%,
       calc(120% + var(--lean, 2rem)) -30%,
-      120% 130%,
-      calc(-10% - var(--lean, 2rem)) 130%
+      120% 200%,
+      calc(-10% - var(--lean, 2rem)) 200%
     );
   }
 }
@@ -717,8 +708,8 @@ section[data-side="r"] .pin {
   clip-path: polygon(
     -10% -30%,
     calc(120% + var(--lean, 2rem)) -30%,
-    120% 130%,
-    calc(-10% - var(--lean, 2rem)) 130%
+    120% 200%,
+    calc(-10% - var(--lean, 2rem)) 200%
   );
   transition:
     opacity 0s,
@@ -731,8 +722,8 @@ section[data-side="r"] .pin {
   clip-path: polygon(
     -10% -30%,
     -10% -30%,
-    calc(-10% - var(--lean, 2rem)) 130%,
-    calc(-10% - var(--lean, 2rem)) 130%
+    calc(-10% - var(--lean, 2rem)) 200%,
+    calc(-10% - var(--lean, 2rem)) 200%
   );
   transition: none;
 }
@@ -872,6 +863,21 @@ html:not(.js) .col {
   margin-left: 0.875rem;
   padding-left: 1.125rem;
   border-left: 1px solid var(--stage-line-strong);
+}
+/* A little wider than the column, so that the job stays beside the name */
+@media (min-width: 75.0625em) {
+  .yomi {
+    margin-right: -6rem;
+  }
+}
+/* Under the name, where a line to divide the two would stand at the head of the row */
+@media (max-width: 75em) {
+  .yomi .job {
+    flex-basis: 100%;
+    margin-left: 0;
+    padding-left: 0;
+    border: 0;
+  }
 }
 .say {
   font-family: var(--title);
@@ -1017,14 +1023,23 @@ html:not(.js) .col {
   line-height: 1.75;
   margin-top: var(--gap-s);
 }
-/* The catchphrase is at a size between the heading and the text */
-:is(#about, #contact) .lead::first-line {
+/* The opening is at a size between the heading and the text */
+.lead b {
+  display: block;
   font-size: 1.5rem;
   font-weight: 900;
   line-height: 1.6;
+  text-wrap: balance;
 }
 #about .lead {
   letter-spacing: -0.018em;
+}
+.whole {
+  display: inline-block;
+}
+/* Long, so just small enough to stay in one line from 1280px on */
+#about .lead b {
+  font-size: clamp(1.0625rem, 1.33vw, 1.125rem);
 }
 .sub {
   font-weight: 900;
@@ -1242,8 +1257,7 @@ html:not(.js) .col {
   width: min(46rem, 49vw, calc((100vh - var(--head) - 23rem) * 2.35));
 }
 #watch {
-  /* The titles of the small ones take 2, 2 and 3 lines */
-  --side: calc(25% - 3rem);
+  --side: max(25% - 3rem, 6.5rem);
 }
 .tv {
   position: relative;
@@ -1280,6 +1294,17 @@ html:not(.js) .col {
 :is(.feat, .vids a):focus-visible {
   outline: none;
 }
+/*
+ * There is room for one row of the title. The second one covers the bottom of the picture, so that
+ * nothing below moves when the title changes
+ */
+.feat {
+  font-size: 1.0625rem;
+  padding-bottom: calc(1.5em + 0.9375rem);
+}
+.feat .t {
+  -webkit-line-clamp: 2;
+}
 .feat img {
   clip-path: polygon(
     0 0,
@@ -1306,10 +1331,21 @@ html:not(.js) .col {
     var(--t) var(--t)
   );
 }
+/*
+ * A title that is newer than the build brings the characters that --font-stage does not have in a
+ * font of its own (tv.ts)
+ */
+.tv .t {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: "Stage Videos", var(--sans);
+  -webkit-box-orient: vertical;
+}
 .cap {
+  position: absolute;
+  inset: auto 0 0;
   display: block;
   font-weight: 900;
-  font-size: 1.0625rem;
   line-height: 1.5;
   padding: 0.4375rem 4.375rem 0.5rem 1rem;
   color: var(--ink);
@@ -1368,14 +1404,11 @@ html:not(.js) .col {
   filter: none;
 }
 .vids .t {
-  display: -webkit-box;
-  overflow: hidden;
   font-weight: 700;
   font-size: 0.75rem;
   line-height: 1.35;
   margin-top: 0.25rem;
   color: var(--stage-soft);
-  -webkit-box-orient: vertical;
   /* Not cut off just before the punch line */
   -webkit-line-clamp: 3;
 }
@@ -1549,12 +1582,6 @@ html:not(.js) .col {
     scale: 0.8;
   }
 }
-@keyframes hint {
-  from {
-    opacity: 0;
-  }
-}
-
 /* --- Mia. Follows along on the side that has the text --- */
 .mia {
   --t: 1.5px;
@@ -1783,20 +1810,19 @@ html:not(.js) .col {
 }
 
 /*
- * Stacked right above the controls. The slanted line at the right end continues into the controls
+ * The sign that the page goes on, right above the controls: a mouse whose wheel turns, or, for a
+ * finger, the word and two arrows that run upwards
  */
 .hint {
   position: fixed;
   right: calc(var(--pad) - 0.66rem);
   bottom: 3.9375rem;
   z-index: 8;
-  display: grid;
-  grid-template-columns: auto 2px;
-  align-content: center;
-  gap: 0.75rem 0.875rem;
-  justify-items: end;
-  height: 3.75rem;
-  padding: 0 1rem 0 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 3.25rem;
+  padding: 0 1.25rem 0 1.125rem;
   font: 700 0.75rem / 1 var(--sans);
   white-space: nowrap;
   pointer-events: none;
@@ -1810,42 +1836,80 @@ html:not(.js) .col {
   background: var(--stage-plate);
   transform: skewX(calc(var(--slant) * -1));
 }
-.hint b {
-  grid-column: 1;
-}
-.hint b:nth-child(1) {
-  translate: 0.15rem 0;
-}
-.hint b:nth-child(2) {
-  translate: -0.16rem 0;
-}
 .hint i {
-  grid-area: 1 / 2 / span 2;
-  width: 2px;
-  height: 100%;
-  background: var(--stage-line-hint);
-  overflow: hidden;
-  transform: skewX(calc(var(--slant) * -1));
+  width: 1.125rem;
+  height: 1.75rem;
+  border: 2px solid var(--ivory);
+  border-radius: 0.5625rem;
 }
 /* Move transform, not position (this causes no repaint). Stops after six times */
 .hint i::before {
   content: "";
   display: block;
-  height: 40%;
+  width: 0.1875rem;
+  height: 0.4375rem;
+  margin: 0.25rem auto 0;
   background: var(--keyword);
-  transform: translateY(-100%);
-  animation: drop 1.8s 1.5s cubic-bezier(0.6, 0, 0.2, 1) 6;
+  animation: wheel 1.8s 1.5s cubic-bezier(0.6, 0, 0.2, 1) 6;
 }
-@keyframes drop {
-  to {
-    transform: translateY(250%);
+@keyframes wheel {
+  45% {
+    transform: translateY(0.5rem);
+    opacity: 0;
+  }
+  46% {
+    transform: translateY(-0.25rem);
+    opacity: 0;
+  }
+  75% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (pointer: coarse) {
+  .hint i {
+    width: 0.75rem;
+    height: auto;
+    border: 0;
+  }
+  .hint i::before,
+  .hint i::after {
+    content: "";
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: 0 auto;
+    background: none;
+    border: solid var(--keyword);
+    border-width: 2px 0 0 2px;
+    transform: rotate(45deg);
+    animation: up 1.8s 1.5s cubic-bezier(0.6, 0, 0.2, 1) 6;
+  }
+  .hint i::after {
+    margin-top: 0.0625rem;
+    animation-delay: 1.38s;
+  }
+}
+@keyframes up {
+  45% {
+    transform: translateY(-0.5rem) rotate(45deg);
+    opacity: 0;
+  }
+  46% {
+    transform: translateY(0.375rem) rotate(45deg);
+    opacity: 0;
+  }
+  75% {
+    transform: rotate(45deg);
+    opacity: 1;
   }
 }
 .moved .hint {
   opacity: 0;
   transition-delay: 0s;
 }
-.moved .hint i::before {
+.moved .hint i::before,
+.moved .hint i::after {
   animation: none;
 }
 
@@ -1935,7 +1999,7 @@ html:not(.js) .boot,
  */
 html:not(.js) :is(#stage, .shade, .hud, .hint, .poke, .mia, .wipe),
 .nogl :is(#stage, .hud, .hint, .poke),
-.plain :is(.hud b, .hud .orbit, .hint b:first-child) {
+.plain .hud .orbit {
   display: none;
 }
 html:not(.js) section {
@@ -2081,10 +2145,6 @@ html:not(.js) #contact,
   :where(#about) .lead {
     line-height: 1.6;
   }
-  #about .lead::first-line {
-    font-size: 1.375rem;
-    line-height: 1.5;
-  }
   :where(#about) .spec > div {
     padding-block: 0.25rem;
   }
@@ -2120,7 +2180,7 @@ html:not(.js) #contact,
   .lead {
     line-height: 1.65;
   }
-  :is(#about, #contact) .lead::first-line {
+  .lead b {
     font-size: 1.375rem;
     line-height: 1.5;
   }
@@ -2262,8 +2322,10 @@ html:not(.js) #contact,
   #watch {
     --side: 13rem;
   }
-  .cap {
+  .feat {
     font-size: 0.9375rem;
+  }
+  .cap {
     padding-right: 4rem;
   }
   .vids {
@@ -2324,12 +2386,6 @@ html:not(.js) #contact,
   }
 }
 @media (max-width: 64em) and (min-width: 56.3125em) {
-  .yomi .job {
-    flex-basis: 100%;
-    margin-left: 0;
-    padding-left: 0;
-    border: 0;
-  }
   .skills {
     column-gap: 0.75rem;
   }
@@ -2533,11 +2589,7 @@ html:not(.js) #contact,
     line-height: 1.625rem;
   }
   .yomi .job {
-    flex-basis: 100%;
     font-size: 1rem;
-    margin-left: 0;
-    padding-left: 0;
-    border: 0;
   }
   .say {
     font-size: min(7.6vw, 2.5rem);
@@ -2565,7 +2617,7 @@ html:not(.js) #contact,
   .head {
     font-size: min(14.2vw, 4rem);
   }
-  :is(#about, #contact) .lead::first-line {
+  .lead b {
     font-size: 1.375rem;
   }
   .skills {
@@ -2589,6 +2641,13 @@ html:not(.js) #contact,
   .tv + .more {
     padding-right: 0;
   }
+  /* What is below may move here, so a second row of the title does not cover the picture */
+  .feat {
+    padding-bottom: 0;
+  }
+  .cap {
+    position: static;
+  }
   .vids {
     position: static;
     width: auto;
@@ -2608,7 +2667,6 @@ html:not(.js) #contact,
     filter: none;
   }
   .vids .t {
-    display: block;
     grid-area: 1 / 2;
     font-size: 0.9375rem;
     line-height: 1.5;
@@ -2617,8 +2675,6 @@ html:not(.js) #contact,
   }
   .aside {
     display: block;
-    grid-column: 1 / -1;
-    order: 1;
     margin-top: 0.25rem;
     white-space: pre-line;
     font-size: 0.8125rem;
@@ -2632,10 +2688,6 @@ html:not(.js) #contact,
     font-style: normal;
     font-weight: 700;
     color: var(--stage-mia);
-  }
-  .vids .aside {
-    grid-area: 2 / 1 / auto / -1;
-    margin-top: 0.375rem;
   }
   .links {
     width: 100%;
@@ -2682,7 +2734,7 @@ html:not(.js) #contact,
     color: var(--ink);
   }
   .chat .m + .l {
-    margin-left: 2.25rem;
+    margin-left: 1rem;
   }
   /* A face to match the line */
   .chat i {
@@ -2747,22 +2799,6 @@ html:not(.js) #contact,
     transition: none;
   }
   .hud i {
-    display: none;
-  }
-  .hud b {
-    padding-left: 0.625rem;
-  }
-  /*
-   * The guide is placed on the left. Even when it appears and disappears, the buttons, which are
-   * aligned to the right edge, do not move
-   */
-  html:not(.turned) body[data-shot="hero"] .hud b {
-    display: block;
-    order: -1;
-    animation: hint 0.3s linear;
-  }
-  /* While a bubble is showing, fold the guide away to make room */
-  :root:has(.bubble[data-on]) .hud b {
     display: none;
   }
 
@@ -3063,7 +3099,7 @@ html:not(.js) #contact,
 @media (min-width: 40em) and (max-width: 48em) and (max-height: 36em) and (
     min-aspect-ratio: 1 / 1
   ) {
-  :is(#about, #contact) .lead::first-line {
+  .lead b {
     font-size: 1.125rem;
   }
 }
@@ -3115,6 +3151,7 @@ html:not(.js) #contact,
 
 @media (prefers-reduced-motion: reduce) {
   .hint i::before,
+  .hint i::after,
   .bubble[data-on],
   :root:not(.mute) .mia,
   .asks,
@@ -3134,13 +3171,13 @@ html:not(.js) #contact,
     transition: none;
   }
   /* The view does not turn, so nothing offers it */
-  .hud :is(b, .orbit),
-  .hint b:first-child {
+  .hud .orbit {
     display: none;
   }
 }
 /* While motion is paused */
 .paused .hint i::before,
+.paused .hint i::after,
 .paused .prompt::after {
   animation: none;
 }
@@ -3171,17 +3208,6 @@ html:not(.js) #contact,
   .chat p {
     overflow-wrap: anywhere;
   }
-  .vids .aside {
-    grid-area: auto;
-    order: 2;
-  }
-  /*
-   * The explanation that the view can be turned covers the face, and also pushes the pause button
-   * off the screen
-   */
-  html:not(.turned) body[data-shot="hero"] .hud b {
-    display: none;
-  }
 }
 
 /*
@@ -3189,7 +3215,7 @@ html:not(.js) #contact,
  * the current section, disappear along with their background color, so repaint them ---
  */
 @media (forced-colors: active) {
-  :is(.btn, .link, .links b, .posts strong, .cap)::after {
+  :is(.btn, .link, .links b, .posts strong, .feat .t)::after {
     forced-color-adjust: none;
     background: LinkText !important;
     opacity: 1;

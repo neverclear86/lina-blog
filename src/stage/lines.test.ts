@@ -30,7 +30,9 @@ describe("舞台の台詞", () => {
         line.pc,
       ]);
     expect(shape(en)).toEqual(shape(ja));
-    expect(en.asks.map((ask) => ask.go)).toEqual(ja.asks.map((ask) => ask.go));
+    const leads = (script: Script) =>
+      script.asks.map(({ go, advise }) => [go, advise]);
+    expect(leads(en)).toEqual(leads(ja));
   });
 
   it("英語の台詞に、日本語の文字が残っていない", () => {

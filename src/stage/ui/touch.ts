@@ -215,7 +215,7 @@ export class Touch {
   private touch(who: "lina" | "mia", aloud = false) {
     const f = this.d.faceAt(who),
       shot = this.d.shot,
-      feel = (face: string, text: string) => {
+      feel = (face: string | undefined, text: string) => {
         // Restore the face shortly before the line disappears
         void this.d.react(who, face, Math.max(0.4, (span(text) - 300) / 1000));
         this.guide.defer(span(text) + 350);
@@ -697,7 +697,7 @@ export class Touch {
       }
       h.on = true;
       h.el.setPointerCapture(e.pointerId);
-      root.classList.add("turning", "turned");
+      root.classList.add("turning");
       this.hush();
     }
     // From the front to the back in half a wide window, or in most of a phone

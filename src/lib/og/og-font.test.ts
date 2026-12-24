@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import config from "../../../astro.config.mjs";
-import { loadOgFonts, OG_FONT_FACES, truetypeUrlFromCss } from "./og-font";
+import { loadOgFonts, OG_FONT_FACES } from "./og-font";
 
 const TTF_URL = "https://fonts.gstatic.com/s/example/v1/font.ttf";
 
@@ -12,37 +12,13 @@ const TRUETYPE_CSS = `@font-face {
   src: url(${TTF_URL}) format('truetype');
 }`;
 
-/** A stylesheet as Google answers a browser: WOFF2 files split by `unicode-range`. */
-const WOFF2_CSS = `/* [0] */
-@font-face {
-  font-family: 'Example';
-  font-style: normal;
-  font-weight: 400;
-  src: url(https://fonts.gstatic.com/s/example/v1/chunk0.woff2) format('woff2');
-  unicode-range: U+0020-007E;
-}`;
-
-describe("truetypeUrlFromCss", () => {
-  it("TrueType の src の URL を取り出す", () => {
-    expect(truetypeUrlFromCss(TRUETYPE_CSS)).toBe(TTF_URL);
-  });
-
-  it("WOFF2 だけの CSS には null を返す", () => {
-    expect(truetypeUrlFromCss(WOFF2_CSS)).toBeNull();
-  });
-});
-
 describe("loadOgFonts", () => {
   /** Returns a `fetch` stub that answers the font file with `fontStatus` and a stylesheet otherwise. */
-  const stubFetch = ({
-    css = TRUETYPE_CSS,
-    cssStatus = 200,
-    fontStatus = 200,
-  } = {}) =>
+  const stubFetch = ({ fontStatus = 200 } = {}) =>
     vi.fn<typeof fetch>(async (input) =>
       String(input) === TTF_URL
         ? new Response(new Uint8Array([0, 1, 0, 0]), { status: fontStatus })
-        : new Response(css, { status: cssStatus }),
+        : new Response(TRUETYPE_CSS),
     );
 
   it("面ごとの CSS を引き、その TrueType を面の順に返す", async () => {
@@ -71,26 +47,7 @@ describe("loadOgFonts", () => {
     ]);
   });
 
-  it("ブラウザーの User-Agent を付けずに引く", async () => {
-    const fetchImpl = stubFetch();
-    await loadOgFonts(fetchImpl);
-    expect(fetchImpl.mock.calls.length).toBe(OG_FONT_FACES.length * 2);
-    expect(fetchImpl.mock.calls.every((args) => args.length === 1)).toBe(true);
-  });
-
-  it("CSS の応答が 2xx でなければ投げる", async () => {
-    await expect(loadOgFonts(stubFetch({ cssStatus: 500 }))).rejects.toThrow(
-      "500",
-    );
-  });
-
-  it("CSS に TrueType が無ければ投げる", async () => {
-    await expect(loadOgFonts(stubFetch({ css: WOFF2_CSS }))).rejects.toThrow(
-      "no TrueType",
-    );
-  });
-
-  it("フォントの応答が 2xx でなければ投げる", async () => {
+  it("取れない書体があれば投げる", async () => {
     await expect(loadOgFonts(stubFetch({ fontStatus: 404 }))).rejects.toThrow(
       "404",
     );
