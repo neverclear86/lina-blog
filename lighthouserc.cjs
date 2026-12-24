@@ -1,8 +1,7 @@
-// Lighthouse CI configuration (`bun run lighthouse`). It measures the pages of `dist/` built with
+// Lighthouse CI configuration (`bun run lighthouse`). It measures the pages of the build with
 // LINA_DEV_PAGES=1 (the blog post exists only in that build) on the Lighthouse default form factor,
 // which is mobile, and keeps the reports in `.lighthouseci/` for scripts/lighthouse/report.ts.
-// The pages are served by `wrangler dev`, as the Worker serves them in production, so the HTML is
-// compressed as it is on Cloudflare (`astro preview` sends it uncompressed).
+// The pages are served by `astro preview`, which runs the built Worker and its static assets locally.
 // Performance is asserted per page at the `error` level, so a pull request that scores under a
 // page's target fails the job. The other categories only warn under 95.
 const port = process.env.LHCI_PORT ?? "4321";
@@ -23,8 +22,8 @@ const performanceTargets = {
 module.exports = {
   ci: {
     collect: {
-      startServerCommand: `bunx wrangler dev --ip 127.0.0.1 --port ${port} --inspector-port ${Number(port) + 1}`,
-      startServerReadyPattern: "Ready on",
+      startServerCommand: `bunx astro preview --host 127.0.0.1 --port ${port}`,
+      startServerReadyPattern: "ready in",
       url: Object.keys(performanceTargets).map((path) => origin + path),
       numberOfRuns: 3,
       settings: { chromeFlags: "--no-sandbox" },

@@ -16,13 +16,13 @@ import { isCommandLineClient } from "./user-agent";
 
 /**
  * Hono environment of the site Worker. `src/fetch.ts` passes the Worker's `env`. Secrets come
- * from `wrangler secret put` in production and from `.dev.vars` locally, so they may be unset.
+ * from `cf workers secrets update` in production and from `.dev.vars` locally, so they may be unset.
  */
 export type ApiEnv = {
   Bindings: {
-    /** Workers Static Assets, serving the files that `astro build` writes to `dist/client/`. */
+    /** Workers Static Assets, serving the files that `astro build` writes to the build output. */
     ASSETS: { fetch(input: URL): Promise<Response> };
-    /** The `send_email` binding in `wrangler.jsonc` that sends the notification. */
+    /** The `CONTACT_MAIL` binding in `cloudflare.config.ts` that sends the notification. */
     CONTACT_MAIL: { send(message: ContactMail): Promise<unknown> };
     /** Recipient of the contact form notification. */
     CONTACT_MAIL_TO?: string;

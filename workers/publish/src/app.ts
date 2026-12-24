@@ -42,7 +42,7 @@ import { convertToZennSyntax } from "./zenn-syntax";
 import { unpublishZennArticle } from "./zenn-unpublish";
 
 /**
- * Hono app of the publish Worker, and the Worker entry (`main` in `wrangler.jsonc`).
+ * Hono app of the publish Worker, and the Worker entry (`entrypoint` in `cloudflare.config.ts`).
  * Every route sits behind `requireBearerToken`, so unknown paths also answer 401 without the
  * secret. Tests call it with `app.request()` and pass the bindings as the third argument.
  */

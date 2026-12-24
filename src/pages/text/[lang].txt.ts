@@ -8,7 +8,7 @@ export const getStaticPaths = (() =>
 
 /**
  * `/text/ja.txt` and `/text/en.txt`, the text version of the site for command-line clients.
- * Prerendered like the pages, so `astro build` writes them to `dist/client/text/`. The locale
+ * Prerendered like the pages, so `astro build` writes them to `text/` in the build output. The locale
  * comes from `params`, because a prerendered endpoint gets no `props` from `getStaticPaths`.
  */
 export const GET: APIRoute = async ({ params, site }) =>

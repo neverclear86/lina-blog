@@ -1,4 +1,4 @@
-# Copy to .dev.vars for `wrangler dev`; in production use `wrangler secret put <NAME>` for each.
+# Copy to .dev.vars for `cf dev`; in production use `cf workers secrets update <NAME> --worker lina-blog-publish` for each.
 PUBLISH_TOKEN=local-dev-token
 # GET and PUT /articles send it to GitHub. To use a local mock instead, add GITHUB_API_URL.
 # In production the token needs read and write access to the contents of this repository and

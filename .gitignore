@@ -35,3 +35,6 @@ pnpm-debug.log*
 
 # Lighthouse CI reports
 .lighthouseci/
+
+# Build output, local state and generated types of cf
+.cloudflare/

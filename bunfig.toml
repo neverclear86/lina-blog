@@ -1,0 +1,4 @@
+[install]
+# With workspaces, Bun would otherwise pick `isolated`, which hides the packages that Astro brings
+# in and this repository imports, such as `vite` and `@astrojs/internal-helpers`.
+linker = "hoisted"

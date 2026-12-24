@@ -10,7 +10,7 @@
 /**
  * Sender address of the notification. It must be on a domain with Email Routing enabled, and
  * it is the only address in `allowed_sender_addresses` of the `CONTACT_MAIL` binding in
- * `wrangler.jsonc`.
+ * `cloudflare.config.ts`.
  */
 export const CONTACT_MAIL_FROM = "noreply@ikili.pro";
 

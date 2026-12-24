@@ -3,9 +3,9 @@
  * [--themes light,dark] [path...]`. Run `bun run build` first (`LINA_DEV_PAGES=1` also builds the
  * posts and the dev pages).
  *
- * It serves `dist/client/` with `astro preview` and opens every page of the build, or the given
- * paths, at each width and in each theme, with reduced motion. For each case it prints one JSON
- * line: `{path, width, theme, status, violations, undecided, checked, low}`.
+ * It serves the build with `astro preview` and opens every page of it, or the given paths, at each
+ * width and in each theme, with reduced motion. For each case it prints one JSON line:
+ * `{path, width, theme, status, violations, undecided, checked, low}`.
  * - `violations` are the axe results that fail the audit (`isFailing`), with up to 5 targets each.
  * - `undecided` is how many nodes axe's `color-contrast` rule could not decide, for example
  *   because a gradient, an image, a pseudo-element or another element is behind the text.
@@ -14,7 +14,7 @@
  *
  * The last line is `a11y: ok` (exit code 0) or `a11y: FAILED` (exit code 1: a case has a
  * violation or a low text, or answered a status other than `expectedStatus`). Exit code 2:
- * `dist/client/` is missing or the server did not start. The server is stopped at the end.
+ * the build is missing or the server did not start. The server is stopped at the end.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
@@ -37,7 +37,7 @@ import {
 } from "./audit.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-const DIST = `${ROOT}dist/client`;
+const DIST = `${ROOT}.cloudflare/output/v1/workers/default/assets`;
 const VIEWPORT_HEIGHT = 900;
 
 /** One text of an element: its color, font and the boxes of its lines in page pixels. */
@@ -298,7 +298,7 @@ async function auditCase(
 }
 
 if (!existsSync(DIST)) {
-  console.error("dist/client/ not found. Run `bun run build` first.");
+  console.error("No build output. Run `bun run build` first.");
   process.exit(2);
 }
 const paths =
