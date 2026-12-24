@@ -1,5 +1,5 @@
 /*
- * Windows, corner ticks and background decorations of plan A, imported by
+ * Windows, the grid background and the avatar shadow of plan A, imported by
  * `src/layouts/Layout.astro` after `controls.css`. The values are copied from `design/Main.dc.html`
  * and, up to 767px, from `design/AMobile.dc.html`, with the colors replaced by the tokens of
  * `tokens.css`.
@@ -38,24 +38,9 @@
  * component or `src/markdown/article.css` writes for a `<summary>` win whatever the order of
  * the stylesheets.
  *
- * `.ticks` draws four `--muted` L-shaped ticks, 16px long and 1.5px thick, at the corners of its
- * box with `background`, so it replaces the `background-color` of the element.
- * `.ticks-acc` draws four keyword orange ticks, 14px long and 2px thick, on its `::after`, which
- * covers its box. Inside an `.acct`, they move out by 8px over 0.28s while the `.acct` is
- * hovered or an element in it has keyboard focus, and at once under
- * `prefers-reduced-motion: reduce`. Up to 767px the ticks are 10px long and move out by 6px, also
- * while the `.acct` is pressed. `.acct` has no style of its own: it marks the box whose hover and
- * focus move the ticks. `.acct.is-hover` and `.acct.is-focus` show that state.
- *
- * `.gridbg` draws `--grid` lines every 48px on `--bg`. `.stripes` is an 18px band of diagonal
- * stripes in the keyword orange and `--ink` that repeat every 40px (`--stripes-period`). The
- * stripes are drawn on its `::before`, one period wider than the band, and `translate` moves
- * that by one period to the right every 1.6s, so they flow right and the end of a loop looks
- * like its start; under `prefers-reduced-motion: reduce` they stand still. `.av-shadow` gives an
- * image with a transparent background a hard shadow (`--av-hard`) to the bottom right and a
- * soft one (`--av-soft`) below. Up to 767px the lines of `.gridbg` are 32px apart, `.stripes` is
- * 14px high, repeats every 32px and flows every 1.4s, and the shadow of `.av-shadow` is 12px 8px
- * and 0 20px 28px.
+ * `.gridbg` draws `--grid` lines every 48px on `--bg`, and every 32px up to 767px. `.av-shadow`
+ * gives an image with a transparent background a hard shadow (`--av-hard`) to the bottom right and
+ * a soft one (`--av-soft`) below.
  */
 
 @property --wa {
@@ -162,121 +147,12 @@ a.win:focus-visible::before,
   content: "\2212" / "";
 }
 
-.ticks {
-  background:
-    linear-gradient(var(--muted), var(--muted)) top left / 16px 1.5px no-repeat,
-    linear-gradient(var(--muted), var(--muted)) top left / 1.5px 16px no-repeat,
-    linear-gradient(var(--muted), var(--muted)) top right / 16px 1.5px no-repeat,
-    linear-gradient(var(--muted), var(--muted)) top right / 1.5px 16px no-repeat,
-    linear-gradient(var(--muted), var(--muted)) bottom left / 16px 1.5px
-    no-repeat,
-    linear-gradient(var(--muted), var(--muted)) bottom left / 1.5px 16px
-    no-repeat,
-    linear-gradient(var(--muted), var(--muted)) bottom right / 16px 1.5px
-    no-repeat,
-    linear-gradient(var(--muted), var(--muted)) bottom right / 1.5px 16px
-    no-repeat;
-}
-
-.ticks-acc {
-  position: relative;
-}
-
-.ticks-acc::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(var(--keyword), var(--keyword)) top left / 14px 2px
-    no-repeat,
-    linear-gradient(var(--keyword), var(--keyword)) top left / 2px 14px
-    no-repeat,
-    linear-gradient(var(--keyword), var(--keyword)) top right / 14px 2px
-    no-repeat,
-    linear-gradient(var(--keyword), var(--keyword)) top right / 2px 14px
-    no-repeat,
-    linear-gradient(var(--keyword), var(--keyword)) bottom left / 14px 2px
-    no-repeat,
-    linear-gradient(var(--keyword), var(--keyword)) bottom left / 2px 14px
-    no-repeat,
-    linear-gradient(var(--keyword), var(--keyword)) bottom right / 14px 2px
-    no-repeat,
-    linear-gradient(var(--keyword), var(--keyword)) bottom right / 2px 14px
-    no-repeat;
-  transition: inset 0.28s var(--ease-out);
-}
-
-.acct:hover .ticks-acc::after,
-.acct:has(:focus-visible) .ticks-acc::after,
-.acct.is-hover .ticks-acc::after,
-.acct.is-focus .ticks-acc::after {
-  inset: -8px;
-}
-
-@media (max-width: 767px) {
-  .ticks-acc::after {
-    background-size:
-      10px 2px,
-      2px 10px,
-      10px 2px,
-      2px 10px,
-      10px 2px,
-      2px 10px,
-      10px 2px,
-      2px 10px;
-  }
-
-  .acct:hover .ticks-acc::after,
-  .acct:active .ticks-acc::after,
-  .acct:has(:focus-visible) .ticks-acc::after,
-  .acct.is-hover .ticks-acc::after,
-  .acct.is-focus .ticks-acc::after {
-    inset: -6px;
-  }
-}
-
 .gridbg {
   background-color: var(--bg);
   background-image:
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 48px 48px;
-}
-
-.stripes {
-  --stripes-period: 40px;
-  position: relative;
-  height: 18px;
-  overflow: hidden;
-}
-
-.stripes::before {
-  content: "";
-  position: absolute;
-  inset: 0 calc(-1 * var(--stripes-period)) 0 0;
-  background:
-    linear-gradient(
-      -45deg,
-      var(--keyword) 25%,
-      var(--ink) 25%,
-      var(--ink) 50%,
-      var(--keyword) 50%,
-      var(--keyword) 75%,
-      var(--ink) 75%
-    )
-    0 0 / var(--stripes-period) var(--stripes-period);
-  animation: stripes-right 1.6s linear infinite;
-}
-
-@keyframes stripes-right {
-  from {
-    translate: calc(-1 * var(--stripes-period)) 0;
-  }
-
-  to {
-    translate: 0 0;
-  }
 }
 
 .av-shadow {
@@ -288,27 +164,9 @@ a.win:focus-visible::before,
   .gridbg {
     background-size: 32px 32px;
   }
-
-  .stripes {
-    --stripes-period: 32px;
-    height: 14px;
-  }
-
-  .stripes::before {
-    animation-duration: 1.4s;
-  }
-
-  .av-shadow {
-    filter: drop-shadow(12px 8px 0 var(--av-hard))
-      drop-shadow(0 20px 28px var(--av-soft));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stripes::before {
-    animation: none;
-  }
-
   .win::before,
   .article-body details::before,
   :where(.article-body aside:is(.note, .warning))::before,
@@ -317,8 +175,7 @@ a.win:focus-visible::before,
   .article-body details:has(> summary:hover)::before,
   .article-body details:has(> summary:focus-visible)::before,
   .win.is-hover::before,
-  .win.is-focus::before,
-  .ticks-acc::after {
+  .win.is-focus::before {
     transition: none;
   }
 }

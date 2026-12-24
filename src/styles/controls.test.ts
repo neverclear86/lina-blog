@@ -143,7 +143,7 @@ describe("フォーカスの輪", () => {
 
 describe("ボタンとアイコンのリンク", () => {
   it("地を塗るボタンは、地と一緒に文字の色をトークンで持つ", () => {
-    for (const selector of [".btn-acc", ".btn-ink", ".iconbtn-acc", ".ws.on"]) {
+    for (const selector of [".btn-acc", ".iconbtn-acc", ".ws.on"]) {
       const rule = only(CONTROLS, selector);
       expect(valueIn(rule, "background"), selector).toMatch(TOKEN);
       expect(valueIn(rule, "color"), selector).toMatch(TOKEN);
@@ -224,7 +224,6 @@ describe("記事の本文のリンク", () => {
 const CARDS = [
   ["components/blog/PostRows.astro", ".row"],
   ["components/article/PostNav.astro", ".item"],
-  ["components/home/LatestVideoFeature.astro", ".feature"],
 ] as const;
 
 describe("カードのタイトル", () => {

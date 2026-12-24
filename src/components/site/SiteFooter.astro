@@ -1,7 +1,7 @@
 ---
 /**
- * The footer at the end of every page, on the page background `--bg`, with text in `--text` and
- * captions in `--muted`.
+ * The footer at the end of every page but the top page, on the page background `--bg`, with text in
+ * `--text` and captions in `--muted`.
  *
  * `variant="full"` has the full name logo, the `site` column (the pages of the site,
  * `footerSiteLinks`), the `links` column (the profiles and RSS, `footerProfileLinks`) and, under
@@ -88,14 +88,14 @@ const profileLinks = footerProfileLinks(lang, requireSite(Astro.site));
         <span class="id">{ID}</span>
       </span>
       <span class="badge">
-        <FaceIcon kind="mark" size={28} alt="" />
+        <FaceIcon size={28} alt="" />
         <span class="label">ikili.pro</span>
       </span>
     </div>
   </>
 ) : (
   <div class="solo page-width">
-    <FaceIcon kind="mark" size={28} alt="" />
+    <FaceIcon size={28} alt="" />
     <span class="label">
       {copyright}
       <span class="id">{ID}</span>

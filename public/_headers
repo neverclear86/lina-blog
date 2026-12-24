@@ -7,3 +7,14 @@
   X-Content-Type-Options: nosniff
   Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
   Strict-Transport-Security: max-age=15552000; includeSubDomains
+
+# The films, pictures and lettering of the stage. Their URLs carry the version of the files as the
+# query (src/stage/assets.ts), so a browser may use them for a week without asking, and after that
+# while it asks. They are not immutable: while a deploy is spreading, the new URL can still get the
+# old file or a 404, which would then stay for good. The other files of /stage/ keep the default.
+/stage/films/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=31536000
+/stage/rigs/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=31536000
+/stage/type.bin
+  Cache-Control: public, max-age=604800, stale-while-revalidate=31536000

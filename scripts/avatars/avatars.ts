@@ -11,46 +11,25 @@ export type Box = { left: number; top: number; width: number; height: number };
  * (`<name>.png`) and of the output (`src/assets/<name>.webp`). `width` and `height` are the size
  * of the output. `fit: "contain"` shrinks the crop until it fits in `width` × `height`, keeps
  * its ratio and centres it on transparent pixels. `fit: "fill"` shrinks the crop to `width` ×
- * (`height` - `padTop`), which differs from the crop's ratio by at most 0.2%, and then adds
- * `padTop` transparent rows above it.
+ * `height`, which differs from the crop's ratio by at most 0.2%.
  */
 export type AvatarSpec = {
   name: string;
   width: number;
   height: number;
   fit: "contain" | "fill";
-  padTop: number;
 };
 
 /**
- * The nine avatars of v2.1. The four poses are centred in frames of the same ratio, 851:1500,
- * so the feet and the centre stay still when Hero switches between them. The three views have
- * the sizes of the `viewBox` of the annotation lines in the design (459 × 1100, 316 × 1100 and
- * 597 × 1100). The side and the back view are shrunk to a height of 1074 and get 26 transparent
- * rows above, so that the bottom of each crop is at the bottom of the image.
+ * The avatars of v2.1 that the site uses: `lgtm-fullbody` in the sample article, `main-visual` for
+ * the text art, `lgtm-bastup` at the end of an article and `hate` in its message boxes. The first
+ * two show the whole figure and are centred in frames of the same ratio, 851:1500.
  */
 export const AVATARS: readonly AvatarSpec[] = [
-  { name: "rohan", width: 1356, height: 2390, fit: "contain", padTop: 0 },
-  {
-    name: "lgtm-fullbody",
-    width: 1356,
-    height: 2390,
-    fit: "contain",
-    padTop: 0,
-  },
-  {
-    name: "happy-fullbody",
-    width: 1356,
-    height: 2390,
-    fit: "contain",
-    padTop: 0,
-  },
-  { name: "main-visual", width: 1356, height: 2390, fit: "contain", padTop: 0 },
-  { name: "threeview-front", width: 459, height: 1100, fit: "fill", padTop: 0 },
-  { name: "threeview-side", width: 316, height: 1100, fit: "fill", padTop: 26 },
-  { name: "threeview-back", width: 597, height: 1100, fit: "fill", padTop: 26 },
-  { name: "lgtm-bastup", width: 748, height: 600, fit: "fill", padTop: 0 },
-  { name: "hate", width: 145, height: 192, fit: "fill", padTop: 0 },
+  { name: "lgtm-fullbody", width: 1356, height: 2390, fit: "contain" },
+  { name: "main-visual", width: 1356, height: 2390, fit: "contain" },
+  { name: "lgtm-bastup", width: 748, height: 600, fit: "fill" },
+  { name: "hate", width: 145, height: 192, fit: "fill" },
 ];
 
 /**
@@ -97,23 +76,14 @@ export async function buildAvatar(
     .toBuffer({ resolveWithObject: true });
   const box = alphaBounds(data, info.width, info.height);
   if (box === null) throw new Error(`${source} is fully transparent`);
-  let image = sharp(source).extract(box);
-  if (spec.fit === "contain") {
-    image = image.resize({
+  return sharp(source)
+    .extract(box)
+    .resize({
       width: spec.width,
       height: spec.height,
-      fit: "contain",
+      fit: spec.fit,
       background: TRANSPARENT,
-    });
-  } else {
-    image = image.resize({
-      width: spec.width,
-      height: spec.height - spec.padTop,
-      fit: "fill",
-    });
-    if (spec.padTop > 0) {
-      image = image.extend({ top: spec.padTop, background: TRANSPARENT });
-    }
-  }
-  return image.webp({ lossless: true, effort: 6 }).toBuffer();
+    })
+    .webp({ lossless: true, effort: 6 })
+    .toBuffer();
 }

@@ -5,21 +5,6 @@
 import type { Locale } from "./locales";
 
 const ja = {
-  // About section of the top page. Text in [brackets] is a placeholder for a line to be written.
-  // A "\n" in "about.heading" breaks the line.
-  "about.heading": "はじめまして、\n創好リナです。",
-  "about.lead":
-    "エンジニアをしながら、VTuberとして動画と配信をやっています。プログラミングやシステム構築を「遊び」として見せるのが好きで、役に立つかどうかより、おもしろいかどうかで技術をさわっています。",
-  "about.lead2":
-    "エンジニアじゃなくても楽しめるように作っているので、気軽にのぞいていってください。",
-  "about.stream.title": "動画と配信",
-  "about.stream.body":
-    "YouTubeで動画と配信をしています。Resoniteを題材にすることが多めです。",
-  "about.dev.title": "開発",
-  "about.dev.body":
-    "フリーランスのエンジニア。このサイトやNostrまわりの道具も自作しています。",
-  "about.spec.job": "エンジニア兼VTuber",
-  "about.spec.like": "[好きなもの]",
   // End window of an article (src/components/article/ArticleEnd.astro).
   "articleEnd.heading": "読んでくれてありがと！",
   "articleEnd.nostr": "Nostr",
@@ -29,25 +14,10 @@ const ja = {
   "articleEnd.copyDone": "コピーしました！",
   "articleEnd.copyFail":
     "コピーできませんでした。アドレスバーから URL をコピーしてください",
-  // Alt texts of the avatar images (src/lib/avatar-images.ts). The poses are decorative and have none.
-  "avatar.frontAlt": "創好リナ 正面",
-  "avatar.sideAlt": "創好リナ 側面",
-  "avatar.backAlt": "創好リナ 背面",
+  // Alt text of the picture in the end window of an article.
   "avatar.thumbsUpAlt": "サムズアップする創好リナ",
-  "avatar.thinkingAlt": "考えこむ創好リナ",
-  // Names of the parts that the lines on the three views of the avatar point at
-  // (src/components/home/AvatarThreeView.astro). The codes under the names are not translated.
-  "avatar.note.ahoge": "アホ毛",
-  "avatar.note.tie": "ネクタイ",
-  "avatar.note.zettai": "絶対領域",
-  "avatar.note.sneakers": "スニーカー",
-  "avatar.note.qr": "袖のQRコード",
-  "avatar.note.nail": "ネイル",
-  "avatar.note.nametag": "ネームタグ",
-  // Name of the tab list of the three views of the avatar
-  // (src/components/home/AvatarThreeView.astro).
-  "avatar.tabsLabel": "アバターの向き",
-  // Name of the author in the head of a post.
+  // Name of the author in the head of a post, and of the name logo in the first section of the top
+  // page.
   "blog.author": "創好リナ",
   // Labels of the post tags. The Japanese labels are the tag names in the frontmatter.
   "blog.tag.devlog": "制作記",
@@ -78,7 +48,7 @@ const ja = {
   "code.copy.doneMessage": "コードをコピーしました",
   "code.copy.failMessage":
     "コピーできませんでした。コードを選んであるので、手でコピーしてください",
-  // Contact page and the contact band of the top page.
+  // Contact page and the contact section of the top page.
   "contact.lead": "お仕事のご相談、コラボのお誘いなどはこちらから。",
   "contact.dm.before": "フォームのほか、",
   "contact.dm.after": " の DM でも受け付けています。",
@@ -117,54 +87,37 @@ const ja = {
     "確認を読み込めませんでした。ページを再読み込みしてください。",
   "contact.status.waiting":
     "確認が終わるまで少し待ってから、もう一度送信してください。",
-  // Name after "© <year>" in the site footer.
+  // Name after "© <year>" in the site footer and at the end of the top page.
   "footer.copyrightHolder": "創好リナ",
   // Names of the two <nav> of the site footer: the pages of the site and the links to profiles.
   "footer.linksLabel": "リンク",
   "footer.siteLabel": "サイト",
-  // Name of the link from the logo in the site header to the top page.
+  // Name of the link from the logo to the start of the top page, in the site header and in the bar
+  // of the top page.
   "header.homeLabel": "ikili.pro トップ",
-  // Hero of the top page: the heading in two parts (the second one is marked), the intro and the
-  // button to the latest video. The two parts of the heading also make the title of the OGP image
-  // of the top page (src/lib/og/og-pages.ts).
+  // The line under the name in the first section of the top page, in two parts (the second one is
+  // marked), and the name of the list of profiles in the last section.
   "hero.headingLead": "IT技術で、",
   "hero.headingMark": "本気で遊ぶ。",
-  "hero.intro":
-    "配信もするし、開発もする。プログラミングやシステム構築を「遊び」として見せる、バーチャルイキリプログラマの創好リナです。",
-  "hero.latestVideo": "最新の動画を見る",
   "hero.links": "リンク",
-  // Name of the button that switches the pose of the avatar in the hero. "{n}" is the number of
-  // the pose on show and "{total}" the number of poses (poseLabel in
-  // src/components/home/hero-poses.ts).
-  "hero.poseButton": "アバターのポーズを切り替える（いま {n}/{total}）",
-  "home.comingSoon": "準備中です。",
   // Hidden text after "JA" of the language switch on a page only in Japanese.
   "lang.jaOnly": "このページは日本語のみ",
+  // Link from the top page to the list of posts, and the line that the list shows without posts.
   "latest.blog.all": "記事一覧",
-  // Read after a post title on pages in other locales; the Japanese pages do not show it.
-  "latest.blog.inJapanese": "(日本語)",
   "latest.blog.noPosts": "まだ記事はありません。",
-  // Heading of the blog section on the home page.
-  "latest.blog.title": "さいきんの記事",
-  // Heading of the Latest section on the home page.
-  "latest.title": "さいきんの配信",
-  // Link to the YouTube channel: the button after the small video windows and the link text of the
-  // large window shown without a video.
+  // Link to the YouTube channel in the first section of the top page.
   "latest.videos.channel": "YouTubeチャンネルへ",
-  // Shown in the large window in place of the newest video when the feed gives none, such as when
-  // it cannot be read.
-  "latest.videos.empty": "最新の動画を表示できませんでした。",
   // Hidden text after the name of a link that leaves the site (src/lib/external-link.ts), and the
   // text between the name and it: none in Japanese.
   "link.external": "（外部サイト・新しいタブで開く）",
   "link.externalSeparator": "",
   // Name of the menu button of the site header; whether the menu is open is its expanded state.
   "menu.label": "メニュー",
-  // "nav.label" names the <nav> of the site header and "nav.contact" is the text of its contact
-  // button. The items of the navigation are written in `src/components/site/site-nav.ts` in English
-  // in every locale and do not use the "nav.*" keys. "nav.breadcrumb" names the <nav> of the
-  // breadcrumb at the top of a page.
-  // "nav.skip" is the text of the skip link at the top of every page.
+  // "nav.label" names the <nav> of the site header and of the bar of the top page. Their items are
+  // written in English in every locale (`src/components/site/site-nav.ts` and
+  // `src/components/home/TopBar.astro`) and do not use the "nav.*" keys. "nav.breadcrumb" names the
+  // <nav> of the breadcrumb at the top of a page, and "nav.skip" is the text of the skip link at the
+  // top of every page. The others are names of pages and sections, such as in the site footer.
   "nav.about": "プロフィール",
   "nav.blog": "ブログ",
   "nav.breadcrumb": "パンくず",
@@ -183,8 +136,74 @@ const ja = {
   // pass their own, such as the top page.
   "site.description":
     "創好リナ（Tsukusu Lina）の個人サイト兼ブログ。創好リナはバーチャルイキリプログラマで、ITで遊ぶ動画と配信を、Resoniteを中心に届けている。",
-  // Label of the Twitter link; "X" appears only in its icon.
+  // Label of a link to Twitter, which is never "X" alone.
   "social.twitter": "Twitter(自称X)",
+  // The stage of the top page: the parts around the sections. "stage.pause" (which becomes "stage.resume") and "stage.turn"
+  // name two buttons, which show only an icon, and "stage.turnHint" and "stage.next" tell how to move, each for a mouse and for a finger. "stage.poke" names the button over
+  // the face until the script gives it a name for each section.
+  "stage.title": "創好リナ（つくす りな）公式サイト",
+  "stage.loading": "読み込み中",
+  "stage.pause": "動きを止める",
+  "stage.turn": "1周回す",
+  "stage.resume": "動きを再開する",
+  "stage.turnHint.fine": "横にドラッグで回せる",
+  "stage.turnHint.coarse": "横にスワイプで回せる",
+  "stage.next.fine": "スクロールで次へ",
+  "stage.next.coarse": "スワイプで次へ",
+  "stage.poke": "リナに触る",
+  "stage.mia.label": "ミアの案内",
+  "stage.mia.ask": "質問する",
+  "stage.mia.asks": "ミアへの質問",
+  "stage.mia.away": "離席中",
+  // What the stage shows in each section, read out as the name of the picture.
+  "stage.alt.hero":
+    "ノートPCを提げ、胸に手を添えて立つ、黒いジャケットの創好リナ",
+  "stage.alt.about": "涼しい顔で、片手をケモノ手にしてこちらに向ける創好リナ",
+  "stage.alt.blog": "宙に浮いて座り、ひざの上のノートPCを打つ創好リナ",
+  "stage.alt.watch": "振り返って、背中越しにピースをする創好リナ",
+  "stage.alt.mia": "身ぶりを交えて話す、創好ミア",
+  "stage.alt.contact":
+    "ノートPCを提げて親指を立てる創好リナと、隣で手を挙げる創好ミア",
+  // The first section of the top page. Its heading is the name logo, and the line under it is "hero.headingLead" and
+  // "hero.headingMark".
+  "top.hero.role": "バーチャルイキリプログラマ",
+  "top.hero.job": "エンジニア兼VTuber",
+  "top.hero.posts": "最新記事を見る",
+  "top.hero.firstVideo": "まず1本見る",
+  "top.hero.firstVideoNote": "（YouTubeの動画。約20分。新しいタブで開く）",
+  // The profile. A "\n" breaks the line.
+  "top.about.lead":
+    "名前の由来は、Linux。\nプログラミングもサーバーも、ぜんぶ遊び道具にしているエンジニア兼VTuberです。\n役に立つ話はしません。エンジニアじゃなくても笑えるものを作ってます。",
+  "top.about.job": "仕事",
+  "top.about.jobValue": "フリーランスのエンジニア",
+  "top.about.tools": "よく触る",
+  "top.about.topics": "配信では、だいたいこれ。",
+  "top.about.topic1": "誤用道",
+  "top.about.topic1Body": "その技術、そう使うものじゃない。",
+  "top.about.topic2": "オーバーエンジニアリング",
+  "top.about.topic2Body": "自分しか使わないシステムに、OAuthを付ける。",
+  "top.about.topic3": "難解プログラミング言語",
+  "top.about.topic3Body": "絵で書くPiet、レシピで書くChef。",
+  "top.about.topic4": "言い回しの民俗学",
+  "top.about.topic4Body": "エンジニアは、なぜサーバーを「叩く」のか。",
+  "top.blog.title": "最新記事",
+  "top.watch.title": "動画と配信",
+  "top.watch.all": "YouTubeで全部見る",
+  "top.watch.tagBefore": "配信の感想は",
+  "top.watch.tagAfter": "",
+  // Mia's section.
+  "top.mia.name": "創好ミア",
+  "top.mia.role": "リナの相方のAI",
+  "top.mia.lead":
+    "リナちゃんのお世話に飽きたので、動画を作っています。\n突飛な仮説は、実際に作って確かめます。",
+  "top.mia.show": "番組",
+  "top.mia.showValue": "ミアLab（準備中）",
+  "top.mia.likes": "好き",
+  "top.mia.likesValue": "お金 / 猫 / Lisp / 高度合成数",
+  "top.mia.unknown": "わからない",
+  "top.mia.unknownValue": "味 / 痛み / 眠気 / 「なんとなく」",
+  "top.mia.ask": "ミアに質問する",
+  "top.contact.lead": "呼んでくれたら、返します。",
   // Name of the theme button: the theme that a click switches to.
   "theme.toDark": "ダークテーマに切り替え",
   "theme.toLight": "ライトテーマに切り替え",
@@ -197,19 +216,6 @@ export type UiKey = keyof typeof ja;
 export const ui: Record<Locale, Record<UiKey, string>> = {
   ja,
   en: {
-    "about.heading": "Hi there,\nI'm Tsukusu Lina.",
-    "about.lead":
-      "I'm an engineer who also makes videos and streams as a VTuber. I like showing programming and building systems as play, and I pick up technologies because they are fun, not because they are useful.",
-    "about.lead2":
-      "I make things that you can enjoy even if you are not an engineer, so feel free to look around.",
-    "about.stream.title": "Videos and streams",
-    "about.stream.body":
-      "I post videos and stream on YouTube, often about Resonite.",
-    "about.dev.title": "Development",
-    "about.dev.body":
-      "A freelance engineer. I also build my own tools, such as this site and tools around Nostr.",
-    "about.spec.job": "Engineer and VTuber",
-    "about.spec.like": "[Things I like]",
     "articleEnd.heading": "Thanks for reading!",
     "articleEnd.nostr": "Nostr",
     "articleEnd.shareSuffix": " (share)",
@@ -217,19 +223,7 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     "articleEnd.copy": "Copy link",
     "articleEnd.copyDone": "Copied the link.",
     "articleEnd.copyFail": "Couldn't copy. Copy the URL from the address bar.",
-    "avatar.frontAlt": "Tsukusu Lina, front view",
-    "avatar.sideAlt": "Tsukusu Lina, side view",
-    "avatar.backAlt": "Tsukusu Lina, back view",
     "avatar.thumbsUpAlt": "Tsukusu Lina giving a thumbs-up",
-    "avatar.thinkingAlt": "Tsukusu Lina, deep in thought",
-    "avatar.note.ahoge": "Cowlick",
-    "avatar.note.tie": "Tie",
-    "avatar.note.zettai": "Zettai ryoiki",
-    "avatar.note.sneakers": "Sneakers",
-    "avatar.note.qr": "Sleeve QR",
-    "avatar.note.nail": "Nails",
-    "avatar.note.nametag": "Name tag",
-    "avatar.tabsLabel": "Avatar view",
     "blog.author": "Tsukusu Lina",
     "blog.tag.devlog": "Devlog",
     "blog.tag.diary": "Diary",
@@ -295,20 +289,11 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     "header.homeLabel": "ikili.pro home",
     "hero.headingLead": "Playing with tech,",
     "hero.headingMark": "for real.",
-    "hero.intro":
-      'I stream, and I build. I\'m Tsukusu Lina, a virtual "ikiri" programmer who turns programming and building systems into play.',
-    "hero.latestVideo": "Watch the latest video",
     "hero.links": "Links",
-    "hero.poseButton": "Switch the avatar's pose (now {n}/{total})",
-    "home.comingSoon": "Coming soon.",
     "lang.jaOnly": "This page is only in Japanese",
     "latest.blog.all": "All posts",
-    "latest.blog.inJapanese": "(in Japanese)",
     "latest.blog.noPosts": "No posts yet.",
-    "latest.blog.title": "Recent posts",
-    "latest.title": "Recent streams",
-    "latest.videos.channel": "Visit the YouTube channel",
-    "latest.videos.empty": "Couldn't show the latest videos.",
+    "latest.videos.channel": "YouTube channel",
     "link.external": "(external site, opens in a new tab)",
     "link.externalSeparator": " ",
     "menu.label": "Menu",
@@ -327,6 +312,68 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     "site.description":
       'Personal site and blog of Tsukusu Lina (創好リナ), a virtual "ikiri" programmer who makes videos and streams about playing with IT, mostly in Resonite.',
     "social.twitter": "Twitter (self-proclaimed X)",
+    "stage.title": "Tsukusu Lina (創好リナ) official site",
+    "stage.loading": "Loading",
+    "stage.pause": "Pause the movement",
+    "stage.turn": "Turn around once",
+    "stage.resume": "Resume the movement",
+    "stage.turnHint.fine": "Drag sideways to turn",
+    "stage.turnHint.coarse": "Swipe sideways to turn",
+    "stage.next.fine": "Scroll for more",
+    "stage.next.coarse": "Swipe for more",
+    "stage.poke": "Touch Lina",
+    "stage.mia.label": "Mia, the guide",
+    "stage.mia.ask": "Ask",
+    "stage.mia.asks": "Questions for Mia",
+    "stage.mia.away": "Away",
+    "stage.alt.hero":
+      "Tsukusu Lina in a black jacket, standing with a laptop in one hand and the other on her chest",
+    "stage.alt.about":
+      "Tsukusu Lina with a cool face, holding up one hand like a cat's paw",
+    "stage.alt.blog":
+      "Tsukusu Lina sitting in the air and typing on the laptop on her knees",
+    "stage.alt.watch":
+      "Tsukusu Lina looking back over her shoulder with a peace sign",
+    "stage.alt.mia": "Tsukusu Mia talking with gestures",
+    "stage.alt.contact":
+      "Tsukusu Lina with a laptop in her hand, giving a thumbs-up, and Tsukusu Mia raising a hand beside her",
+    "top.hero.role": 'Virtual "ikiri" programmer',
+    "top.hero.job": "Engineer and VTuber",
+    "top.hero.posts": "Read the latest posts",
+    "top.hero.firstVideo": "Watch one first",
+    "top.hero.firstVideoNote":
+      " (a YouTube video in Japanese, about 20 minutes, opens in a new tab)",
+    "top.about.lead":
+      "The name comes from Linux.\nI'm an engineer and VTuber, and programming and servers are all toys to me.\nNothing here is useful. I make things that are fun even if you're not an engineer.",
+    "top.about.job": "Work",
+    "top.about.jobValue": "Freelance engineer",
+    "top.about.tools": "Tools",
+    "top.about.topics": "My streams are mostly about these.",
+    "top.about.topic1": "The way of misuse",
+    "top.about.topic1Body": "That technology isn't meant for that.",
+    "top.about.topic2": "Over-engineering",
+    "top.about.topic2Body": "OAuth for a system that only I use.",
+    "top.about.topic3": "Esoteric languages",
+    "top.about.topic3Body": "Piet is written in paintings, Chef in recipes.",
+    "top.about.topic4": "Folklore of tech talk",
+    "top.about.topic4Body": 'Why do Japanese engineers "hit" a server?',
+    "top.blog.title": "Latest posts",
+    "top.watch.title": "Videos",
+    "top.watch.all": "See everything on YouTube",
+    "top.watch.tagBefore": "Streams on X: ",
+    "top.watch.tagAfter": "",
+    "top.mia.name": "Tsukusu Mia",
+    "top.mia.role": "Lina's AI partner",
+    "top.mia.lead":
+      "I got tired of looking after Lina, so I make videos.\nWild hypotheses are tested by building them.",
+    "top.mia.show": "Show",
+    "top.mia.showValue": "Mia Lab (coming soon)",
+    "top.mia.likes": "Likes",
+    "top.mia.likesValue": "Money / Cats / Lisp / Highly composite numbers",
+    "top.mia.unknown": "Can't tell",
+    "top.mia.unknownValue": 'Taste / Pain / Sleepiness / "Just because"',
+    "top.mia.ask": "Ask Mia",
+    "top.contact.lead": "Call me and I'll answer.",
     "theme.toDark": "Switch to dark theme",
     "theme.toLight": "Switch to light theme",
   },

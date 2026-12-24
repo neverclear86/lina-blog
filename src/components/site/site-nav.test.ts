@@ -1,20 +1,30 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   contactPagePath,
   currentSectionIndex,
   homeSectionPath,
-  isContactPage,
-  isTopPath,
   languageLinks,
   navLinks,
   SECTION_LINE,
+  topPagePath,
 } from "./site-nav";
+
+/** The components of the top page. */
+const HOME = new URL("../home/", import.meta.url);
+
+describe("topPagePath", () => {
+  it("言語のトップのページを指す、末尾がスラッシュのパスを返す", () => {
+    expect(topPagePath("ja")).toBe("/ja/");
+    expect(topPagePath("en")).toBe("/en/");
+  });
+});
 
 describe("homeSectionPath", () => {
   it("言語のトップのページの節を指すパスを返す", () => {
     expect(homeSectionPath("ja", "about")).toBe("/ja/#about");
-    expect(homeSectionPath("en", "latest")).toBe("/en/#latest");
-    expect(homeSectionPath("ja", "blog")).toBe("/ja/#blog");
+    expect(homeSectionPath("en", "watch")).toBe("/en/#watch");
+    expect(homeSectionPath("ja", "mia")).toBe("/ja/#mia");
   });
 });
 
@@ -25,33 +35,6 @@ describe("contactPagePath", () => {
   });
 });
 
-describe("isContactPage", () => {
-  it.each(["/ja/contact/", "/ja/contact"])(
-    "日本語のお問い合わせのページのパス %s では真を返す",
-    (pathname) => {
-      expect(isContactPage("ja", pathname)).toBe(true);
-    },
-  );
-
-  it("英語のお問い合わせのページのパスでは英語だけが真を返す", () => {
-    expect(isContactPage("en", "/en/contact/")).toBe(true);
-    expect(isContactPage("ja", "/en/contact/")).toBe(false);
-  });
-
-  it("別の言語のお問い合わせのページと、他のページでは偽を返す", () => {
-    for (const pathname of [
-      "/en/contact/",
-      "/ja/",
-      "/ja/contact/thanks/",
-      "/ja/contacts/",
-      "/ja/about/contact/",
-      "/blog/",
-    ]) {
-      expect(isContactPage("ja", pathname)).toBe(false);
-    }
-  });
-});
-
 /** The items that are current at `pathname`, as `label=aria-current`. */
 function currents(lang: "ja" | "en", pathname: string): string[] {
   return navLinks(lang, pathname)
@@ -59,56 +42,85 @@ function currents(lang: "ja" | "en", pathname: string): string[] {
     .map((l) => `${l.label}=${l.current}`);
 }
 
+/** The labels of the items, in order. */
+const LABELS = ["about", "blog", "watch", "mia", "contact"];
+
 describe("navLinks", () => {
-  it("00 top から 03 blog の順に並べ、トップ以外のページでは 03 blog が /blog/、他が言語のトップの節を指す", () => {
-    expect(
-      navLinks("en", "/en/about/").map(({ label, href }) => [label, href]),
-    ).toEqual([
-      ["00 top", "/en/#top"],
-      ["01 about", "/en/#about"],
-      ["02 latest", "/en/#latest"],
-      ["03 blog", "/blog/"],
-    ]);
+  it.each(["ja", "en"] as const)(
+    "%s では about、blog、watch、mia、contact の順に並べ、blog は /blog/、contact は言語のお問い合わせのページ、他は言語のトップの節を指す",
+    (lang) => {
+      for (const pathname of ["/blog/hello/", `/${lang}/contact/`]) {
+        expect(
+          navLinks(lang, pathname).map(({ label, href }) => [label, href]),
+        ).toEqual([
+          ["about", `/${lang}/#about`],
+          ["blog", "/blog/"],
+          ["watch", `/${lang}/#watch`],
+          ["mia", `/${lang}/#mia`],
+          ["contact", `/${lang}/contact/`],
+        ]);
+      }
+    },
+  );
+
+  it("項目は、トップのページのバーと同じ文字を同じ順に並べる", () => {
+    const bar = readFileSync(new URL("TopBar.astro", HOME), "utf8");
+    const labels = [
+      ...bar.matchAll(/<a\s+href="#[\w-]+"[^>]*>\s*([^<\s]+)\s*<\/a>/g),
+    ].map((match) => match[1]);
+    expect(labels).toEqual(LABELS);
+    expect(navLinks("ja", "/blog/").map((l) => l.label)).toEqual(LABELS);
+    expect(navLinks("en", "/en/contact/").map((l) => l.label)).toEqual(LABELS);
   });
 
-  it("言語のトップ（/ja/ と /ja）では 03 blog が同じページの #blog を指す", () => {
-    const blog = (path: string) =>
-      navLinks("ja", path).find((l) => l.label === "03 blog")?.href;
-    expect(blog("/ja/")).toBe("/ja/#blog");
-    expect(blog("/ja")).toBe("/ja/#blog");
-    expect(blog("/en/")).toBe("/blog/");
-  });
-
-  it("表示の文字は言語によらず同じにする", () => {
-    expect(navLinks("ja", "/ja/").map((l) => l.label)).toEqual(
-      navLinks("en", "/en/").map((l) => l.label),
+  it("節へのリンクの先は、どれもトップのページの節の id である", () => {
+    const ids = readdirSync(HOME)
+      .filter((file) => file.endsWith(".astro"))
+      .flatMap((file) => [
+        ...readFileSync(new URL(file, HOME), "utf8").matchAll(
+          /<StageSection\s+id="([\w-]+)"/g,
+        ),
+      ])
+      .map((match) => match[1]);
+    const fragments = navLinks("ja", "/blog/").flatMap(
+      ({ href }) => href.split("#")[1] ?? [],
     );
+    expect(fragments).toEqual(["about", "watch", "mia"]);
+    expect(ids).toEqual(expect.arrayContaining(fragments));
   });
 
-  it("トップのページでは現在地を付けない", () => {
-    expect(currents("ja", "/ja/")).toEqual([]);
-    expect(currents("ja", "/ja")).toEqual([]);
-    expect(currents("en", "/en/")).toEqual([]);
+  it("/blog/ 自身では blog を page、/blog でも page にする", () => {
+    expect(currents("ja", "/blog/")).toEqual(["blog=page"]);
+    expect(currents("ja", "/blog")).toEqual(["blog=page"]);
   });
 
-  it("/blog/ 自身では 03 blog を page、/blog でも page にする", () => {
-    expect(currents("ja", "/blog/")).toEqual(["03 blog=page"]);
-    expect(currents("ja", "/blog")).toEqual(["03 blog=page"]);
-  });
-
-  it("/blog/ 以下のページでは 03 blog を true にする", () => {
-    expect(currents("ja", "/blog/hello/")).toEqual(["03 blog=true"]);
-    expect(currents("ja", "/blog/tags/tech/")).toEqual(["03 blog=true"]);
+  it("/blog/ 以下のページでは blog を true にする", () => {
+    expect(currents("ja", "/blog/hello/")).toEqual(["blog=true"]);
+    expect(currents("ja", "/blog/tags/tech/")).toEqual(["blog=true"]);
   });
 
   it("/blogroll は /blog/ 以下とみなさない", () => {
     expect(currents("ja", "/blogroll/")).toEqual([]);
   });
 
-  it("別の言語のトップのパスでは 03 blog が /blog/ を指す", () => {
-    expect(
-      navLinks("ja", "/en/").find((l) => l.label === "03 blog")?.href,
-    ).toBe("/blog/");
+  it("言語のお問い合わせのページでは contact を page にし、末尾のスラッシュが無くても同じにする", () => {
+    expect(currents("ja", "/ja/contact/")).toEqual(["contact=page"]);
+    expect(currents("ja", "/ja/contact")).toEqual(["contact=page"]);
+    expect(currents("en", "/en/contact/")).toEqual(["contact=page"]);
+  });
+
+  it("別の言語のお問い合わせのページと、他のページでは現在地を付けない", () => {
+    for (const pathname of [
+      "/en/contact/",
+      "/ja/",
+      "/ja",
+      "/ja/contact/thanks/",
+      "/ja/contacts/",
+      "/ja/about/contact/",
+      "/404",
+    ]) {
+      expect(currents("ja", pathname), pathname).toEqual([]);
+    }
   });
 });
 
@@ -136,16 +148,6 @@ describe("languageLinks", () => {
   });
 });
 
-describe("isTopPath", () => {
-  it("言語のトップのパスは末尾のスラッシュの有無によらず真で、他のパスは偽", () => {
-    expect(isTopPath("ja", "/ja/")).toBe(true);
-    expect(isTopPath("ja", "/ja")).toBe(true);
-    expect(isTopPath("ja", "/en/")).toBe(false);
-    expect(isTopPath("ja", "/ja/contact/")).toBe(false);
-    expect(isTopPath("ja", "/blog/")).toBe(false);
-  });
-});
-
 describe("currentSectionIndex", () => {
   it("どの節も線より上に無いときは 0 を返す", () => {
     expect(currentSectionIndex([300, 900, 1500, 2100, 2700])).toBe(0);
@@ -155,7 +157,7 @@ describe("currentSectionIndex", () => {
     expect(currentSectionIndex([-1200, -400, 100, 900, 1700])).toBe(2);
   });
 
-  it("ページ内の並びがナビの並びと違っても、いちばん下の節を返す", () => {
+  it("ページ内の並びが渡した並びと違っても、いちばん下の節を返す", () => {
     expect(currentSectionIndex([-3000, -2000, 120, -500, 900])).toBe(2);
   });
 

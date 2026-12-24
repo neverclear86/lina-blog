@@ -1,5 +1,4 @@
-import { LOCALES, type Locale } from "../../i18n/locales";
-import { translate } from "../../i18n/ui";
+import type { Locale } from "../../i18n/locales";
 import type { BlogFrontmatter } from "../blog/blog-schema";
 import type { OgImageInput } from "./og-image";
 
@@ -15,14 +14,17 @@ export const OG_IMAGES_LIST_PATH = "/og/images.json";
 
 /** An OGP image to draw: where to write it and what it says. */
 export interface OgImagePage {
-  /** Site-relative path of the image, such as `/og/ja.png`. */
+  /** Site-relative path of the image, such as `/og/blog/some-post-slug.png`. */
   path: string;
   input: OgImageInput;
 }
 
-/** Returns the site-relative path of the image of the top page in `lang`: `/og/<lang>.png`. */
+/**
+ * Returns the site-relative path of the image of the top page in `lang`: `/stage/ogp-<lang>.jpg`. It is a picture of the
+ * stage in `public/stage/`, so it is not in the list of the images to draw.
+ */
 export function topOgImagePath(lang: Locale): string {
-  return `/og/${lang}.png`;
+  return `/stage/ogp-${lang}.jpg`;
 }
 
 /** Returns the site-relative path of the image of the post `slug`: `/og/blog/<slug>.png`. */
@@ -30,32 +32,18 @@ export function postOgImagePath(slug: string): string {
   return `/og/blog/${slug}.png`;
 }
 
-/** What the title of the top page's image puts between the two lines of the hero's heading. */
-const TOP_TITLE_SEPARATOR: Record<Locale, string> = { ja: "", en: " " };
-
 /**
- * Returns the images to draw: the top page in each locale, then each of `posts` in its order.
+ * Returns the images to draw: one for each of `posts`, in its order.
  *
- * The title of a top page is the heading of the hero in its language. A post's image is in
- * Japanese, the only language of the posts, and says the post's title, its first tag as the
- * category and, when it has one, the name of its sponsor.
+ * An image is in Japanese, the only language of the posts, and says the post's title, its first tag as the category and,
+ * when it has one, the name of its sponsor.
  */
 export function ogImagePages(
   posts: readonly {
     data: Pick<BlogFrontmatter, "title" | "slug" | "tags" | "sponsor">;
   }[],
 ): OgImagePage[] {
-  const tops = LOCALES.map((lang) => ({
-    path: topOgImagePath(lang),
-    input: {
-      title: [
-        translate(lang, "hero.headingLead"),
-        translate(lang, "hero.headingMark"),
-      ].join(TOP_TITLE_SEPARATOR[lang]),
-      lang,
-    },
-  }));
-  const postPages = posts.map(({ data }) => ({
+  return posts.map(({ data }) => ({
     path: postOgImagePath(data.slug),
     input: {
       title: data.title,
@@ -64,5 +52,4 @@ export function ogImagePages(
       sponsor: data.sponsor?.name,
     },
   }));
-  return [...tops, ...postPages];
 }

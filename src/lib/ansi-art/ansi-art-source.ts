@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { ANSI_ART_MAX_COLUMNS, type RgbaImage } from "./ansi-art.ts";
 
-/** Illustration that the text art is drawn from: the fourth pose of the top page's Hero. */
+/** Illustration that the text art is drawn from: Lina standing, from the v2.1 avatars. */
 export const ANSI_ART_SOURCE = new URL(
   "../../assets/main-visual.webp",
   import.meta.url,

@@ -1,0 +1,87 @@
+---
+/**
+ * The tags in the `<head>` of every page that are not styles or scripts: the icons, the feed, the
+ * canonical URL and the same page in the other languages, the description, the Open Graph tags, the
+ * Twitter card and the title. `Layout.astro` and `StageLayout.astro` put them in their own
+ * `<head>`.
+ */
+import type { Locale } from "../i18n/locales";
+import { absoluteUrl, alternateLinks, canonicalUrl } from "../i18n/paths";
+import { FEED_PATH, FEED_TITLE } from "../lib/blog/blog-rss";
+import { openGraphTags, pageDescription, twitterTags } from "../lib/page-meta";
+
+interface Props {
+  /** Language of the page. */
+  lang: Locale;
+  /**
+   * Name of the page, such as the title of a post. `<title>` is `<name> | ikili.pro`, or
+   * `ikili.pro` alone when the name is omitted or is `ikili.pro` itself.
+   */
+  title?: string;
+  /**
+   * Description of the page, written to `<meta name="description">` and `og:description`, such as
+   * the description of a post. Defaults to the description of the site in `lang`.
+   */
+  description?: string;
+  /**
+   * Site-relative path of the OGP image of the page, such as `/stage/ogp-ja.jpg`. A page with an
+   * image has `og:image` (as an absolute URL), its size and `twitter:image`, and its Twitter card
+   * is `summary_large_image`. Defaults to no image.
+   */
+  image?: string;
+}
+
+const { lang, title, description, image } = Astro.props;
+
+const pageTitle =
+  title && title !== "ikili.pro" ? `${title} | ikili.pro` : "ikili.pro";
+
+const canonical = canonicalUrl(Astro.url.pathname, Astro.site);
+const alternates = alternateLinks(Astro.url.pathname, Astro.site);
+const metaDescription = pageDescription(lang, description);
+const imageUrl =
+  image === undefined ? undefined : absoluteUrl(image, Astro.site);
+const openGraph = openGraphTags({
+  lang,
+  title: pageTitle,
+  description: metaDescription,
+  url: canonical,
+  image: imageUrl,
+});
+const twitter = twitterTags(imageUrl);
+---
+
+{/* The mark /li of the brand kit on ink, unchanged in public/favicon/. The PNGs are for browsers without SVG favicons and for home screens. */}
+<link rel="icon" type="image/svg+xml" href="/favicon/t3_mark_on-ink.svg">
+<link
+  rel="icon"
+  type="image/png"
+  sizes="32x32"
+  href="/favicon/t3_mark_on-ink_32.png"
+>
+<link
+  rel="icon"
+  type="image/png"
+  sizes="192x192"
+  href="/favicon/t3_mark_on-ink_192.png"
+>
+<link rel="apple-touch-icon" href="/favicon/t3_mark_on-ink_180.png">
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={FEED_TITLE}
+  href={FEED_PATH}
+>
+{/* The canonical URL and the same page in each language; see src/i18n/paths.ts. */}
+<link rel="canonical" href={canonical}>
+{alternates.map(({ hreflang, href }) => (
+  <link rel="alternate" hreflang={hreflang} href={href}>
+))}
+{/* The description, the Open Graph tags and the Twitter card; see src/lib/page-meta.ts. */}
+<meta name="description" content={metaDescription}>
+{openGraph.map(({ property, content }) => (
+  <meta property={property} content={content}>
+))}
+{twitter.map(({ name, content }) => <meta name={name} content={content}>)}
+<meta name="generator" content={Astro.generator}>
+<title>{pageTitle}</title>

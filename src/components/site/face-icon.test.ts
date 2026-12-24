@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avatarFiles, markFiles } from "./face-icon";
+import { markFiles } from "./face-icon";
 
 describe("markFiles", () => {
   it("45px 以上は通常版を返す", () => {
@@ -29,25 +29,5 @@ describe("markFiles", () => {
     expect(() => markFiles(26)).toThrow(RangeError);
     expect(() => markFiles(0)).toThrow(RangeError);
     expect(() => markFiles(Number.NaN)).toThrow(RangeError);
-  });
-});
-
-describe("avatarFiles", () => {
-  it("40px 以上は通常版を返す", () => {
-    const regular = {
-      light: "avatar-dark-on-ivory-square",
-      dark: "avatar-ivory-on-ink-square",
-    };
-    expect(avatarFiles(40)).toEqual(regular);
-    expect(avatarFiles(96)).toEqual(regular);
-  });
-
-  it("40px 未満は小サイズ版を返す", () => {
-    const small = {
-      light: "avatar-small-dark-on-ivory-square",
-      dark: "avatar-small-ivory-on-ink-square",
-    };
-    expect(avatarFiles(39)).toEqual(small);
-    expect(avatarFiles(24)).toEqual(small);
   });
 });

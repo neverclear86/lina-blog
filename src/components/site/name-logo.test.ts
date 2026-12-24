@@ -10,12 +10,11 @@ const SOURCE = readFileSync(
 /** Conditions of the blocks in `NameLogo.astro` that hold the paths of each form. */
 const BLOCKS = {
   compact: 'variant === "compact"',
-  full: 'variant !== "compact"',
-  sub: 'variant === "full-sub"',
+  full: 'variant === "full"',
 };
 
 /** The classes that paint the paths. */
-const PAINTS = ["n", "c", "r", "k"];
+const PAINTS = ["n", "c", "k"];
 
 /**
  * Returns the opening tags of the `<path>` elements in the block that starts at `marker`, up to
@@ -31,16 +30,16 @@ function paths(marker: string): string[] {
 }
 
 describe("NameLogo", () => {
-  it("パスは fill 属性を持たず、クラス n・c・r・k のどれかで塗る", () => {
+  it("パスは fill 属性を持たず、クラス n・c・k のどれかで塗る", () => {
     const blocks = Object.values(BLOCKS).map(paths);
     for (const block of blocks) expect(block.length).toBeGreaterThan(0);
     for (const tag of blocks.flat()) {
       expect(tag).not.toMatch(/\sfill=/);
-      expect(tag).toMatch(/\sclass="(?:n|c|r|k)(?: cur)?"/);
+      expect(tag).toMatch(/\sclass="(?:n|c|k)(?: cur)?"/);
     }
   });
 
-  it("n・c・r・k のクラスはトークンで塗る", () => {
+  it("n・c・k のクラスはトークンで塗る", () => {
     const rules = parseCss(cssOfAstro(SOURCE));
     for (const name of PAINTS) {
       expect(

@@ -87,15 +87,10 @@ describe("oncePerFrame", () => {
 });
 
 describe("oncePerFrame の使い手", () => {
-  it("ヘッダーと記事の script は oncePerFrame で scroll と resize をまとめ、自前の queued の旗を持たない", () => {
-    for (const file of [
-      "components/site/SiteHeader.astro",
-      "components/article/article-reading.ts",
-    ]) {
-      const text = source(file);
-      expect(text, file).toContain("const schedule = oncePerFrame(update);");
-      expect(text, file).not.toMatch(/\bqueued\b/);
-    }
+  it("記事の script は oncePerFrame で scroll と resize をまとめ、自前の queued の旗を持たない", () => {
+    const text = source("components/article/article-reading.ts");
+    expect(text).toContain("const schedule = oncePerFrame(update);");
+    expect(text).not.toMatch(/\bqueued\b/);
   });
 
   it("記事のページの script は article-reading を読み込むだけで、rAF の処理を持たない", () => {

@@ -17,13 +17,8 @@ import {
  * `design/README.md`. `design/` is not in git, so the numbers are copied here.
  */
 const CROPS: Record<string, { width: number; height: number }> = {
-  rohan: { width: 1412, height: 3123 },
   "lgtm-fullbody": { width: 1238, height: 3617 },
-  "happy-fullbody": { width: 1940, height: 3502 },
   "main-visual": { width: 1383, height: 3586 },
-  "threeview-front": { width: 3025, height: 7242 },
-  "threeview-side": { width: 2083, height: 7071 },
-  "threeview-back": { width: 3609, height: 6496 },
   "lgtm-bastup": { width: 2566, height: 2059 },
   hate: { width: 1470, height: 1947 },
 };
@@ -77,27 +72,18 @@ describe("alphaBounds", () => {
 });
 
 describe("AVATARS", () => {
-  it("9 枚で、名前が重ならない", () => {
-    expect(AVATARS).toHaveLength(9);
-    expect(new Set(AVATARS.map((avatar) => avatar.name)).size).toBe(9);
+  it("4 枚で、名前が重ならない", () => {
+    expect(AVATARS).toHaveLength(4);
+    expect(new Set(AVATARS.map((avatar) => avatar.name)).size).toBe(4);
     expect(AVATARS.map((avatar) => avatar.name).sort()).toEqual(
       Object.keys(CROPS).sort(),
     );
   });
 
-  it("三面図の大きさが .co-svg の viewBox と同じ", () => {
-    const size = (name: string) => [spec(name).width, spec(name).height];
-    expect(size("threeview-front")).toEqual([459, 1100]);
-    expect(size("threeview-side")).toEqual([316, 1100]);
-    expect(size("threeview-back")).toEqual([597, 1100]);
-  });
-
-  it("ポーズ 4 枚は同じ 851:1500 の枠で、高さが 2390 以下", () => {
+  it("全身の 2 枚は同じ 851:1500 の枠で、高さが 2390 以下", () => {
     const poses = AVATARS.filter((avatar) => avatar.fit === "contain");
     expect(poses.map((avatar) => avatar.name)).toEqual([
-      "rohan",
       "lgtm-fullbody",
-      "happy-fullbody",
       "main-visual",
     ]);
     for (const pose of poses) {
@@ -110,25 +96,13 @@ describe("AVATARS", () => {
 
   it("fill の縦横比が切り抜きと 0.2% 以内で一致する", () => {
     const fills = AVATARS.filter((avatar) => avatar.fit === "fill");
-    expect(fills).toHaveLength(5);
+    expect(fills).toHaveLength(2);
     for (const avatar of fills) {
       const crop = CROPS[avatar.name];
-      const ratio = avatar.width / (avatar.height - avatar.padTop);
+      const ratio = avatar.width / avatar.height;
       expect(Math.abs(ratio / (crop.width / crop.height) - 1)).toBeLessThan(
         0.002,
       );
-    }
-  });
-
-  it("padTop は側面と背面だけで、高さを 1100 にそろえる", () => {
-    const padded = AVATARS.filter((avatar) => avatar.padTop > 0);
-    expect(padded.map((avatar) => avatar.name)).toEqual([
-      "threeview-side",
-      "threeview-back",
-    ]);
-    for (const avatar of padded) {
-      expect(avatar.height).toBe(1100);
-      expect(avatar.height - avatar.padTop).toBe(1074);
     }
   });
 });
@@ -173,7 +147,7 @@ describe("buildAvatar", () => {
   });
 
   it("contain は余白を切り、比を保って縮め、枠の中央に置く", async () => {
-    const webp = await buildAvatar(source, spec("rohan"));
+    const webp = await buildAvatar(source, spec("main-visual"));
     const meta = await sharp(webp).metadata();
     expect([meta.width, meta.height]).toEqual([1356, 2390]);
     const bounds = await outputBounds(webp);
@@ -185,37 +159,18 @@ describe("buildAvatar", () => {
     expect(Math.abs(bounds.left - right)).toBeLessThanOrEqual(1);
   });
 
-  it("fill は切り抜きを width × (height - padTop) に縮める", async () => {
+  it("fill は切り抜きを width × height に縮める", async () => {
     const webp = await buildAvatar(source, {
       name: "x",
       width: 30,
       height: 90,
       fit: "fill",
-      padTop: 0,
     });
     const meta = await sharp(webp).metadata();
     expect([meta.width, meta.height]).toEqual([30, 90]);
     expect(await outputBounds(webp)).toEqual({
       left: 0,
       top: 0,
-      width: 30,
-      height: 90,
-    });
-  });
-
-  it("padTop は上に透明の行を足し、下を揃える", async () => {
-    const webp = await buildAvatar(source, {
-      name: "x",
-      width: 30,
-      height: 100,
-      fit: "fill",
-      padTop: 10,
-    });
-    const meta = await sharp(webp).metadata();
-    expect([meta.width, meta.height]).toEqual([30, 100]);
-    expect(await outputBounds(webp)).toEqual({
-      left: 0,
-      top: 10,
       width: 30,
       height: 90,
     });
@@ -232,7 +187,7 @@ describe("buildAvatar", () => {
   });
 });
 
-describe("src/assets の 9 枚", () => {
+describe("src/assets の 4 枚", () => {
   for (const avatar of AVATARS) {
     const file = fileURLToPath(
       new URL(`../../src/assets/${avatar.name}.webp`, import.meta.url),

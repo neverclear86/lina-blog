@@ -16,10 +16,13 @@
  * 768px the window has two columns, with the thumbs-up at the right. The thanks is 20px below
  * 768px and from 1024px to 1279px, where the column of the table of contents narrows the text, and
  * 24px elsewhere.
+ *
+ * The thumbs-up is 340px wide from 768px, and below 768px as wide as the window but not wider than
+ * 400px. Its `widths` are these two at 1x and at 2x, up to the width of the file, 748px.
  */
 import { Picture } from "astro:assets";
+import thumbsUp from "../../assets/lgtm-bastup.webp";
 import { translate } from "../../i18n/ui";
-import { avatarAlt, THUMBS_UP_ARTICLE } from "../../lib/avatar-images";
 import { externalLinkAttrs, requireSite } from "../../lib/external-link";
 import ExternalNote from "../site/ExternalNote.astro";
 import { labelSegments } from "../site/label-break";
@@ -93,12 +96,12 @@ const twitter = labelSegments(translate("ja", "social.twitter"));
   </div>
   <div class="thumb-col">
     <Picture
-      src={THUMBS_UP_ARTICLE.src}
-      alt={avatarAlt(THUMBS_UP_ARTICLE, "ja")}
+      src={thumbsUp}
+      alt={translate("ja", "avatar.thumbsUpAlt")}
       formats={["avif", "webp"]}
       fallbackFormat="webp"
-      widths={THUMBS_UP_ARTICLE.widths}
-      sizes={THUMBS_UP_ARTICLE.sizes}
+      widths={[340, 400, 680, 748]}
+      sizes="(max-width: 767px) min(400px, calc(100vw - 32px)), 340px"
       class="thumb av-shadow"
     />
   </div>

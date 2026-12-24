@@ -32,19 +32,76 @@ const markup = header.slice(
 /** The `<script>` of the header. */
 const script = header.slice(header.indexOf("<script>"));
 
-describe("SiteHeader の現在地のナビ", () => {
-  it("現在地のナビは地と文字の色をトークンで指し、ホバー・フォーカス・JS が無いときの 00 top でも変わらない", () => {
-    const [current] = rulesFor(RULES, ".site-nav .ws[aria-current]");
-    expect(current.selectors).toEqual(
-      expect.arrayContaining([
-        ".site-nav .ws[aria-current]:is(:hover, :focus-visible)",
-        ".site-nav .ws.on:is(:hover, :focus-visible)",
-      ]),
-    );
-    expect(valueIn(current, "background")).toMatch(TOKEN);
-    expect(valueIn(current, "color")).toMatch(TOKEN);
+describe("SiteHeader のナビ", () => {
+  it("ヘッダーとメニューは、どちらも navLinks の項目を aria-current つきで並べ、お問い合わせのボタンを別に持たない", () => {
+    expect(markup.match(/\{nav\.map\(\(item\) => \(/g)).toHaveLength(2);
+    expect(
+      markup.match(/<a href=\{item\.href\} aria-current=\{item\.current\}>/g),
+    ).toHaveLength(2);
+    expect(markup).not.toMatch(/class="btn\b|contactPagePath|nav\.contact/);
   });
 
+  it("ロゴは言語のトップのページを指す", () => {
+    expect(markup).toMatch(
+      /<a\s+class="brand blink-on"\s+href=\{topPagePath\(lang\)\}/,
+    );
+  });
+
+  it("印は文字の後ろの斜めの面で、傾きはトップのページのバーと同じにし、ホバーとフォーカスと現在地で同じ形になる", () => {
+    const stage = parseCss(source("stage/stage.css"));
+    const [slant] = rulesFor(stage, ":root").flatMap(
+      (rule) => valueIn(rule, "--slant") ?? [],
+    );
+    const [block] = rulesFor(RULES, ".site-nav a::before");
+    expect(valueIn(block, "z-index")).toBe("-1");
+    expect(valueIn(block, "transform")).toBe(`skewX(-${slant}) scaleX(0)`);
+    const [shown] = rulesFor(
+      RULES,
+      ".site-nav a:is(:hover, :focus-visible, [aria-current])::before",
+    );
+    expect(valueIn(shown, "transform")).toBe(`skewX(-${slant}) scaleX(1)`);
+  });
+
+  it("現在地の項目は面を --keyword、文字を --ink にし、ホバーとフォーカスでも色を変えない", () => {
+    const [block] = rulesFor(RULES, ".site-nav a[aria-current]::before");
+    expect(valueIn(block, "background")).toBe("var(--keyword)");
+    const [item] = rulesFor(RULES, ".site-nav a[aria-current]");
+    expect(valueIn(item, "color")).toBe("var(--ink)");
+    const states = RULES.filter((rule) =>
+      rule.selectors.some((selector) =>
+        /^\.site-nav a.*:(hover|focus-visible)/.test(selector),
+      ),
+    );
+    expect(states.length).toBeGreaterThan(0);
+    for (const rule of states) {
+      expect(valueIn(rule, "background"), rule.selectors.join()).toBe(
+        undefined,
+      );
+      expect(valueIn(rule, "color"), rule.selectors.join()).toBe(undefined);
+    }
+  });
+
+  it("他の項目の面の色と、文字の色はトークンで指す", () => {
+    const [block] = rulesFor(RULES, ".site-nav a::before");
+    expect(valueIn(block, "background")).toMatch(TOKEN);
+    const [item] = rulesFor(RULES, ".site-nav a");
+    expect(valueIn(item, "color")).toMatch(TOKEN);
+  });
+
+  it("フォーカスの輪は、リンクの箱でなく面に描き、--keyword の面では --ink にする", () => {
+    const [link] = rulesFor(RULES, ".site-nav a:focus-visible");
+    expect(valueIn(link, "outline")).toBe("none");
+    const [ring] = rulesFor(RULES, ".site-nav a:focus-visible::before");
+    expect(valueIn(ring, "outline")).toContain("var(--focus-ring)");
+    const [current] = rulesFor(
+      RULES,
+      ".site-nav a[aria-current]:focus-visible::before",
+    );
+    expect(valueIn(current, "outline-color")).toBe("var(--ink)");
+  });
+});
+
+describe("SiteHeader の地", () => {
   it("backdrop-filter は接頭辞なしの 1 行だけで、CSS の出力で消されない", () => {
     const properties = RULES.flatMap((rule) =>
       rule.declarations.map((d) => d.property),
@@ -76,21 +133,13 @@ describe("SiteHeader の全幅", () => {
     expect(valueIn(focus, "outline-offset")).toMatch(/^-/);
   });
 
-  it("ヘッダーは ThemeToggle を言語の切り替えとお問い合わせの間に 1 つだけ置く", () => {
+  it("ヘッダーは ThemeToggle を言語の切り替えとメニューのボタンの間に 1 つだけ置く", () => {
     expect(markup.match(/<ThemeToggle/g)).toHaveLength(1);
     const toggle = markup.indexOf("<ThemeToggle");
     expect(toggle).toBeGreaterThan(markup.indexOf('class="languages"'));
-    expect(toggle).toBeLessThan(markup.indexOf('class="btn btn-acc contact"'));
-  });
-
-  it("お問い合わせのリンクは、ヘッダーとメニューのどちらも aria-current を持つ", () => {
-    const links = markup.match(
-      /<a\b[^>]*\bhref=\{contactPagePath\(lang\)\}[^>]*>/g,
+    expect(toggle).toBeLessThan(
+      markup.indexOf('class="iconbtn iconbtn-acc menu-toggle"'),
     );
-    expect(links).toHaveLength(2);
-    for (const link of links ?? []) {
-      expect(link).toContain("aria-current={contactCurrent}");
-    }
   });
 
   it("日本語だけのページの JA に lang.jaOnly を添える", () => {
@@ -175,32 +224,7 @@ describe("global.css の scroll-padding", () => {
   });
 });
 
-describe("SiteHeader のトップの現在地の印", () => {
-  it("印は追従が始まるまで出さない", () => {
-    const [mark] = rulesFor(RULES, ".nav-ind");
-    expect(valueIn(mark, "display")).toBe("none");
-    const [following] = rulesFor(RULES, ".site-nav.following .nav-ind");
-    expect(valueIn(following, "display")).toBeDefined();
-    expect(valueIn(following, "display")).not.toBe("none");
-  });
-
-  it("追従の間の現在地の項目の地は、現在地の規則より後ろで置き換える", () => {
-    const [current] = rulesFor(RULES, ".site-nav.following .ws[aria-current]");
-    expect(valueIn(current, "background")).toBeDefined();
-    // On hover and focus, the current item matches both rules with the same specificity, so the
-    // replacement comes last.
-    const [shown] = rulesFor(RULES, ".site-nav .ws[aria-current]");
-    expect(RULES.indexOf(current)).toBeGreaterThan(RULES.indexOf(shown));
-  });
-
-  it(".nav-ind の規則は transition を持たず、.site-nav.ready .nav-ind だけが持つ", () => {
-    for (const rule of rulesFor(RULES, ".nav-ind")) {
-      expect(valueIn(rule, "transition")).toBeUndefined();
-    }
-    const [ready] = rulesFor(RULES, ".site-nav.ready .nav-ind");
-    expect(valueIn(ready, "transition")).toBeDefined();
-  });
-
+describe("SiteHeader の動き", () => {
   it("transition のある規則のセレクタは、それより後ろの reduce の中でそれぞれ transition: none になる", () => {
     const moving = RULES.filter(
       (rule) =>

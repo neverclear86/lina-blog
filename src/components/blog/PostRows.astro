@@ -1,15 +1,10 @@
 ---
 /**
  * A window of blog posts: a command line `$ ls -lt <path>`, then one row for each post, in the
- * order given. A row links to `/blog/<slug>/` and shows the date in Japan time, every tag of
- * the post in `lang`, a `PR` tag after them when the post has a sponsor, and the title. Without
- * posts, one line of `emptyText` takes the place of the rows. The `command` slot follows the
- * path in the command line, at any width. From 768px, the `action` slot sits at the right end
- * of the command line; below 768px it is hidden.
- *
- * The posts are in Japanese only. When `lang` is not `"ja"`, a `JA` tag hidden from assistive
- * technology follows the tags, the title has `lang="ja"`, the link name ends with a visually
- * hidden "(in Japanese)" in `lang`, and the rows have `hreflang="ja"`.
+ * order given. A row links to `/blog/<slug>/` and shows the date in Japan time, every tag of the
+ * post, a `PR` tag after them when the post has a sponsor, and the title. Without posts, one line of
+ * `emptyText` takes the place of the rows. The tags are in Japanese, as the posts and the pages that
+ * list them.
  *
  * From 900px a row has four columns: the date, the tags (stacked in 84px), the title and an
  * arrow. From 768px to 899px it has two columns: the tags and the date above the title, and
@@ -18,7 +13,6 @@
  *
  * The rows are links and the tags are not, as `.tag` is not interactive (`labels.css`).
  */
-import type { Locale } from "../../i18n/locales";
 import { translate } from "../../i18n/ui";
 import type { BlogFrontmatter } from "../../lib/blog/blog-schema";
 import { tagUiKeys } from "../../lib/blog/latest-posts";
@@ -33,26 +27,14 @@ interface Props {
   }[];
   /** Text shown when `posts` is empty, such as "まだ記事はありません。". */
   emptyText: string;
-  /** Language of the page, for the tag labels. Defaults to `"ja"`. */
-  lang?: Locale;
 }
 
-const { path, posts, emptyText, lang = "ja" } = Astro.props;
-const inJapanese = lang !== "ja";
-const hreflang = inJapanese ? "ja" : undefined;
+const { path, posts, emptyText } = Astro.props;
 ---
 
 <div class="win rows">
   <div class="command">
-    <span
-      ><span aria-hidden="true">$ </span>ls -lt{" "}
-      <span class="dir">{path}</span><slot name="command" /></span
-    >
-    {Astro.slots.has("action") && (
-  <span class="action">
-    <slot name="action" />
-  </span>
-)}
+    <span aria-hidden="true">$ </span>ls -lt{" "}<span class="dir">{path}</span>
   </div>
   {posts.length === 0 ? (
   <p class="empty">{emptyText}</p>
@@ -60,32 +42,19 @@ const hreflang = inJapanese ? "ja" : undefined;
   <ul class="list">
     {posts.map(({ data }) => (
       <li>
-        <a class="row" href={`/blog/${data.slug}/`} hreflang={hreflang}>
+        <a class="row" href={`/blog/${data.slug}/`}>
           <span class="meta">
             <time class="label date" datetime={data.date.toISOString()}>
               {formatJstDate(data.date)}
             </time>
             <span class="tags">
               {data.tags.map((tag) => (
-                <span class="tag">{translate(lang, tagUiKeys(tag).label)}</span>
+                <span class="tag">{translate("ja", tagUiKeys(tag).label)}</span>
               ))}
               {data.sponsor && <span class="tag pr">PR</span>}
-              {inJapanese && (
-                <span class="tag" aria-hidden="true">
-                  JA
-                </span>
-              )}
             </span>
           </span>
-          <strong class="title link-title" lang={inJapanese ? "ja" : undefined}>
-            {data.title}
-          </strong>
-          {inJapanese && (
-            <span class="sr-only">
-              {" "}
-              {translate(lang, "latest.blog.inJapanese")}
-            </span>
-          )}
+          <strong class="title link-title">{data.title}</strong>
           <span class="arrow" aria-hidden="true">
             →
           </span>
@@ -98,10 +67,6 @@ const hreflang = inJapanese ? "ja" : undefined;
 
 <style>
 .command {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   padding: 12px 16px;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -110,10 +75,6 @@ const hreflang = inJapanese ? "ja" : undefined;
 
 .dir {
   color: var(--text);
-}
-
-.action {
-  display: none;
 }
 
 .list {
@@ -182,10 +143,6 @@ const hreflang = inJapanese ? "ja" : undefined;
   .command {
     padding: 16px 20px;
     font-size: 13px;
-  }
-
-  .action {
-    display: block;
   }
 
   .row {

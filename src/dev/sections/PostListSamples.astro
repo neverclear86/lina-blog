@@ -17,16 +17,5 @@ import { sampleListPosts } from "../samples";
       posts={[]}
       emptyText={translate("ja", "blog.tagPage.tech.noPosts")}
     />
-    <PostRows
-      path="~/blog"
-      posts={sampleListPosts}
-      emptyText={translate("en", "latest.blog.noPosts")}
-      lang="en"
-    >
-      <a slot="action" href="/blog/" hreflang="ja"
-        >{translate("en", "latest.blog.all")}{" "}
-        <span aria-hidden="true">→</span></a
-      >
-    </PostRows>
   </div>
 </section>

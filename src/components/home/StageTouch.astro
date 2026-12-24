@@ -1,0 +1,27 @@
+---
+/**
+ * What the stage lays over the person: a button over the face, the bubble for what Lina says, and
+ * the hints of how to go on. `#said` repeats the lines for screen readers.
+ */
+import type { Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+
+interface Props {
+  /** Language of the page. */
+  lang: Locale;
+}
+
+const t = useTranslations(Astro.props.lang);
+---
+
+<p id="said" class="sr-only" aria-live="polite"></p>
+<button class="poke" type="button" aria-label={t("stage.poke")}></button>
+<p class="bubble" aria-hidden="true"></p>
+<p class="hint" aria-hidden="true">
+  <b>{t("stage.turnHint.fine")}</b>
+  <b
+    ><span class="fine">{t("stage.next.fine")}</span
+    ><span class="coarse">{t("stage.next.coarse")}</span></b
+  >
+  <i></i>
+</p>

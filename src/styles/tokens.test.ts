@@ -3,23 +3,22 @@ import { describe, expect, it } from "vitest";
 import { parseCss, rulesFor, valueIn } from "../test/css-source";
 
 /**
- * The `.lx` (dark) and `.lx.light` rules of `Main.dc.html` with `--code` of `AArticle.dc.html` and
- * `--ov` of `AMobile.dc.html` added. The design copies are kept outside the repository, so the
- * rules are written here.
+ * The `.lx` (dark) and `.lx.light` rules of `Main.dc.html` with `--code` of `AArticle.dc.html` added
+ * and without the variables that no part of the site uses. The design copies are kept outside the
+ * repository, so the rules are written here.
  */
 const designA = `
 .lx {
-  --bg:#17181B;--bg2:#1C1E22;--panel:#202227;--hdr:rgba(23,24,27,.86);--line:rgba(236,234,229,.12);
+  --bg:#17181B;--panel:#202227;--hdr:rgba(23,24,27,.86);--line:rgba(236,234,229,.12);
   --line2:rgba(236,234,229,.26);--grid:rgba(236,234,229,.045);--text:#ECEAE5;--muted:#A3A3A0;
   --acc-text:#E8731A;--shade:rgba(23,24,27,.82);--av-hard:rgba(0,0,0,.38);--av-soft:rgba(0,0,0,.5);
-  --lg-n:#ECEAE5;--lg-c:#A3A3A0;--lg-r:#3A3C42;--code:#121316;--ov:rgba(23,24,27,.8);
+  --lg-n:#ECEAE5;--lg-c:#A3A3A0;--code:#121316;
 }
 .lx.light {
-  --bg:#ECEAE5;--bg2:#E2E0DA;--panel:#F6F5F1;--hdr:rgba(236,234,229,.88);--line:rgba(35,36,39,.14);
+  --bg:#ECEAE5;--panel:#F6F5F1;--hdr:rgba(236,234,229,.88);--line:rgba(35,36,39,.14);
   --line2:rgba(35,36,39,.3);--grid:rgba(35,36,39,.06);--text:#232427;--muted:#5A5B5F;
   --acc-text:#232427;--shade:rgba(236,234,229,.86);--av-hard:rgba(35,36,39,.16);
-  --av-soft:rgba(35,36,39,.22);--lg-n:#232427;--lg-c:#5A5B5F;--lg-r:#C9C6BF;--code:#17181B;
-  --ov:rgba(236,234,229,.82);
+  --av-soft:rgba(35,36,39,.22);--lg-n:#232427;--lg-c:#5A5B5F;--code:#17181B;
 }
 `;
 const tokens = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
@@ -79,7 +78,7 @@ describe("tokens.css", () => {
 
   it("ライトのトークンはデザインの A案 の .lx.light の変数を --hdr のほかは同じ値で持ち、--hdr は .88 でなく .9 にする", () => {
     const expected = tokensOf(designA, ".lx.light");
-    expect(Object.keys(expected)).toHaveLength(18);
+    expect(Object.keys(expected)).toHaveLength(15);
     expect(expected["--hdr"]).toBe("rgba(236,234,229,.88)");
     expect(light).toMatchObject({
       ...expected,
@@ -89,7 +88,7 @@ describe("tokens.css", () => {
 
   it("ダークのトークンはデザインの A案 の .lx の変数をすべて同じ値で持つ", () => {
     const expected = tokensOf(designA, ".lx");
-    expect(Object.keys(expected)).toHaveLength(18);
+    expect(Object.keys(expected)).toHaveLength(15);
     expect(dark).toMatchObject(expected);
   });
 
@@ -112,17 +111,6 @@ describe("tokens.css", () => {
     for (const name of Object.keys(THEME_INDEPENDENT)) {
       expect(dark).not.toHaveProperty(name);
     }
-  });
-
-  it("アイコンの色はライトで YouTube の Almost Black と Twitter(自称X) の黒、ダークで白になる", () => {
-    expect(light).toMatchObject({
-      "--icon-yt": "#212121",
-      "--icon-x": "#000000",
-    });
-    expect(dark).toMatchObject({
-      "--icon-yt": "#ffffff",
-      "--icon-x": "#ffffff",
-    });
   });
 
   it("コードブロックの文字色は A案 の文字・コメント・オレンジと同じ値を軸にする", () => {
@@ -191,20 +179,22 @@ const CODE_BAR_PAIRS: readonly (readonly [
 
 /**
  * Foreground and background tokens of every text color of the plan A tokens (the code blocks have
- * `CODE_TEXT_PAIRS`), checked in both themes. A background is a token, or `[translucent, under]`
- * for a translucent token (`--hdr`, `--shade`, `--ov`) laid over the fill that can come under it.
+ * `CODE_TEXT_PAIRS`), checked in both themes. A background is a token, or the translucent tokens
+ * from the top one down (`--hdr`, `--shade`, `--line`) and the fill that can come under them.
  * Every pair must reach 4.5:1.
+ *
+ * `--text` on `--line` over `--hdr` is a hovered item of the navigation of the site header.
  *
  * Not checked: lines, shadows and the logo (a logotype is exempt from WCAG 1.4.3), and
  * `--keyword` as a text color on `--bg` (2.53:1 in the light theme), which is why `--acc-text`
  * and `--focus-ring` are the text color there.
  */
-const A_FILLS = ["--bg", "--bg2", "--panel"] as const;
-const A_TRANSLUCENT = ["--hdr", "--shade", "--ov"] as const;
+const A_FILLS = ["--bg", "--panel"] as const;
+const A_TRANSLUCENT = ["--hdr", "--shade"] as const;
 const A_UNDER = [...A_FILLS, "--keyword"] as const;
 const A_TEXT_PAIRS: readonly (readonly [
   foreground: string,
-  background: string | readonly [translucent: string, under: string],
+  background: string | readonly string[],
 ])[] = [
   ...["--text", "--muted", "--acc-text"].flatMap((foreground) => [
     ...A_FILLS.map((fill) => [foreground, fill] as const),
@@ -214,6 +204,9 @@ const A_TEXT_PAIRS: readonly (readonly [
   ]),
   ...["--text", "--muted", "--acc-text"].map(
     (foreground) => [foreground, ["--hdr", "--code"]] as const,
+  ),
+  ...[...A_UNDER, "--code"].map(
+    (under) => ["--text", ["--line", "--hdr", under]] as const,
   ),
   ["--ivory", "--code"],
   ["--comment", "--code"],
@@ -225,11 +218,49 @@ const A_TEXT_PAIRS: readonly (readonly [
 ];
 
 /**
- * Pairs of `A_TEXT_PAIRS` that are not checked. `--acc-text` on `--ov` over `--keyword` is 4.39:1
- * in the dark theme: `--ov` is on the image of the Hero on narrow screens only, and no orange
- * comes under it. `tokens.test.ts` checks that each of these fails when it is not excluded.
+ * Foreground and background tokens of the text of the stage (`src/stage/stage.css`), which has the
+ * same colors in both themes. Text on the moving picture lies on the dark wall (`--stage-bg`) or on
+ * a translucent plate, under which the orange or the blue band can come. Every pair must reach
+ * 4.5:1.
  */
-const A_EXCLUDED = new Set(["--acc-text on --ov over --keyword"]);
+const STAGE_TEXT_PAIRS: readonly (readonly [
+  foreground: string,
+  background: string | readonly string[],
+])[] = [
+  ...[
+    "--ivory",
+    "--keyword",
+    "--comment",
+    "--stage-soft",
+    "--stage-note",
+    "--stage-keyword-text",
+    "--stage-mia-text",
+  ].map((foreground) => [foreground, "--stage-bg"] as const),
+  ...["--ivory", "--comment", "--stage-soft"].flatMap((foreground) =>
+    ["--keyword", "--stage-mia"].map(
+      (band) => [foreground, ["--stage-plate", band]] as const,
+    ),
+  ),
+  ["--ivory", ["--stage-plate-strong", "--stage-white"]],
+  ["--ink", "--ivory"],
+  ["--ink", "--keyword"],
+  ["--ink", "--stage-mia-bubble"],
+  ["--stage-keyword-deep", "--ivory"],
+  ["--stage-white", "--stage-mia-deep"],
+  ...["--ivory", "--stage-mia-text"].flatMap((foreground) =>
+    [
+      "--stage-mia-bg",
+      "--stage-mia-chat",
+      "--stage-asks",
+      ["--stage-mia-fill", "--stage-mia-bg"],
+    ].map((fill) => [foreground, fill] as const),
+  ),
+  ["--stage-mia-note", "--stage-mia-cam"],
+  ["--stage-mia-note-soft", "--stage-mia-bg"],
+  ["--stage-print-text", "--stage-white"],
+  ["--stage-print-soft", "--stage-white"],
+  ["--stage-print-comment", "--stage-white"],
+];
 
 /** The 3:1 pairs of `--focus-ring`: the backgrounds of the page. */
 const FOCUS_PAIRS: readonly (readonly [
@@ -248,18 +279,6 @@ const FIELD_BORDER_PAIRS: readonly (readonly [
   background: string,
 ])[] = ["--muted", "--acc-text"].flatMap((border) =>
   ["--panel", "--bg"].map((fill) => [border, fill] as const),
-);
-
-/**
- * Icon colors of `src/components/icons/` on the face of the account window (`--panel`), on the
- * page (`--bg`) and on the face of `.sq` (`--bg2`), checked in both themes. An icon is a graphical
- * object, so it must reach 3:1 (WCAG 2.2 SC 1.4.11).
- */
-const ICON_PAIRS: readonly (readonly [
-  foreground: string,
-  background: string,
-])[] = ["--text", "--icon-yt", "--icon-x"].flatMap((icon) =>
-  ["--panel", "--bg", "--bg2"].map((fill) => [icon, fill] as const),
 );
 
 /**
@@ -322,17 +341,19 @@ function tokensUsedFor(css: string, properties: readonly string[]): string[] {
   return [...new Set(tokens)].sort();
 }
 
-/** Returns the labels of the pairs of `A_TEXT_PAIRS` that are under 4.5:1 in `colors`. */
-function failingTextPairs(colors: Record<string, string>): string[] {
-  return A_TEXT_PAIRS.flatMap(([foreground, background]) => {
-    const [fill, label] =
-      typeof background === "string"
-        ? [colors[background], `${foreground} on ${background}`]
-        : [
-            flatten(colors[background[0]], colors[background[1]]),
-            `${foreground} on ${background[0]} over ${background[1]}`,
-          ];
-    return contrastRatio(colors[foreground], fill) < 4.5 ? [label] : [];
+/** Returns the labels of the pairs of `pairs` that are under 4.5:1 in `colors`. */
+function failingTextPairs(
+  colors: Record<string, string>,
+  pairs: typeof A_TEXT_PAIRS = A_TEXT_PAIRS,
+): string[] {
+  return pairs.flatMap(([foreground, background]) => {
+    const layers = [background].flat();
+    const fill = layers
+      .map((name) => colors[name])
+      .reduceRight((under, top) => flatten(top, under));
+    return contrastRatio(flatten(colors[foreground], fill), fill) < 4.5
+      ? [`${foreground} on ${layers.join(" over ")}`]
+      : [];
   });
 }
 
@@ -378,17 +399,22 @@ describe("tokens.css のコントラスト", () => {
   it.each(Object.entries(themes))(
     "%s の A案 のテキストの色の対はすべて 4.5:1 以上になる",
     (_theme, colors) => {
-      expect(
-        failingTextPairs(colors).filter((label) => !A_EXCLUDED.has(label)),
-      ).toEqual([]);
+      expect(failingTextPairs(colors)).toEqual([]);
     },
   );
 
-  it("除いた対は除かなければ落ちる", () => {
-    const failures = Object.values(themes).flatMap(failingTextPairs);
-    for (const label of A_EXCLUDED) {
-      expect(failures).toContain(label);
-    }
+  it("舞台のテキストの色の対はすべて 4.5:1 以上になる", () => {
+    expect(failingTextPairs(light, STAGE_TEXT_PAIRS)).toEqual([]);
+  });
+
+  it("文字の色が地に近いと、その対を名前で挙げる", () => {
+    const failures = failingTextPairs({
+      ...themes.light,
+      "--text": "#c0c0c0",
+    });
+    expect(failures).toContain("--text on --bg");
+    expect(failures).toContain("--text on --line over --hdr over --bg");
+    expect(failures).not.toContain("--muted on --bg");
   });
 
   it.each(Object.entries(themes))(
@@ -491,17 +517,6 @@ describe("tokens.css のコントラスト", () => {
           return ratio < 3 ? [`${foreground} / ${background}: ${ratio}`] : [];
         },
       );
-      expect(failures).toEqual([]);
-    },
-  );
-
-  it.each(Object.entries(themes))(
-    "%s のアイコンの色は --panel と --bg と --bg2 の上で 3:1 以上になる",
-    (_theme, colors) => {
-      const failures = ICON_PAIRS.flatMap(([foreground, background]) => {
-        const ratio = contrastRatio(colors[foreground], colors[background]);
-        return ratio < 3 ? [`${foreground} / ${background}: ${ratio}`] : [];
-      });
       expect(failures).toEqual([]);
     },
   );

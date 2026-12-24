@@ -5,7 +5,7 @@
  * its date, its reading time and the items of its table of contents.
  */
 import type { MarkdownHeading } from "astro";
-import { homeSectionPath } from "../../components/site/site-nav";
+import { topPagePath } from "../../components/site/site-nav";
 import { translate, type UiKey } from "../../i18n/ui";
 import { formatJstDate } from "../jst-date";
 import { type BlogFrontmatter, blogSchema } from "./blog-schema";
@@ -110,7 +110,7 @@ export interface BlogCrumb {
 function homeCrumb(): BlogCrumb {
   return {
     text: "~",
-    href: homeSectionPath("ja", "top"),
+    href: topPagePath("ja"),
     label: translate("ja", "nav.top"),
   };
 }

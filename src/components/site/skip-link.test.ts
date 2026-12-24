@@ -31,6 +31,14 @@ describe("スキップリンク", () => {
     );
   });
 
+  it("Layout を使わないトップのページは、バーより前に自分のスキップリンクを置く", () => {
+    const top = source("pages/[lang]/index.astro");
+    const link =
+      /<a class="skip" href="#main"\s*>\{translate\(lang, "nav\.skip"\)\}/;
+    expect(top).toMatch(link);
+    expect(top.search(link)).toBeLessThan(top.indexOf("<TopBar"));
+  });
+
   it("main の id へのリンクで、文言は nav.skip から取る", () => {
     expect(skipLink).toContain('href="#main"');
     expect(skipLink).toContain('translate(lang, "nav.skip")');
@@ -39,7 +47,7 @@ describe("スキップリンク", () => {
   it("フォーカスが無いときは共通の .sr-only-focusable で切り抜いて隠し、display: none も hidden も使わない", () => {
     expect(skipLink).toMatch(/class:list=\{\[[^\]]*"sr-only-focusable"/);
     const [hidden] = rulesFor(
-      parseCss(source("styles/global.css")),
+      parseCss(source("styles/sr-only.css")),
       ".sr-only-focusable:not(:focus, .is-focus)",
     );
     expect(valueIn(hidden, "clip-path")).toBeDefined();

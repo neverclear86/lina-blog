@@ -1,0 +1,48 @@
+---
+/** The profile of Lina on the top page: where the name comes from, the work, the tools, and what the streams are about. */
+import type { Locale } from "../../i18n/locales";
+import { type UiKey, useTranslations } from "../../i18n/ui";
+import StageSection from "./StageSection.astro";
+import TextLines from "./TextLines.astro";
+
+interface Props {
+  /** Language of the page. */
+  lang: Locale;
+}
+
+const t = useTranslations(Astro.props.lang);
+
+/** The topics of the streams: the name and one line about each. */
+const TOPICS: readonly [UiKey, UiKey][] = [
+  ["top.about.topic1", "top.about.topic1Body"],
+  ["top.about.topic2", "top.about.topic2Body"],
+  ["top.about.topic3", "top.about.topic3Body"],
+  ["top.about.topic4", "top.about.topic4Body"],
+];
+---
+
+<StageSection id="about" side="r" alt={t("stage.alt.about")}>
+  <h2 id="t-about" class="head in" tabindex="-1">
+    <code aria-hidden="true">whoami</code>{t("nav.about")}
+  </h2>
+  <p class="lead in"><TextLines text={t("top.about.lead")} /></p>
+  <dl class="spec in">
+    <div>
+      <dt>{t("top.about.job")}</dt>
+      <dd>{t("top.about.jobValue")}</dd>
+    </div>
+    <div data-note="tools">
+      <dt>{t("top.about.tools")}</dt>
+      <dd>Resonite / Nostr / Gleam / Strudel / Piet</dd>
+    </div>
+  </dl>
+  <h3 id="t-topics" class="sub in">{t("top.about.topics")}</h3>
+  <ul class="skills in" aria-labelledby="t-topics">
+    {TOPICS.map(([name, body]) => (
+  <li>
+    <b>{t(name)}</b>
+    <span>{t(body)}</span>
+  </li>
+))}
+  </ul>
+</StageSection>

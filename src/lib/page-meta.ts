@@ -1,6 +1,6 @@
 /**
- * The description, the Open Graph tags and the Twitter card tags that the layout puts in the
- * `<head>` of every page.
+ * The description, the Open Graph tags and the Twitter card tags that `src/layouts/HeadTags.astro`
+ * puts in the `<head>` of every page.
  */
 import type { Locale } from "../i18n/locales";
 import { translate } from "../i18n/ui";

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const DIR = new URL("./", import.meta.url);
 
-/** The directories of the components by section. `icons/` holds the icons and is not one. */
+/** The directories of the components by section. */
 const SECTIONS = ["article", "blog", "contact", "home", "site"];
 
 /**
@@ -18,14 +18,14 @@ function stem(name: string): string {
 }
 
 describe("src/components/ の置き場所", () => {
-  it("直下には区画と icons のディレクトリと、複数の区画を読む試験だけを置く", () => {
+  it("直下には区画のディレクトリと、複数の区画を読む試験だけを置く", () => {
     const entries = readdirSync(DIR, { withFileTypes: true });
     expect(
       entries
         .filter((entry) => entry.isDirectory())
         .map((entry) => entry.name)
         .sort(),
-    ).toEqual([...SECTIONS, "icons"].sort());
+    ).toEqual(SECTIONS);
     expect(
       entries
         .filter((entry) => entry.isFile())

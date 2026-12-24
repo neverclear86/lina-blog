@@ -1,0 +1,92 @@
+---
+/**
+ * The latest articles on the top page (`topArticles` in `src/lib/blog/top-articles.ts`). The newest
+ * one is large, with its date and its description; the others are rows with the title, the tags and
+ * the date. Dates are in Japan time. A sponsored post has a `PR` tag. The articles are in Japanese
+ * only, so a page in another language marks the titles as Japanese.
+ */
+import type { Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+import { FEED_PATH } from "../../lib/blog/blog-rss";
+import { tagUiKeys } from "../../lib/blog/latest-posts";
+import type { TopArticle } from "../../lib/blog/top-articles";
+import { externalLinkAttrs, requireSite } from "../../lib/external-link";
+import { formatJstDate } from "../../lib/jst-date";
+import { profileLink } from "../../lib/profile-links";
+import ExternalNote from "../site/ExternalNote.astro";
+import StageSection from "./StageSection.astro";
+
+interface Props {
+  /** Language of the page. */
+  lang: Locale;
+  /** Articles to list, newest first. */
+  articles: readonly TopArticle[];
+}
+
+const { lang, articles } = Astro.props;
+const t = useTranslations(lang);
+const site = requireSite(Astro.site);
+const zenn = profileLink("zenn");
+const japanese = lang === "ja" ? undefined : "ja";
+
+/** A title of the newest article with more characters than this is set smaller. */
+const LONG = 30;
+
+const rows = articles.map((article, index) => {
+  const [year, month, day] = formatJstDate(article.date).split(".");
+  return {
+    ...article,
+    big: index === 0,
+    year,
+    day: `${month}.${day}`,
+    labels: [
+      ...(article.zenn ? [zenn.label[lang]] : []),
+      ...article.tags.map((tag) => t(tagUiKeys(tag).label)),
+      ...(article.sponsored ? ["PR"] : []),
+    ].join(" / "),
+  };
+});
+---
+
+<StageSection id="blog" side="l" alt={t("stage.alt.blog")}>
+  <h2 id="t-blog" class="head in" tabindex="-1">
+    <code aria-hidden="true">ls -t ~/blog</code>{t("top.blog.title")}
+  </h2>
+  <ol class="posts in">
+    {rows.map((row) => (
+  <li class:list={{ big: row.big, long: row.big && row.title.length > LONG }}>
+    <a
+      href={row.href}
+      hreflang={japanese}
+      {...externalLinkAttrs(row.href, site)}
+    >
+      <time datetime={row.date.toISOString()}>
+        {row.big ? (
+          <>
+            <b>{row.day}</b>
+            {row.year}
+          </>
+        ) : (
+          `${row.year}.${row.day}`
+        )}
+      </time>
+      <strong lang={japanese}>{row.title}</strong>
+      {row.big && row.description && (
+        <span class="sum" lang={japanese}>
+          {row.description}
+        </span>
+      )}
+      <i>{row.labels}</i>
+      {row.zenn && <ExternalNote lang={lang} />}
+    </a>
+  </li>
+))}
+  </ol>
+  <p class="more in">
+    <a class="link" href="/blog/" hreflang={japanese}>{t("latest.blog.all")}</a>
+    <a class="link" href={FEED_PATH}>RSS</a>
+    <a class="link" href={zenn.url} {...externalLinkAttrs(zenn.url, site, "me")}
+      >{zenn.label[lang]}<ExternalNote lang={lang} /></a
+    >
+  </p>
+</StageSection>

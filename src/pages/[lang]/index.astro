@@ -1,21 +1,25 @@
 ---
 import { getCollection } from "astro:content";
+import { newestVideo } from "virtual:lina-stage";
 import type { GetStaticPaths } from "astro";
-import About from "../../components/home/About.astro";
-import ContactBand from "../../components/home/ContactBand.astro";
-import Hero from "../../components/home/Hero.astro";
-import LatestPosts from "../../components/home/LatestPosts.astro";
-import LatestSection from "../../components/home/LatestSection.astro";
-import LatestVideoFeature from "../../components/home/LatestVideoFeature.astro";
-import LatestVideoList from "../../components/home/LatestVideoList.astro";
+import AboutSection from "../../components/home/AboutSection.astro";
+import BlogSection from "../../components/home/BlogSection.astro";
+import ContactSection from "../../components/home/ContactSection.astro";
+import HeroSection from "../../components/home/HeroSection.astro";
+import MiaSection from "../../components/home/MiaSection.astro";
+import MiaWindow from "../../components/home/MiaWindow.astro";
+import StageCanvas from "../../components/home/StageCanvas.astro";
+import StageControls from "../../components/home/StageControls.astro";
+import StageTouch from "../../components/home/StageTouch.astro";
+import StructuredData from "../../components/home/StructuredData.astro";
+import TopBar from "../../components/home/TopBar.astro";
+import WatchSection from "../../components/home/WatchSection.astro";
 import { LOCALES, type Locale } from "../../i18n/locales";
-import Layout from "../../layouts/Layout.astro";
+import { translate } from "../../i18n/ui";
+import StageLayout from "../../layouts/StageLayout.astro";
+import { topArticles } from "../../lib/blog/top-articles";
 import { topOgImagePath } from "../../lib/og/og-pages";
-import {
-  LATEST_VIDEOS_SHOWN,
-  latestVideos,
-} from "../../lib/youtube/latest-videos";
-import { fetchLatestVideos } from "../../lib/youtube/youtube-feed";
+import { topVideos } from "../../lib/youtube/featured-videos";
 
 export const getStaticPaths = (() =>
   LOCALES.map((lang) => ({
@@ -28,24 +32,28 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const posts = await getCollection("blog");
-
-const result = await fetchLatestVideos({ limit: LATEST_VIDEOS_SHOWN });
-if (!result.ok) {
-  console.warn(`Latest videos: the YouTube feed failed (${result.reason}).`);
-}
-const { feature, list } = latestVideos(result);
+const articles = topArticles(await getCollection("blog"));
+const image = topOgImagePath(lang);
 ---
 
-<Layout lang={lang} image={topOgImagePath(lang)}>
+<StageLayout lang={lang} title={translate(lang, "stage.title")} image={image}>
+  <StructuredData slot="head" lang={lang} image={image} />
+  <a class="skip" href="#main">{translate(lang, "nav.skip")}</a>
+  <StageCanvas lang={lang} />
+  <TopBar lang={lang} />
+  <MiaWindow lang={lang} />
+  <StageControls lang={lang} />
   <main id="main" tabindex="-1">
-    <Hero lang={lang} />
-    <About lang={lang} />
-    <LatestSection lang={lang}>
-      <LatestVideoFeature slot="video-feature" lang={lang} video={feature} />
-      <LatestVideoList slot="video-list" lang={lang} videos={list} />
-      <LatestPosts slot="blog" lang={lang} posts={posts} />
-    </LatestSection>
-    <ContactBand lang={lang} />
+    <HeroSection lang={lang} />
+    <AboutSection lang={lang} />
+    <BlogSection lang={lang} articles={articles} />
+    <WatchSection lang={lang} videos={topVideos(newestVideo)} />
+    <MiaSection lang={lang} />
+    <ContactSection lang={lang} />
   </main>
-</Layout>
+  <StageTouch lang={lang} />
+</StageLayout>
+
+<script>
+import "../../stage/index";
+</script>

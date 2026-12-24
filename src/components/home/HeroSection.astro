@@ -1,0 +1,62 @@
+---
+/**
+ * The first section of the top page: who Lina is, with the links to the YouTube channel and to the
+ * articles. The heading is the name logo, written into the page itself so that it is there with the
+ * first paint. On a wide window the stage draws the same letters behind the person and hides this
+ * one. A phone gets the first video to watch in place of the link to the articles, which are the
+ * next but one swipe away.
+ */
+
+import NameLogo from "../../assets/name-logo/name-lina.svg";
+import type { Locale } from "../../i18n/locales";
+import { useTranslations } from "../../i18n/ui";
+import { externalLinkAttrs, requireSite } from "../../lib/external-link";
+import { YOUTUBE_URL } from "../../lib/profile-links";
+import { FIRST_VIDEO, watchUrl } from "../../lib/youtube/featured-videos";
+import ExternalNote from "../site/ExternalNote.astro";
+import StageSection from "./StageSection.astro";
+
+interface Props {
+  /** Language of the page. */
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const site = requireSite(Astro.site);
+const firstVideo = watchUrl(FIRST_VIDEO.id);
+---
+
+<StageSection id="hero" side="l" alt={t("stage.alt.hero")} first>
+  <p class="role in"><b>{t("top.hero.role")}</b></p>
+  <h1 id="t-hero" class="name in" tabindex="-1">
+    <span class="sr-only">{t("blog.author")}</span>
+    <NameLogo width="830" height="206" aria-hidden="true" />
+  </h1>
+  <p class="yomi in">
+    <b lang="en">LINA TSUKUSU</b><span class="kana" lang="ja">つくす りな</span
+    ><span class="job">{t("top.hero.job")}</span>
+  </p>
+  <p class="say in">
+    {t("hero.headingLead")}{lang === "en" && " "}<em
+      >{t("hero.headingMark")}</em
+    >
+  </p>
+  <p class="acts in">
+    <a
+      class="btn"
+      href={YOUTUBE_URL}
+      {...externalLinkAttrs(YOUTUBE_URL, site, "me")}
+      >{t("latest.videos.channel")}<ExternalNote lang={lang} /></a
+    >
+    <a class="link fine" href="#blog">{t("top.hero.posts")}</a>
+    <a
+      class="link coarse"
+      href={firstVideo}
+      {...externalLinkAttrs(firstVideo, site)}
+      >{t("top.hero.firstVideo")}<span class="sr-only"
+        >{t("top.hero.firstVideoNote")}</span
+      ></a
+    >
+  </p>
+</StageSection>

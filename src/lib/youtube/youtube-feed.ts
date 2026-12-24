@@ -9,25 +9,11 @@ import { XMLParser, XMLValidator } from "fast-xml-parser";
 const FEED_URL =
   "https://www.youtube.com/feeds/videos.xml?channel_id=UCxkOLgdNumvVIQqn5ps_bJA";
 
-/**
- * How long {@link fetchLatestVideos} waits for the feed and the thumbnail checks together
- * before it gives up.
- */
+/** How long {@link fetchLatestVideos} waits for the feed before it gives up. */
 const FEED_TIMEOUT_MS = 10_000;
 
 /** Shape of a YouTube video ID, which is put into URLs as is. */
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
-
-/**
- * Thumbnail of a video on i.ytimg.com, for an `<img>`. `srcset` lists `mqdefault` (320 × 180)
- * as `320w` and `hqdefault` (480 × 360, 4:3 with black bars) as `480w`, and `src` is the
- * `hqdefault` one. Both are WebP from `vi_webp/`, or JPEG from `vi/` when the WebP could not be
- * confirmed. `maxresdefault` is never used.
- */
-export interface VideoThumbnail {
-  src: string;
-  srcset: string;
-}
 
 /** A video, a finished stream or a Short from the channel's feed. */
 export interface YouTubeVideo {
@@ -37,10 +23,6 @@ export interface YouTubeVideo {
   title: string;
   /** When the video was published. */
   publishedAt: Date;
-  /** The watch page, `https://www.youtube.com/watch?v=<id>`, also for Shorts. */
-  url: string;
-  /** Thumbnail URLs; see {@link VideoThumbnail}. */
-  thumbnail: VideoThumbnail;
 }
 
 /**
@@ -54,20 +36,6 @@ export interface YouTubeVideo {
 export type YouTubeFeedResult =
   | { ok: true; videos: YouTubeVideo[] }
   | { ok: false; reason: "unavailable" | "invalid-feed" };
-
-/**
- * Builds the thumbnail URLs of a video: WebP from `vi_webp/` or JPEG from `vi/` on i.ytimg.com.
- */
-function thumbnailOf(id: string, format: "webp" | "jpeg"): VideoThumbnail {
-  const base =
-    format === "webp"
-      ? `https://i.ytimg.com/vi_webp/${id}/`
-      : `https://i.ytimg.com/vi/${id}/`;
-  const ext = format === "webp" ? "webp" : "jpg";
-  const mq = `${base}mqdefault.${ext}`;
-  const hq = `${base}hqdefault.${ext}`;
-  return { src: hq, srcset: `${mq} 320w, ${hq} 480w` };
-}
 
 /**
  * Reads `key` of a node parsed by fast-xml-parser, or `undefined` when `node` is not an object.
@@ -89,10 +57,9 @@ function child(node: unknown, key: string): unknown {
  * skipped.
  *
  * @param xml The body of the feed.
- * @returns The videos with WebP thumbnails, sorted by `publishedAt` from newest to oldest, or
- *   `null` when `xml` is not well-formed, is rejected by the parser (such as a DOCTYPE with an
- *   external entity or a reserved element name), or has no `<feed>` element. A feed without
- *   entries gives an empty array.
+ * @returns The videos, sorted by `publishedAt` from newest to oldest, or `null` when `xml` is not
+ *   well-formed, is rejected by the parser (such as a DOCTYPE with an external entity or a reserved
+ *   element name), or has no `<feed>` element. A feed without entries gives an empty array.
  */
 export function parseYouTubeFeed(xml: string): YouTubeVideo[] | null {
   if (XMLValidator.validate(xml) !== true) {
@@ -135,13 +102,7 @@ export function parseYouTubeFeed(xml: string): YouTubeVideo[] | null {
       "media:statistics",
     );
     if (child(stats, "@views") === "0") continue;
-    videos.push({
-      id,
-      title,
-      publishedAt,
-      url: `https://www.youtube.com/watch?v=${id}`,
-      thumbnail: thumbnailOf(id, "webp"),
-    });
+    videos.push({ id, title, publishedAt });
   }
   return videos.sort(
     (a, b) => b.publishedAt.getTime() - a.publishedAt.getTime(),
@@ -149,18 +110,11 @@ export function parseYouTubeFeed(xml: string): YouTubeVideo[] | null {
 }
 
 /**
- * Fetches the channel's RSS feed and returns its newest videos.
- *
- * For each returned video it sends a `HEAD` request for the WebP `hqdefault` thumbnail and,
- * when that fails or answers with a non-2xx status, switches the thumbnail to JPEG. The feed
- * and these checks share one time limit of 10 seconds; a check cut off by it also switches to
- * JPEG.
+ * Fetches the channel's RSS feed and returns its newest videos. It gives up after 10 seconds.
  *
  * @param options.limit How many videos to return at most, zero or more, counted after upcoming
- *   streams are left out. Only these get a thumbnail check.
- * @param fetchImpl The `fetch` to call. It is called as a plain function, never as a method,
- *   because workerd rejects `fetch` called with another `this`. Tests pass a stub so that they
- *   never reach the network.
+ *   streams are left out.
+ * @param fetchImpl The `fetch` to call. Tests pass a stub so that they never reach the network.
  * @returns `{ ok: true, videos }` with up to `limit` videos, newest first (empty when the feed
  *   has none), or one of the failures described in {@link YouTubeFeedResult}. It never throws.
  */
@@ -170,42 +124,20 @@ export async function fetchLatestVideos(
 ): Promise<YouTubeFeedResult> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FEED_TIMEOUT_MS);
-  const { signal } = controller;
+  let xml: string;
   try {
-    let xml: string;
-    try {
-      const res = await fetchImpl(FEED_URL, { signal });
-      if (!res.ok) {
-        return { ok: false, reason: "unavailable" };
-      }
-      xml = await res.text();
-    } catch {
+    const res = await fetchImpl(FEED_URL, { signal: controller.signal });
+    if (!res.ok) {
       return { ok: false, reason: "unavailable" };
     }
-
-    const parsed = parseYouTubeFeed(xml);
-    if (parsed === null) {
-      return { ok: false, reason: "invalid-feed" };
-    }
-
-    const videos = await Promise.all(
-      parsed.slice(0, limit).map(async (video) => {
-        try {
-          const res = await fetchImpl(video.thumbnail.src, {
-            method: "HEAD",
-            signal,
-          });
-          if (res.ok) {
-            return video;
-          }
-        } catch {
-          // Falls back to JPEG below, as for a missing WebP.
-        }
-        return { ...video, thumbnail: thumbnailOf(video.id, "jpeg") };
-      }),
-    );
-    return { ok: true, videos };
+    xml = await res.text();
+  } catch {
+    return { ok: false, reason: "unavailable" };
   } finally {
     clearTimeout(timer);
   }
+  const videos = parseYouTubeFeed(xml);
+  return videos === null
+    ? { ok: false, reason: "invalid-feed" }
+    : { ok: true, videos: videos.slice(0, limit) };
 }

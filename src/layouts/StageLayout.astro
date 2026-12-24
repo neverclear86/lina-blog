@@ -1,0 +1,54 @@
+---
+/**
+ * The layout of the top page, where Lina and Mia stand on a stage that fills the window
+ * (`src/stage/`).
+ *
+ * It does not use `Layout.astro`: the page has its own bar in place of the site header and no site
+ * footer, it is always dark, and its CSS is `src/stage/stage.css` with the color tokens and the
+ * visually hidden box, without the other global files. The inline script of `src/stage/boot.ts`
+ * runs first, so that what the first section needs is already on its way when the module script of
+ * the page starts.
+ */
+
+import { Font } from "astro:assets";
+import { stageVersion } from "virtual:lina-stage";
+import type { Locale } from "../i18n/locales";
+import { stageBootScript } from "../stage/boot";
+import HeadTags from "./HeadTags.astro";
+import "../styles/tokens.css";
+import "../styles/sr-only.css";
+import "../stage/stage.css";
+
+interface Props {
+  /** Language of the page. */
+  lang: Locale;
+  /** Name of the page; see `HeadTags.astro`. */
+  title: string;
+  /** Site-relative path of the OGP image of the page. */
+  image: string;
+}
+
+const { lang, title, image } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang} data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    >
+    <meta name="theme-color" content="#101114">
+    <script is:inline set:html={stageBootScript(stageVersion)} />
+    <HeadTags lang={lang} title={title} image={image} />
+    <Font cssVariable="--font-stage" />
+    <Font cssVariable="--font-mono-latin" preload />
+    {/* Elements that the page adds to <head> with slot="head". */}
+    <slot name="head" />
+  </head>
+  {/* data-side and data-shot say which section is on the stage; src/stage/index.ts keeps them up to date. */}
+  <body data-side="l" data-shot="hero">
+    <slot />
+  </body>
+</html>

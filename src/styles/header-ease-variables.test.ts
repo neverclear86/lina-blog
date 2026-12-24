@@ -1,13 +1,14 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cssOfAstro, parseCss, rulesFor, valueIn } from "../test/css-source";
+import { isStage } from "../test/stage";
 
 const SRC = new URL("../", import.meta.url);
 
-/** Returns the paths under `src/` of the `.astro` and `.css` files. */
+/** Returns the paths under `src/` of the `.astro` and `.css` files, without the stage. */
 function styleFiles(): string[] {
   return readdirSync(SRC, { recursive: true, encoding: "utf8" })
-    .filter((path) => /\.(astro|css)$/.test(path))
+    .filter((path) => /\.(astro|css)$/.test(path) && !isStage(path))
     .sort();
 }
 

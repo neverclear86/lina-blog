@@ -37,8 +37,6 @@ Astro のドキュメント: https://docs.astro.build
 
 記事の本文の書き方（Markdown と、記事に生の HTML で書くメッセージボックスとアコーディオン）の作業の前に、[記事の本文の書き方](docs/markdown.md)を読む。
 
-## issue ワークフロー
+## PR を作る前の検査
 
-- issue を番号で頼まれたら、スキル `issue-workflow`（`.claude/skills/issue-workflow/`）で進める。
-- PR を作る前の検査は `.claude/agents/issue-implementer.md` の「PR を作る前の検査」にある。`package.json` のスクリプトと食い違わないようにする。
-- `.claude/issue-workflow-kit.json` はワークフローの導入の記録である。ワークフローは生成されたファイルを手で直さず、ユーザーレベルのスキル `issue-workflow-kit` の「更新」で更新する。
+CI（`.github/workflows/ci.yml`）と同じ検査を、手元で通す: `bunx biome ci`、`bunx astro check`、`bun run test`、`bun run build`。

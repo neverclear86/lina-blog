@@ -56,12 +56,12 @@ describe("openGraphTags", () => {
       title: "ikili.pro",
       description: "説明",
       url: "https://example.com/ja/",
-      image: "https://example.com/og/ja.png",
+      image: "https://example.com/stage/ogp-ja.jpg",
     });
     expect(tags).toHaveLength(9);
     expect(tags.slice(5)).toEqual([
       { property: "og:locale", content: "ja_JP" },
-      { property: "og:image", content: "https://example.com/og/ja.png" },
+      { property: "og:image", content: "https://example.com/stage/ogp-ja.jpg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
     ]);
@@ -70,9 +70,12 @@ describe("openGraphTags", () => {
 
 describe("twitterTags", () => {
   it("画像を渡すと、twitter:card を summary_large_image にして twitter:image を続ける", () => {
-    expect(twitterTags("https://example.com/og/ja.png")).toEqual([
+    expect(twitterTags("https://example.com/stage/ogp-ja.jpg")).toEqual([
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://example.com/og/ja.png" },
+      {
+        name: "twitter:image",
+        content: "https://example.com/stage/ogp-ja.jpg",
+      },
     ]);
   });
 
