@@ -1,11 +1,11 @@
 /**
  * Splits a label where a line break may go, for the label of Twitter (self-proclaimed X) in the
- * share button at the end of a post and in the DM line of the contact page.
+ * share button at the end of a post.
  */
 
 /**
  * Returns `label` split before its first "(", or `[label]` when it has no "(" or starts with
- * one. `ArticleEnd` and the contact page put a `<wbr>` between the parts, so that "Twitter(自称X)"
+ * one. `ArticleEnd` puts a `<wbr>` between the parts, so that "Twitter(自称X)"
  * can wrap as "Twitter" and "(自称X)"; a space before "(" stays in the first part.
  */
 export function labelSegments(label: string): string[] {

@@ -4,18 +4,21 @@
  * `--text` and captions in `--muted`.
  *
  * `variant="full"` has the full name logo, the `site` column (the pages of the site,
- * `footerSiteLinks`), the `links` column (the profiles and RSS, `footerProfileLinks`) and, under
- * them, a band with "© <year> <name> / LinaTsukusu" and the face mark with `ikili.pro`. From
+ * `footerSiteLinks`), the `links` column (the email address, the profiles and RSS,
+ * `footerProfileLinks`) and, under them, a band with "© <year> <name> / LinaTsukusu" and the face
+ * mark with `ikili.pro`. From
  * 1024px the logo and the two columns share the width as 2fr 1fr 1fr and the logo is 420px wide
  * at most. From 768px to 1023px the logo has a row of its own and the columns share the row
  * under it. From 768px a 1px `--line` runs along the top edge of the footer and of the band.
- * Below 768px only the logo and "© <year> <name>" remain, without the lines, as in the design for
- * phones. The logo is 296px wide below 1024px and never wider than its column, so that a slash is
+ * Below 768px only the logo, the ways to get in touch (the email address and Twitter
+ * (self-proclaimed X), `contact` of `footerProfileLinks`) and "© <year> <name>" remain, without the
+ * lines. The logo is 296px wide below 1024px and never wider than its column, so that a slash is
  * 32px high or more, the smallest size of the kit; on a screen narrower than 328px the logo
  * shrinks with the screen and goes below it.
  *
- * `variant="compact"` has only the face mark and the copyright, as the design draws the footer
- * of an article, under a 1px `--line` at its top edge; "/ LinaTsukusu" shows from 768px. The face
+ * `variant="compact"`, the footer of an article, has the face mark, the copyright and the same ways
+ * to get in touch, which wrap under the copyright on a narrow screen, under a 1px `--line` at its
+ * top edge; "/ LinaTsukusu" shows from 768px. The face
  * mark is 28px at every width, because a mark needs a square of 27px or more.
  *
  * The year is the year of the build.
@@ -45,6 +48,7 @@ const copyright = `© ${year} ${translate(lang, "footer.copyrightHolder")}`;
 const ID = " / LinaTsukusu";
 const siteLinks = footerSiteLinks(lang);
 const profileLinks = footerProfileLinks(lang, requireSite(Astro.site));
+const contactLinks = profileLinks.filter(({ contact }) => contact);
 ---
 
 <footer class:list={["site-footer", variant]}>
@@ -66,19 +70,24 @@ const profileLinks = footerProfileLinks(lang, requireSite(Astro.site));
             ))}
           </ul>
         </nav>
-        <nav class="column" aria-label={translate(lang, "footer.linksLabel")}>
+        <nav
+          class="column links"
+          aria-label={translate(lang, "footer.linksLabel")}
+        >
           <span class="label head" aria-hidden="true">
             links
           </span>
           <ul>
-            {profileLinks.map(({ label, href, external, target, rel }) => (
-              <li>
-                <a href={href} target={target} rel={rel}>
-                  {label}
-                  {external && <ExternalNote lang={lang} />}
-                </a>
-              </li>
-            ))}
+            {profileLinks.map(
+              ({ label, href, external, contact, target, rel }) => (
+                <li class={contact ? undefined : "wide"}>
+                  <a href={href} target={target} rel={rel}>
+                    {label}
+                    {external && <ExternalNote lang={lang} />}
+                  </a>
+                </li>
+              ),
+            )}
           </ul>
         </nav>
       </div>
@@ -100,6 +109,16 @@ const profileLinks = footerProfileLinks(lang, requireSite(Astro.site));
         {copyright}
         <span class="id">{ID}</span>
       </span>
+      <ul class="reach">
+        {contactLinks.map(({ label, href, external, target, rel }) => (
+          <li>
+            <a href={href} target={target} rel={rel}>
+              {label}
+              {external && <ExternalNote lang={lang} />}
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   )}
 </footer>
@@ -118,7 +137,8 @@ const profileLinks = footerProfileLinks(lang, requireSite(Astro.site));
   min-width: 0;
   width: min(296px, 100%);
 }
-.column {
+.column:not(.links),
+.links :is(.head, .wide) {
   display: none;
 }
 .band {
@@ -141,7 +161,8 @@ const profileLinks = footerProfileLinks(lang, requireSite(Astro.site));
 .solo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   padding-block: 24px;
 }
 ul {
@@ -156,6 +177,11 @@ li a {
   display: flex;
   align-items: center;
   min-height: 32px;
+}
+.reach {
+  flex-flow: row wrap;
+  gap: 0 20px;
+  font-size: 13px;
 }
 .head {
   margin-bottom: 8px;
@@ -172,9 +198,16 @@ li a {
   .logo {
     grid-column: 1 / -1;
   }
-  .column {
+  .column:not(.links),
+  .links {
     display: flex;
     flex-direction: column;
+  }
+  .links .head {
+    display: inline;
+  }
+  .links .wide {
+    display: list-item;
   }
   .band {
     gap: 12px;
@@ -190,8 +223,11 @@ li a {
     display: inline;
   }
   .solo {
-    gap: 12px;
+    gap: 4px 12px;
     padding-block: 28px;
+  }
+  .reach {
+    margin-left: auto;
   }
 }
 @media (min-width: 1024px) {

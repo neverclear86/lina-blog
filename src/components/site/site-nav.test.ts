@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  contactPagePath,
   currentSectionIndex,
   homeSectionPath,
   languageLinks,
@@ -25,13 +24,7 @@ describe("homeSectionPath", () => {
     expect(homeSectionPath("ja", "about")).toBe("/ja/#about");
     expect(homeSectionPath("en", "watch")).toBe("/en/#watch");
     expect(homeSectionPath("ja", "mia")).toBe("/ja/#mia");
-  });
-});
-
-describe("contactPagePath", () => {
-  it("言語ごとのお問い合わせのページを指す、末尾がスラッシュのパスを返す", () => {
-    expect(contactPagePath("ja")).toBe("/ja/contact/");
-    expect(contactPagePath("en")).toBe("/en/contact/");
+    expect(homeSectionPath("en", "contact")).toBe("/en/#contact");
   });
 });
 
@@ -47,9 +40,9 @@ const LABELS = ["about", "blog", "watch", "mia", "contact"];
 
 describe("navLinks", () => {
   it.each(["ja", "en"] as const)(
-    "%s では about、blog、watch、mia、contact の順に並べ、blog は /blog/、contact は言語のお問い合わせのページ、他は言語のトップの節を指す",
+    "%s では about、blog、watch、mia、contact の順に並べ、blog は /blog/、他は言語のトップの節を指す",
     (lang) => {
-      for (const pathname of ["/blog/hello/", `/${lang}/contact/`]) {
+      for (const pathname of ["/blog/hello/", `/${lang}/`]) {
         expect(
           navLinks(lang, pathname).map(({ label, href }) => [label, href]),
         ).toEqual([
@@ -57,7 +50,7 @@ describe("navLinks", () => {
           ["blog", "/blog/"],
           ["watch", `/${lang}/#watch`],
           ["mia", `/${lang}/#mia`],
-          ["contact", `/${lang}/contact/`],
+          ["contact", `/${lang}/#contact`],
         ]);
       }
     },
@@ -70,7 +63,7 @@ describe("navLinks", () => {
     ].map((match) => match[1]);
     expect(labels).toEqual(LABELS);
     expect(navLinks("ja", "/blog/").map((l) => l.label)).toEqual(LABELS);
-    expect(navLinks("en", "/en/contact/").map((l) => l.label)).toEqual(LABELS);
+    expect(navLinks("en", "/en/").map((l) => l.label)).toEqual(LABELS);
   });
 
   it("節へのリンクの先は、どれもトップのページの節の id である", () => {
@@ -85,7 +78,7 @@ describe("navLinks", () => {
     const fragments = navLinks("ja", "/blog/").flatMap(
       ({ href }) => href.split("#")[1] ?? [],
     );
-    expect(fragments).toEqual(["about", "watch", "mia"]);
+    expect(fragments).toEqual(["about", "watch", "mia", "contact"]);
     expect(ids).toEqual(expect.arrayContaining(fragments));
   });
 
@@ -103,22 +96,8 @@ describe("navLinks", () => {
     expect(currents("ja", "/blogroll/")).toEqual([]);
   });
 
-  it("言語のお問い合わせのページでは contact を page にし、末尾のスラッシュが無くても同じにする", () => {
-    expect(currents("ja", "/ja/contact/")).toEqual(["contact=page"]);
-    expect(currents("ja", "/ja/contact")).toEqual(["contact=page"]);
-    expect(currents("en", "/en/contact/")).toEqual(["contact=page"]);
-  });
-
-  it("別の言語のお問い合わせのページと、他のページでは現在地を付けない", () => {
-    for (const pathname of [
-      "/en/contact/",
-      "/ja/",
-      "/ja",
-      "/ja/contact/thanks/",
-      "/ja/contacts/",
-      "/ja/about/contact/",
-      "/404",
-    ]) {
+  it("節の項目は、言語のトップのページでも他のページでも現在地にしない", () => {
+    for (const pathname of ["/ja/", "/ja", "/en/", "/ja/contact/", "/404"]) {
       expect(currents("ja", pathname), pathname).toEqual([]);
     }
   });

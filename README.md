@@ -1,7 +1,7 @@
 # lina-blog
 
 The repository of [ikili.pro](https://ikili.pro), the personal site and blog of Tsukusu Lina, a self-proclaimed virtual ikiri programmer.
-Astro 7 prerenders almost every page, and Cloudflare Workers serves them from Workers Static Assets, with a Hono app in `src/fetch.ts` for the routes that run on the Worker, such as the contact form and the text version of the site for curl.
+Astro 7 prerenders almost every page, and Cloudflare Workers serves them from Workers Static Assets, with a Hono app in `src/fetch.ts` for the routes that run on the Worker, such as the newest videos and the text version of the site for curl.
 Articles are published by a separate Worker (`workers/publish/`, also Hono).
 
 ## 🚀 Project Structure
@@ -27,7 +27,6 @@ Articles are published by a separate Worker (`workers/publish/`, also Hono).
 │   ├── components/     # Astro components, in a directory for each part of the site; the `.ts` modules of a part and their tests are in the same directory (the tests that read several parts are directly in `components/`)
 │   │   ├── article/    # A post's page: head, body, table of contents, reading progress, end window, the links to the next posts and the PR notice
 │   │   ├── blog/       # The blog pages (the list with the tag filter) and the window of post rows
-│   │   ├── contact/    # The contact form and its states
 │   │   ├── home/       # The top page: its bar, its six sections and what stands around them (the canvas, the controls and Mia's window)
 │   │   └── site/       # What more than one kind of page uses: header, footer, skip link, page head, section title, name logo, face mark, theme switch, breadcrumb and the note on a link that leaves the site
 │   ├── content/        # The `blog` collection and `published.json`, the record of which posts are on Nostr, written by the publishing Worker
@@ -37,10 +36,9 @@ Articles are published by a separate Worker (`workers/publish/`, also Hono).
 │   │   └── sections/   # A section of /dev/components/ in each file, with the classes only that section uses
 │   ├── i18n/           # Locales (ja, en), the locale picked for /, the path of the same page in another locale, canonical and hreflang URLs, and the UI strings per locale
 │   ├── layouts/        # The layout of every page but the top page (the skip link, the site header and the site footer), the layout of the top page, and the meta tags of `<head>` that both use
-│   ├── lib/            # The site's modules that are not components or pages, each with its unit test `<name>.test.ts` beside it: dates, links, page meta, the theme, the profile links, the sitemap, llms.txt and the text version of the site
+│   ├── lib/            # The site's modules that are not components or pages, each with its unit test `<name>.test.ts` beside it: dates, links, page meta, the theme, the email address and the profile links, the sitemap, llms.txt and the text version of the site
 │   │   ├── ansi-art/   # The text art of the avatar main-visual and its source image
 │   │   ├── blog/       # The blog: the frontmatter schema, the pages, RSS, the latest posts, the articles of the top page and which posts are on Nostr
-│   │   ├── contact/    # The contact form: its checks, the notification mail and Turnstile
 │   │   ├── og/         # OGP images: the fonts, the drawing and the pages that have one
 │   │   ├── server/     # The routes of the Hono app on the Worker and the check for command-line clients
 │   │   └── youtube/    # The YouTube feed and the videos of the top page
@@ -76,7 +74,7 @@ Whether a post is on Nostr is decided at build time from `src/content/published.
 
 Markdown is rendered by Sätteri with the plugins in `src/markdown/`. `/dev/markdown/`, a dev page (see “CSS”), shows `src/markdown/sample.md`, a sample article with every supported syntax. Code blocks are highlighted at build time by `src/markdown/highlight.ts`, which gives tokens role classes such as `hl-keyword` instead of inline styles; `markdown.syntaxHighlight` is off so Astro's own Shiki does not run. A paragraph that holds only a YouTube video URL (`https://youtu.be/<ID>` or `https://www.youtube.com/watch?v=<ID>`) becomes a lazily loaded `youtube-nocookie.com` player. An accordion is written as raw HTML (`<details>` and `<summary>`), and how to write one is in `docs/markdown.md`. An `<aside class="note">` or `<aside class="warning">` written as raw HTML in an article is styled as a message box (`docs/markdown.md` shows how to write one). The checkbox of a task list item gets an `aria-label` with the text of the item, and every table gets `tabindex="0"` so that a table wider than the article can be scrolled with the keyboard (`src/markdown/a11y.ts`). A link in an article to another site opens in a new tab and ends with an arrow `↗` and a hidden text that says so; a link of only images has no arrow, and a link in a heading or written as raw HTML is left as it is (`src/markdown/external-links.ts`).
 
-`astro build` also writes the text version of the site for command-line clients to `/text/ja.txt` and `/text/en.txt` (`src/pages/text/[lang].txt.ts`, built by `src/lib/text-site.ts`): the about text, the five latest posts, the profile links and how to get in touch (the contact form and a DM on Twitter (self-proclaimed X)), with every line in 80 terminal columns. The profile links come from `src/lib/profile-links.ts`, which `/llms.txt`, the sections of the top page, the links column of the site footer and the contact page use as well.
+`astro build` also writes the text version of the site for command-line clients to `/text/ja.txt` and `/text/en.txt` (`src/pages/text/[lang].txt.ts`, built by `src/lib/text-site.ts`): the about text, the five latest posts, the profile links and how to get in touch (the email address and a DM on Twitter (self-proclaimed X)), with every line in 80 terminal columns. The email address and the profile links come from `src/lib/profile-links.ts`, which `/llms.txt`, the sections of the top page and the site footer use as well.
 
 Unit tests (`*.test.ts` next to the code) cover logic such as the Hono routes, the blog frontmatter schema, the RSS items and the Markdown plugins; `src/lib/server/api.ts` and
 `workers/publish/src/app.ts` are tested with `app.request()`, and the plugins in `src/markdown/` with Sätteri's `markdownToHtml()`. `src/test/css-source.ts` reads the CSS of a `.css` file or of the `<style>` of an `.astro` file as rules with their `@media` and `@supports` conditions (`parseCss` and the other functions), so that a test can ask which rules set a property under which condition instead of matching the text of the CSS. Pages are checked by eye instead. What still moves under `prefers-reduced-motion: reduce` is measured in a browser: `node scripts/audit/reduced-motion.mjs --root . --port 4612` uses Playwright's Chromium (`bunx playwright install chromium` if it is not installed yet) and serves the build without building it again, so run `bun run build` first. It opens every page of the build but the top pages, whose stage still fades between its sections, and `/404` at 1440px and 390px in both themes, counts the running animations and transitions after the page opens, a Tab, hovers, a scroll and clicks, and exits with 1 when any is left (build with `LINA_DEV_PAGES=1` to include the sample posts and the dev pages); `--motion no-preference` only lists them. `src/styles/reduced-motion.test.ts` fails when a rule outside `@media (prefers-reduced-motion: reduce)` in a `.css` file or in a `<style>` element of an `.astro` file under `src/`, except the stage (see “The stage”), sets `transition` or a `transition-*` property to a value other than `none`, and one of its selectors is in no rule after it in the same source that is directly in `@media (prefers-reduced-motion: reduce)` and sets `transition: none`. `node scripts/audit/external-links.mjs` reads every HTML file in headless Chromium and exits with 1 when a link to another host lacks `target="_blank"`, `rel="noopener"` or the note that says it opens in a new tab, or when a link on the site has `target="_blank"` or the note; `--skip <css>` leaves out the links inside the elements it matches. It does not run in CI.
@@ -115,16 +113,15 @@ Without JavaScript, the page keeps the dark theme that `Layout.astro` renders.
 `src/components/site/ThemeToggle.astro` switches the theme with `toggleTheme` and saves it under the same key; when saving throws, the switch lasts only until the next page.
 The top page is always dark and has neither the script nor the switch.
 
-The site header (`src/components/site/SiteHeader.astro`) is on every page but the top page, which has a bar of its own (`src/components/home/TopBar.astro`). Both show the same items: `about`, `blog`, `watch`, `mia` and `contact`. In the bar each one leads to a section of the top page. In the header (`navLinks` in `src/components/site/site-nav.ts`) `blog` leads to `/blog/` and `contact` to the contact page, and they are marked as the current item there.
+The site header (`src/components/site/SiteHeader.astro`) is on every page but the top page, which has a bar of its own (`src/components/home/TopBar.astro`). Both show the same items: `about`, `blog`, `watch`, `mia` and `contact`. In the bar each one leads to a section of the top page. In the header (`navLinks` in `src/components/site/site-nav.ts`) `blog` leads to `/blog/` and is marked as the current item there, and the others lead to their sections of the top page.
 
 Breakpoints are the widths of the viewport at which a layout changes.
 In `@media`, `sizes` and `matchMedia`, write the wide side of a width N as `min-width: N` and the narrow side as `max-width: N-1`, without decimals such as `767.98px`, so that a viewport of exactly N px is on the wide side. `src/styles/breakpoints.test.ts` fails on a `min-width` or `max-width` of any other value.
-A container query (`@container` in `ContactForm.astro`) switches on the width of its component, not of the viewport, and is not in the table. Neither are the breakpoints of the stage, which are in `em` (see “The stage”).
+The breakpoints of the stage are in `em` and are not in the table (see “The stage”).
 
 | Width    | From this width (`min-width: N`) |
 | :------- | :------------------------------- |
-| `600px`  | The contact page and its form (`contact/index.astro`, `ContactForm.astro`) have more padding |
-| `768px`  | The sides of a page are 20px instead of 16px, a section heading is 40px, the footer shows its columns, and the end of an article is in two columns |
+| `768px`  | The sides of a page are 20px instead of 16px, a section heading is 40px, the footer shows its columns instead of only the email address and Twitter (self-proclaimed X), and the end of an article is in two columns |
 | `900px`  | The sides of a page are 64px, a section heading is 52px, and a post row has four columns |
 | `1024px` | The bar of the header holds the navigation and the language switch instead of the menu button, the footer has three columns, and an article has the column of its table of contents |
 | `1280px` | The title and the end of an article lose the rules for the narrower widths |
@@ -305,8 +302,8 @@ Policy into a `<meta http-equiv="content-security-policy">` at the end of `<head
 | Directive    | Value set in `astro.config.mjs`                                         | For                                  |
 | :----------- | :---------------------------------------------------------------------- | :----------------------------------- |
 | `img-src`    | `'self' https://img.ikili.pro https://i.ytimg.com`                      | Article images and YouTube thumbnails |
-| `script-src` | `'self' https://challenges.cloudflare.com` and the hashes of `THEME_SCRIPT` and of the boot script of the stage | Turnstile's `api.js`, the theme script and the script that starts the top page |
-| `frame-src`  | `https://challenges.cloudflare.com https://www.youtube-nocookie.com`    | The Turnstile widget and article videos |
+| `script-src` | The hashes of `THEME_SCRIPT` and of the boot script of the stage | The theme script and the script that starts the top page |
+| `frame-src`  | `https://www.youtube-nocookie.com`                                      | Article videos |
 
 `THEME_SCRIPT` (`src/lib/theme.ts`) and the boot script of the stage (`stageBootScript()` in
 `src/stage/boot.ts`) are rendered with `is:inline`, which Astro does not hash, so
@@ -326,8 +323,7 @@ the `Content-Security-Policy` header, which holds nothing else. The header and t
 therefore never need the same hashes.
 
 To check the policy, run `bun run preview:worker` and open the pages: the console of the browser
-lists the violations. Turnstile loads only when focus first enters the contact form or at the first
-submission, so opening the page does not load it.
+lists the violations.
 
 ## 🧰 Tools
 
@@ -452,86 +448,6 @@ It also stores images in the R2 bucket `lina-blog-images`, created once with
 `bunx cf r2 buckets create --name lina-blog-images`. Connect `img.ikili.pro` to the bucket as a
 custom domain (R2 > lina-blog-images > Settings > Custom Domains) and leave the `r2.dev` URL
 disabled; it is rate-limited and meant for development.
-
-## 🛡️ Turnstile
-
-`src/lib/contact/turnstile.ts` checks Turnstile tokens with Cloudflare's siteverify API. The secret key is a Worker secret named `TURNSTILE_SECRET_KEY` and is never committed:
-
-- In production, register it with `bunx cf workers secrets update TURNSTILE_SECRET_KEY --worker lina-blog`.
-- Locally, put it in `.dev.vars` at the root of the repository (ignored by git). `bun run preview:worker` reads it.
-
-The contact form (`src/components/contact/ContactForm.astro`) renders the widget with the site key `TURNSTILE_SITE_KEY`, a public variable declared with `astro:env` in `astro.config.mjs`. Pages are prerendered, so `astro build` reads it from the environment or from `.env` at the root of the repository (ignored by git), not from `.dev.vars`. Without it the build uses Cloudflare's test site key `1x00000000000000000000AA`, whose widget always passes with the dummy token `XXXX.DUMMY.TOKEN.XXXX`. A production secret key rejects that token, so a production build must set the real site key.
-
-Locally, use one of Cloudflare's test secret keys instead of the production key:
-
-| Secret key | siteverify result |
-| :-- | :-- |
-| `1x0000000000000000000000000000000AA` | Always passes |
-| `2x0000000000000000000000000000000AA` | Always fails (`invalid-input-response`) |
-
-For example, `.dev.vars` with the key that always passes:
-
-```sh
-TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
-```
-
-To see what a test key returns, post the dummy token to siteverify:
-
-```sh
-curl -sS -X POST https://challenges.cloudflare.com/turnstile/v0/siteverify \
-  --data-urlencode "secret=1x0000000000000000000000000000000AA" \
-  --data-urlencode "response=XXXX.DUMMY.TOKEN.XXXX"
-```
-
-The first key answers `"success":true`, and the second answers `"success":false` with `"error-codes":["invalid-input-response"]`.
-
-To check a test key through the contact form route, see the `curl` example in "Contact notifications".
-
-## 📧 Contact notifications
-
-`POST /api/contact` (`src/lib/server/api.ts`) sends the contact form notification to the site owner
-through the `CONTACT_MAIL` binding (`bindings.sendEmail` in `cloudflare.config.ts`). The recipient address is
-kept out of the repository and is given as the `CONTACT_MAIL_TO` secret.
-
-1. In the Cloudflare dashboard, enable Email Routing for `ikili.pro`. A Worker can only send
-   from an address on a domain with Email Routing enabled; the sender is `noreply@ikili.pro`,
-   the only address in `allowedSenderAddresses`.
-2. In Email Routing > Destination addresses, add the recipient address and open the link in the
-   verification mail. The binding only sends to verified destination addresses.
-3. Register the recipient as a Worker secret:
-
-   ```sh
-   bunx cf workers secrets update CONTACT_MAIL_TO --worker lina-blog
-   ```
-
-For local checks, put the address in `.dev.vars` at the repository root (ignored by Git), next
-to a Turnstile test secret key (see "Turnstile" above).
-`bun run preview:worker` reads it and does not deliver the mail:
-
-```sh
-TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
-CONTACT_MAIL_TO=you@example.com
-```
-
-`POST /api/contact` takes the form fields `kind`, `name`, `email`, `message` and
-`cf-turnstile-response` as `multipart/form-data` or `application/x-www-form-urlencoded`, and
-answers with JSON:
-
-| Status | Body | When |
-| :-- | :-- | :-- |
-| 200 | `{"ok":true}` | The notification was sent |
-| 400 | `{"ok":false,"error":"invalid","fields":{…}}` | `fields` maps each rejected field to `required`, `invalid`, `too_long` or `newline` |
-| 403 | `{"ok":false,"error":"turnstile"}` | The Turnstile token is missing or rejected |
-| 500 | `{"ok":false,"error":"failed"}` | A secret is not set, or sending failed |
-| 503 | `{"ok":false,"error":"failed"}` | siteverify could not be reached |
-
-With the `.dev.vars` above, this request answers 200 and the server prints the mail instead
-of sending it. With `TURNSTILE_SECRET_KEY=2x0000000000000000000000000000000AA` it answers 403:
-
-```sh
-curl -sS -X POST http://localhost:4321/api/contact -F kind=work -F name=Lina \
-  -F email=you@example.com -F message=Hello -F cf-turnstile-response=XXXX.DUMMY.TOKEN.XXXX
-```
 
 ## 📺 Newest videos
 

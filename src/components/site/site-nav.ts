@@ -1,7 +1,6 @@
 /**
  * Link targets of the site: the navigation and the language switch of the site header
- * (`SiteHeader.astro`), the top page and its sections, the contact page, and which section of a post
- * the reader is in.
+ * (`SiteHeader.astro`), the top page and its sections, and which section of a post the reader is in.
  */
 import { LOCALES, type Locale } from "../../i18n/locales";
 import { localizedPath } from "../../i18n/paths";
@@ -10,7 +9,7 @@ import { localizedPath } from "../../i18n/paths";
  * A section of the top page that the header or the footer links to, used as the fragment of the
  * link: the `id` of a `StageSection` in `src/components/home/`.
  */
-export type HomeSection = "about" | "watch" | "mia";
+export type HomeSection = "about" | "watch" | "mia" | "contact";
 
 /** Path of the blog, which has no locale prefix. */
 const BLOG_PATH = "/blog/";
@@ -35,11 +34,6 @@ export function homeSectionPath(lang: Locale, section: HomeSection): string {
   return `${topPagePath(lang)}#${section}`;
 }
 
-/** Returns the path of the contact page of `lang`, such as `/ja/contact/`. */
-export function contactPagePath(lang: Locale): string {
-  return `/${lang}/contact/`;
-}
-
 /** Value of `aria-current` of the item of the page: "page" or "true". */
 export type NavCurrent = "page" | "true";
 
@@ -55,13 +49,11 @@ export interface NavLink {
  * Returns the items of the main navigation in order: `about`, `blog`, `watch`, `mia` and `contact`,
  * as in the bar of the top page (`src/components/home/TopBar.astro`).
  *
- * `blog` links to the blog (`/blog/`) and `contact` to the contact page of `lang`
- * (`contactPagePath`), because these two have a page of their own. The others link to their section
- * of the top page of `lang`, such as `/ja/#about`.
+ * `blog` links to the blog (`/blog/`), because it has a page of its own. The others link to their
+ * section of the top page of `lang`, such as `/ja/#about`.
  *
  * `blog` is current with "page" on `/blog/` itself and with "true" on the pages under it, such as an
- * article or a list of a tag. `contact` is current with "page" on the contact page of `lang`. The
- * items of a section are never current.
+ * article or a list of a tag. The items of a section are never current.
  */
 export function navLinks(lang: Locale, pathname: string): NavLink[] {
   const section = (label: HomeSection): NavLink => ({
@@ -69,7 +61,6 @@ export function navLinks(lang: Locale, pathname: string): NavLink[] {
     href: homeSectionPath(lang, label),
     current: undefined,
   });
-  const contactPath = contactPagePath(lang);
   const blogCurrent: NavCurrent | undefined = isPage(pathname, BLOG_PATH)
     ? "page"
     : isBlogPath(pathname)
@@ -80,11 +71,7 @@ export function navLinks(lang: Locale, pathname: string): NavLink[] {
     { label: "blog", href: BLOG_PATH, current: blogCurrent },
     section("watch"),
     section("mia"),
-    {
-      label: "contact",
-      href: contactPath,
-      current: isPage(pathname, contactPath) ? "page" : undefined,
-    },
+    section("contact"),
   ];
 }
 

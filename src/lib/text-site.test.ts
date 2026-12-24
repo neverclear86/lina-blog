@@ -167,21 +167,21 @@ describe("buildTextSite", () => {
   it.each([
     [
       "ja",
-      "フォーム: https://example.com/ja/contact/",
+      "メール: contact@ikili.pro",
       "Twitter(自称X) の DM: https://x.com/TsukusuLina",
     ],
     [
       "en",
-      "Form: https://example.com/en/contact/",
+      "Email: contact@ikili.pro",
       "DM on Twitter (self-proclaimed X): https://x.com/TsukusuLina",
     ],
   ] as const)(
-    "%s: お問い合わせの節の末尾に、トップの誘いの行と、言語のお問い合わせのページの絶対 URL の行と、Twitter(自称X) の DM の行を載せる",
-    (locale, form, dm) => {
+    "%s: お問い合わせの節の末尾に、トップの誘いの行と、メールアドレスの行と、Twitter(自称X) の DM の行を載せる",
+    (locale, email, dm) => {
       const lines = buildTextSite(locale, [], site).split("\n");
       expect(lines.slice(-4, -1)).toEqual([
         translate(locale, "top.contact.lead"),
-        form,
+        email,
         dm,
       ]);
     },

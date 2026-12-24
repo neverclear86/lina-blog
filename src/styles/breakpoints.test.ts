@@ -10,7 +10,7 @@ const SRC = new URL("../", import.meta.url);
  * wide side of a width N is `min-width: N` and the narrow side is `max-width: N-1`, so the
  * viewport of exactly N px is on the wide side. The stage of the top page has its own (`isStage`).
  */
-const BREAKPOINTS = [600, 768, 900, 1024, 1280];
+const BREAKPOINTS = [768, 900, 1024, 1280];
 
 /** Returns the `(min-width: …)` and `(max-width: …)` features in `text`, in source order. */
 function widthFeatures(text: string): RegExpExecArray[] {

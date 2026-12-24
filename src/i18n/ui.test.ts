@@ -19,21 +19,21 @@ describe("translate", () => {
     );
   });
 
-  it("お問い合わせの JS が無いときの文言は日本語と英語で対になる", () => {
-    expect(translate("ja", "contact.noscript")).toBe(
-      "送信には JavaScript が必要です。",
+  it("アドレスをコピーできなかったときの文言は、日本語でも英語でも選んで手でコピーするよう案内する", () => {
+    expect(translate("ja", "contact.copyFail")).toBe(
+      "コピーできませんでした。アドレスを選んで、手でコピーしてください",
     );
-    expect(translate("en", "contact.noscript")).toBe(
-      "Sending requires JavaScript.",
+    expect(translate("en", "contact.copyFail")).toBe(
+      "Couldn't copy. Select the address and copy it by hand.",
     );
   });
 
   it("お問い合わせの DM の案内は、リンクの前後の文言が日本語と英語で決めた文になる", () => {
-    expect(translate("ja", "contact.dm.before")).toBe("フォームのほか、");
+    expect(translate("ja", "top.contact.dmBefore")).toBe("");
     expect(translate("ja", "contact.dm.after")).toBe(
       " の DM でも受け付けています。",
     );
-    expect(translate("en", "contact.dm.before")).toBe(
+    expect(translate("en", "top.contact.dmBefore")).toBe(
       "You can also send me a DM on ",
     );
     expect(translate("en", "contact.dm.after")).toBe(".");

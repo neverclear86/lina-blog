@@ -21,7 +21,6 @@ const WIRED: readonly (readonly [
   ["components/home/ContactSection.astro", 2, []],
   ["components/home/HeroSection.astro", 1, []],
   ["components/home/WatchSection.astro", 4, []],
-  ["pages/[lang]/contact/index.astro", 1, []],
 ];
 
 /** What a hidden text of its own says about the new tab, in each language. */
@@ -61,9 +60,13 @@ describe("外部リンクの配線", () => {
     },
   );
 
-  it("SiteFooter は links の列の <a> に target と rel を渡し、external のときだけ ExternalNote を置く", () => {
+  it("SiteFooter は links の列と compact の <a> に target と rel を渡し、external のときだけ ExternalNote を置く", () => {
     const text = source("components/site/SiteFooter.astro");
-    expect(text).toMatch(/<a href=\{href\} target=\{target\} rel=\{rel\}>/);
-    expect(text).toMatch(/\{external && <ExternalNote lang=\{lang\} \/>\}/);
+    expect(
+      text.match(/<a href=\{href\} target=\{target\} rel=\{rel\}>/g),
+    ).toHaveLength(2);
+    expect(
+      text.match(/\{external && <ExternalNote lang=\{lang\} \/>\}/g),
+    ).toHaveLength(2);
   });
 });

@@ -5,12 +5,11 @@
  * build writes `/text/ja.txt` and `/text/en.txt`.
  */
 
-import { contactPagePath } from "../components/site/site-nav";
 import type { Locale } from "../i18n/locales";
 import { translate } from "../i18n/ui";
 import { FEED_PATH, rssItemTitle } from "./blog/blog-rss";
 import type { BlogFrontmatter } from "./blog/blog-schema";
-import { PROFILE_LINKS, profileLink } from "./profile-links";
+import { CONTACT_EMAIL, PROFILE_LINKS, profileLink } from "./profile-links";
 
 /** Terminal columns that every line of the text version fits in. */
 const MAX_WIDTH = 80;
@@ -39,9 +38,9 @@ interface TextSiteStrings {
   noPosts: string;
   /**
    * The contact section, after the line of the top page that invites contact: the label before
-   * the form's URL and the label before the URL of the Twitter (self-proclaimed X) profile.
+   * the email address and the label before the URL of the Twitter (self-proclaimed X) profile.
    */
-  contact: { formLabel: string; dmLabel: string };
+  contact: { emailLabel: string; dmLabel: string };
 }
 
 /** Text of the text version in each locale. The type requires every locale. */
@@ -56,7 +55,7 @@ const STRINGS: Record<Locale, TextSiteStrings> = {
     name: "創好リナ（Tsukusu Lina）",
     noPosts: "まだ記事はありません。",
     contact: {
-      formLabel: "フォーム:",
+      emailLabel: "メール:",
       dmLabel: "Twitter(自称X) の DM:",
     },
   },
@@ -70,7 +69,7 @@ const STRINGS: Record<Locale, TextSiteStrings> = {
     name: "Tsukusu Lina (創好リナ)",
     noPosts: "No posts yet.",
     contact: {
-      formLabel: "Form:",
+      emailLabel: "Email:",
       dmLabel: "DM on Twitter (self-proclaimed X):",
     },
   },
@@ -132,8 +131,8 @@ function fitWidth(text: string, maxWidth: number): string {
  * Japan time, its title (with `【PR】` for a sponsored post, cut with `...` to fit the line) and
  * the absolute URL of its page; without posts, a line says there are none. The profile links
  * print `shortForm` instead of `url` when a link has one. The contact section ends with a line
- * that invites contact, a line with the absolute URL of the contact page of `locale` and a line
- * with the URL of the Twitter (self-proclaimed X) profile.
+ * that invites contact, a line with the email address and a line with the URL of the Twitter
+ * (self-proclaimed X) profile.
  *
  * @param locale Language of the text; the post titles stay in Japanese.
  * @param posts Posts of the `blog` collection, in any order.
@@ -187,7 +186,7 @@ export function buildTextSite(
     "",
     strings.headings.contact,
     translate(locale, "top.contact.lead"),
-    `${strings.contact.formLabel} ${new URL(contactPagePath(locale), site).toString()}`,
+    `${strings.contact.emailLabel} ${CONTACT_EMAIL}`,
     `${strings.contact.dmLabel} ${profileLink("twitter").url}`,
     "",
   ].join("\n");

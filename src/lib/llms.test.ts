@@ -17,10 +17,8 @@ describe("buildLlmsTxt", () => {
     expect(text).toContain("- [トップ（英語）](https://example.com/en/)\n");
   });
 
-  it("言語ごとのお問い合わせのページへのリンクを、トップページの次の行に書く", () => {
-    expect(text).toContain(
-      "- [トップ（英語）](https://example.com/en/)\n- [お問い合わせ（日本語）](https://example.com/ja/contact/)\n- [お問い合わせ（英語）](https://example.com/en/contact/)\n",
-    );
+  it("リンクの節の先頭に、メールアドレスの行を書く", () => {
+    expect(text).toContain("\n## リンク\n\n- メール: contact@ikili.pro\n- [");
   });
 
   it("ページの節の末尾に、ブログと RSS へのリンクを書く", () => {

@@ -29,7 +29,6 @@ const CONTAINERS: [string, string][] = [
   ["components/site/PageHead.astro", "inner"],
   ["components/blog/BlogIndex.astro", "list"],
   ["pages/blog/[slug].astro", "body"],
-  ["pages/[lang]/contact/index.astro", "content"],
   ["pages/404.astro", "not-found"],
 ];
 
