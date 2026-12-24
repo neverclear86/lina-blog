@@ -168,7 +168,7 @@ Fonts are self-hosted with the Astro Fonts API (`fonts` in `astro.config.mjs`). 
 downloads them from Google Fonts, and pages load them from `/_astro/fonts/`, never from a font
 CDN. `src/layouts/Layout.astro` emits the `@font-face` rules on every page but the top page and
 sets `--font-body` on `html`; `src/styles/global.css` builds `--font-mono` there from
-`--font-mono-latin` (JetBrains Mono) and `--font-body`. No font file is preloaded.
+`--font-mono-latin` (JetBrains Mono) and `--font-body`. Those pages preload no font file.
 
 | CSS variable     | Font                                                  | Weights       | Used for                                                                                                              |
 | :--------------- | :---------------------------------------------------- | :------------ | :-------------------------------------------------------------------------------------------------------------------- |
