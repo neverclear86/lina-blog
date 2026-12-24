@@ -41,4 +41,4 @@ Astro のドキュメント: https://docs.astro.build
 
 ## PR を作る前の検査
 
-CI（`.github/workflows/ci.yml`）と同じ検査を、手元で通す: `bunx biome ci`、`bunx astro check`、`bun run test`、`bun run build`。
+CI（`.github/workflows/ci.yml`）と同じ検査を、手元で通す: `bunx biome ci`、`bun run typecheck`、`bun run test`、`bun run build`。
