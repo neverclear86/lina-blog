@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { translate } from "../i18n/ui";
 import { buildTextSite, displayWidth, type TextSitePost } from "./text-site";
 
 const site = new URL("https://example.com");
@@ -66,13 +67,16 @@ describe("buildTextSite", () => {
   );
 
   it.each([
-    ["ja", "創好リナ（Tsukusu Lina）", "バーチャルイキリプログラマ"],
-    ["en", "Tsukusu Lina (創好リナ)", 'A virtual "ikiri" programmer'],
-  ] as const)("%s: 自己紹介に名前と肩書きを載せる", (locale, name, title) => {
-    const text = buildTextSite(locale, [], site);
-    expect(text).toContain(`\n${name}\n`);
-    expect(text).toContain(`\n${title}`);
-  });
+    ["ja", "創好リナ（Tsukusu Lina）"],
+    ["en", "Tsukusu Lina (創好リナ)"],
+  ] as const)(
+    "%s: 自己紹介は名前と、トップのプロフィールの文である",
+    (locale, name) => {
+      expect(buildTextSite(locale, [], site)).toContain(
+        `\n${HEADINGS[locale][0]}\n${name}\n${translate(locale, "top.about.lead")}\n\n`,
+      );
+    },
+  );
 
   it("最新記事は日付の新しい順に 5 件まで、日付とタイトルと記事の絶対 URL を載せる", () => {
     const lines = buildTextSite("ja", posts, site).split("\n");
@@ -163,21 +167,23 @@ describe("buildTextSite", () => {
   it.each([
     [
       "ja",
-      "お仕事のご相談やコラボのお誘いなどはこちらから。",
       "フォーム: https://example.com/ja/contact/",
       "Twitter(自称X) の DM: https://x.com/TsukusuLina",
     ],
     [
       "en",
-      "For work inquiries, collaborations and more,",
-      "use the form: https://example.com/en/contact/",
-      "or send a DM on Twitter (self-proclaimed X): https://x.com/TsukusuLina",
+      "Form: https://example.com/en/contact/",
+      "DM on Twitter (self-proclaimed X): https://x.com/TsukusuLina",
     ],
   ] as const)(
-    "%s: お問い合わせの節の末尾に、誘いの行と、言語のお問い合わせのページの絶対 URL の行と、Twitter(自称X) の DM の行を載せる",
-    (locale, lead, form, dm) => {
+    "%s: お問い合わせの節の末尾に、トップの誘いの行と、言語のお問い合わせのページの絶対 URL の行と、Twitter(自称X) の DM の行を載せる",
+    (locale, form, dm) => {
       const lines = buildTextSite(locale, [], site).split("\n");
-      expect(lines.slice(-4, -1)).toEqual([lead, form, dm]);
+      expect(lines.slice(-4, -1)).toEqual([
+        translate(locale, "top.contact.lead"),
+        form,
+        dm,
+      ]);
     },
   );
 
