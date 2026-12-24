@@ -80,7 +80,7 @@ R2 のキーは `{name}` そのものである。
 `markdown` は、`## 内容のハッシュ` の正規化を済ませたものである。
 frontmatter は、ブログの frontmatter のスキーマ（`src/lib/blog/blog-schema.ts`）から `date` を除いたものである。
 frontmatter は、`markdown` の 1 行目の `---` の行と、次の `---` だけの行の間に YAML で書く。
-Worker は、サイトのビルド（Astro）と同じ `js-yaml` で読む。
+Worker は、サイトのビルド（Astro）と同じ `yaml` を、同じ設定で読む。
 閉じの `---` の行より前に `---` か `+++` で始まる行があるときは、Astro と区切りの位置が変わるので、frontmatter が無いものとして扱う。
 frontmatter に `date` が有るときは、422 `invalid_frontmatter` で拒む。
 Worker は段 3 で frontmatter の末尾に `date` の行を足すので、足すと YAML として読めなくなる frontmatter（`...` の行で終わるもの、マッピングを字下げしたもの、フロー形式の `{…}` で書いたもの）も、422 `invalid_frontmatter` で拒む。

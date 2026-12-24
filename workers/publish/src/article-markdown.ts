@@ -1,7 +1,7 @@
 import type { z } from "astro/zod";
-import { load, YAMLException } from "js-yaml";
 import { blogSchema } from "../../../src/lib/blog/blog-schema";
 import type { ErrorCode } from "./errors";
+import { parseFrontmatterYaml } from "./frontmatter-yaml";
 
 /**
  * Frontmatter of an article sent to the publish Worker, as `docs/publish-api.md` defines it:
@@ -52,7 +52,7 @@ export type ParseArticleResult =
  *   indented or in flow style), or it does not match `blogSchema` without `date`.
  * - `slug_mismatch` when the frontmatter's `slug` differs from `slug`.
  *
- * The frontmatter is read with `js-yaml`'s `load`, as Astro reads the frontmatter of a post,
+ * The frontmatter is read with `parseFrontmatterYaml`, as Astro reads the frontmatter of a post,
  * so a frontmatter that passes here is read the same way by `astro build`, and so is the
  * frontmatter that {@link insertFrontmatterDate} makes from it.
  *
@@ -85,10 +85,12 @@ export function parseArticleMarkdown(
 
   let data: unknown;
   try {
-    data = load(match[1]);
+    data = parseFrontmatterYaml(match[1]);
   } catch (error) {
-    const reason =
-      error instanceof YAMLException ? error.reason : String(error);
+    // The message of a YAML error goes on with the lines around the error after the first line.
+    const reason = String(error instanceof Error ? error.message : error)
+      .split("\n")[0]
+      .replace(/:$/, "");
     return {
       ok: false,
       code: "invalid_frontmatter",
@@ -154,9 +156,9 @@ export function parseArticleMarkdown(
 /**
  * Inserts a `date: <date>` line just before the closing `---` line of the frontmatter of
  * `markdown`, found as {@link parseArticleMarkdown} finds it, and keeps every other line as is.
- * The value is written without quotes, so `js-yaml` reads a date-time such as
+ * The value is written without quotes, so YAML reads a date-time such as
  * `2026-09-28T12:34:56Z` as a Date, which the `date` of `blogSchema` accepts.
- * The frontmatter with the line is loaded with `js-yaml` first, so `astro build` can read it.
+ * The frontmatter with the line is loaded with `parseFrontmatterYaml` first, so `astro build` can read it.
  *
  * @param markdown The markdown of an article, frontmatter included, without `date`.
  * @param date The value of `date`.
@@ -186,7 +188,7 @@ function dateLine(date: string): string {
 
 /**
  * Tells whether `yaml`, the text between the `---` lines of a frontmatter, still loads with
- * `js-yaml` once the `date` line is added at its end. It does not when `yaml` ends with the
+ * `parseFrontmatterYaml` once the `date` line is added at its end. It does not when `yaml` ends with the
  * document end `...` or its mapping is indented or in flow style. A `date` line after a mapping
  * that starts at the first column becomes a key of that mapping, so loading is the whole check.
  *
@@ -196,7 +198,7 @@ function dateLine(date: string): string {
  */
 function acceptsDateLine(yaml: string, date = SAMPLE_DATE): boolean {
   try {
-    load(`${yaml}${dateLine(date)}`);
+    parseFrontmatterYaml(`${yaml}${dateLine(date)}`);
     return true;
   } catch {
     return false;
