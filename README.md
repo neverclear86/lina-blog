@@ -344,12 +344,13 @@ All commands are run from the root of the project, from a terminal:
 | `bun run format`      | Formats files with Biome                            |
 | `bun run lint`        | Lints files with Biome                              |
 | `bun run check`       | Runs Biome formatting, lint and import checks       |
+| `bun run typecheck`   | Checks the types of `.ts` and `.astro` files with TypeScript 7 |
 | `bun run test`        | Runs unit tests with Vitest                         |
 | `bun run sync -- --vault <path>` | Syncs the Vault's articles to the publish Worker (`PUBLISH_URL`, `PUBLISH_TOKEN`); `--dry-run` only compares |
 | `bun run a11y [path...]` | Audits the build with axe and a contrast check (build with `LINA_DEV_PAGES=1` first) |
 | `bun run lighthouse`  | Measures four pages of the build with Lighthouse CI (see "CI and deployment") |
 | `bun run import:avatars <dir>` | Makes the four avatar images in `src/assets/` from the v2.1 originals in `<dir>` |
-| `bun astro ...`       | Runs CLI commands like `astro add`, `astro check`   |
+| `bun astro ...`       | Runs CLI commands like `astro add`, `astro sync`    |
 
 Biome formats the expressions of an `.astro` file (`{items.map((item) => (…))}`) too: the elements inside one are indented from the line of its `{`.
 
@@ -365,13 +366,15 @@ Biome formats the expressions of an `.astro` file (`{items.map((item) => (…))}
 
 CI fails on any other form. `bun run check --write` rewrites it.
 
+`bun run typecheck` runs `tsc` of TypeScript 7 instead of `astro check`, which needs TypeScript 6. `tsc` reads `.astro` files through `@astrojs/ts-content-mapper` (`contentMappers` in `tsconfig.json`), and it ignores that package without `--runExternalCode`.
+
 Biome does not format or lint Markdown (`markdown` in `biome.json`). The publish Worker commits the posts, so CI must not depend on how they are written, and the formatter breaks the nested keys of a frontmatter (`sponsor`).
 
 ## 🚢 CI and deployment
 
 GitHub Actions runs four workflows:
 
-- `.github/workflows/ci.yml` runs on every pull request: `biome ci`, `astro check`, `bun run test` and `bun run build`.
+- `.github/workflows/ci.yml` runs on every pull request: `biome ci`, `bun run typecheck`, `bun run test` and `bun run build`.
 - `.github/workflows/lighthouse.yml` runs on every pull request: it builds the site with
   `LINA_DEV_PAGES=1`, measures `/ja/`, `/en/`, `/blog/` and `/blog/dev-preview-sample/` served
   by `astro preview` with Lighthouse CI as mobile (three runs each, set in `lighthouserc.cjs`) and
