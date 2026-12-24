@@ -70,8 +70,7 @@ export interface ObsidianError {
 
 /** Result of `convertObsidianSyntax`: the converted body, or every error in the body. */
 export type ObsidianConversion =
-  | { ok: true; markdown: string }
-  | { ok: false; errors: ObsidianError[] };
+  { ok: true; markdown: string } | { ok: false; errors: ObsidianError[] };
 
 /** 1-based line of `text` that the character at `index` is on. */
 function lineAt(text: string, index: number): number {

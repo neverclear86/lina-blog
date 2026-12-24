@@ -37,32 +37,34 @@ const { path, posts, emptyText } = Astro.props;
     <span aria-hidden="true">$ </span>ls -lt{" "}<span class="dir">{path}</span>
   </div>
   {posts.length === 0 ? (
-  <p class="empty">{emptyText}</p>
-) : (
-  <ul class="list">
-    {posts.map(({ data }) => (
-      <li>
-        <a class="row" href={`/blog/${data.slug}/`}>
-          <span class="meta">
-            <time class="label date" datetime={data.date.toISOString()}>
-              {formatJstDate(data.date)}
-            </time>
-            <span class="tags">
-              {data.tags.map((tag) => (
-                <span class="tag">{translate("ja", tagUiKeys(tag).label)}</span>
-              ))}
-              {data.sponsor && <span class="tag pr">PR</span>}
+    <p class="empty">{emptyText}</p>
+  ) : (
+    <ul class="list">
+      {posts.map(({ data }) => (
+        <li>
+          <a class="row" href={`/blog/${data.slug}/`}>
+            <span class="meta">
+              <time class="label date" datetime={data.date.toISOString()}>
+                {formatJstDate(data.date)}
+              </time>
+              <span class="tags">
+                {data.tags.map((tag) => (
+                  <span class="tag">
+                    {translate("ja", tagUiKeys(tag).label)}
+                  </span>
+                ))}
+                {data.sponsor && <span class="tag pr">PR</span>}
+              </span>
             </span>
-          </span>
-          <strong class="title link-title">{data.title}</strong>
-          <span class="arrow" aria-hidden="true">
-            →
-          </span>
-        </a>
-      </li>
-    ))}
-  </ul>
-)}
+            <strong class="title link-title">{data.title}</strong>
+            <span class="arrow" aria-hidden="true">
+              →
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
 </div>
 
 <style>

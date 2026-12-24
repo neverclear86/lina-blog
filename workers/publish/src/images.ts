@@ -43,8 +43,7 @@ export type ImageBucket = {
 
 /** Result of {@link headImage}. `image` is `null` when the bucket has no such key. */
 export type HeadImageResult =
-  | { ok: true; image: StoredImage | null }
-  | { ok: false; message: string };
+  { ok: true; image: StoredImage | null } | { ok: false; message: string };
 
 /** Result of {@link putImage}. `created` is false when the image was already stored. */
 export type PutImageResult =
@@ -53,8 +52,7 @@ export type PutImageResult =
 
 /** Result of {@link deleteImages}. */
 export type DeleteImagesResult =
-  | { ok: true }
-  | { ok: false; code: "upstream_error"; message: string };
+  { ok: true } | { ok: false; code: "upstream_error"; message: string };
 
 /**
  * Checks an image name of the publish Worker: `<sha256>.<ext>`, where `<sha256>` is 64

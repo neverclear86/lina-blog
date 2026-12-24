@@ -49,6 +49,14 @@
       "arrowParentheses": "always"
     }
   },
+  "markdown": {
+    "formatter": {
+      "enabled": false
+    },
+    "linter": {
+      "enabled": false
+    }
+  },
   "html": {
     "experimentalFullSupportEnabled": true,
     "formatter": {

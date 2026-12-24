@@ -52,8 +52,8 @@ const t = useTranslations(lang);
           required
         >
           {CONTACT_KINDS.map((kind) => (
-  <option value={kind}>{t(`contact.kind.${kind}`)}</option>
-))}
+            <option value={kind}>{t(`contact.kind.${kind}`)}</option>
+          ))}
         </select>
         <p id="contact-kind-error" class="error"></p>
       </div>

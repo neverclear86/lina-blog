@@ -42,10 +42,10 @@ const Name = title === undefined ? Heading : "span"; // without a title the name
     <Name class="label name">{label}</Name>
     <span class="rule" aria-hidden="true"></span>
     {path !== undefined && (
-  <span class="label path" aria-hidden="true">
-    {path}
-  </span>
-)}
+      <span class="label path" aria-hidden="true">
+        {path}
+      </span>
+    )}
   </div>
   {title !== undefined && <Heading class="title">{title}</Heading>}
 </div>

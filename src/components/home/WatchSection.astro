@@ -62,27 +62,27 @@ const hashtag = "https://x.com/hashtag/linatx";
     </a>
     <ul class="vids">
       {others.map((video) => (
-  <li>
-    <a
-      href={watchUrl(video.id)}
-      {...externalLinkAttrs(watchUrl(video.id), site)}
-    >
-      <img
-        src={thumbnailUrl(video.id, "mqdefault")}
-        width="320"
-        height="180"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      >
-      <span class="d">{video.mark}</span>
-      <span class="t" lang={japanese}>
-        {video.title}
-      </span>
-      <ExternalNote lang={lang} />
-    </a>
-  </li>
-))}
+        <li>
+          <a
+            href={watchUrl(video.id)}
+            {...externalLinkAttrs(watchUrl(video.id), site)}
+          >
+            <img
+              src={thumbnailUrl(video.id, "mqdefault")}
+              width="320"
+              height="180"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            >
+            <span class="d">{video.mark}</span>
+            <span class="t" lang={japanese}>
+              {video.title}
+            </span>
+            <ExternalNote lang={lang} />
+          </a>
+        </li>
+      ))}
     </ul>
   </div>
   <p class="more in">

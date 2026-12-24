@@ -55,11 +55,11 @@ const crumbs = [
           href={twitter.url}
           {...externalLinkAttrs(twitter.url, site)}
           >{twitterLabel.map((segment, index) => (
-  <>
-    {index > 0 && <wbr />}
-    <span class="segment">{segment}</span>
-  </>
-))}<ExternalNote lang={lang} /></a
+            <>
+              {index > 0 && <wbr />}
+              <span class="segment">{segment}</span>
+            </>
+          ))}<ExternalNote lang={lang} /></a
         >{t("contact.dm.after")}
       </p>
     </PageHead>

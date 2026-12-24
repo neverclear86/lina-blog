@@ -48,16 +48,16 @@ const files = markFiles(size, tone);
 
 <span class="face-icon">
   {(["light", "dark"] as const).map((theme) => (
-  <img
-    src={FILES[files[theme]].src}
-    alt={alt}
-    width={size}
-    height={size}
-    loading="lazy"
-    decoding="async"
-    class={`on-${theme}`}
-  />
-))}
+    <img
+      src={FILES[files[theme]].src}
+      alt={alt}
+      width={size}
+      height={size}
+      loading="lazy"
+      decoding="async"
+      class={`on-${theme}`}
+    />
+  ))}
 </span>
 
 <style>

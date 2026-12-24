@@ -33,14 +33,7 @@ export type Face =
  * eyes).
  */
 export type LinaFace =
-  | "joy"
-  | "wow"
-  | "mukure"
-  | "akire"
-  | "hate"
-  | "wakaran"
-  | "cry"
-  | "shiro";
+  "joy" | "wow" | "mukure" | "akire" | "hate" | "wakaran" | "cry" | "shiro";
 
 /** One line of Mia, with what follows it. */
 export interface Line {

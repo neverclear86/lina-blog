@@ -15,12 +15,7 @@ export type ErrorCode =
 
 /** Step of the processing in which a request failed, as listed in `docs/publish-api.md`. */
 export type ErrorStep =
-  | "images"
-  | "commit"
-  | "nostr"
-  | "zenn"
-  | "record"
-  | "list";
+  "images" | "commit" | "nostr" | "zenn" | "record" | "list";
 
 /** Body of every error response of the publish Worker. */
 export type ErrorBody = {

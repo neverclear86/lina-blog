@@ -48,13 +48,11 @@ export type NostrConfig = {
 
 /** Result of {@link readNostrConfig}. `message` explains a failure and never holds a secret. */
 export type NostrConfigResult =
-  | { ok: true; config: NostrConfig }
-  | { ok: false; message: string };
+  { ok: true; config: NostrConfig } | { ok: false; message: string };
 
 /** Result of posting to Nostr. `message` explains a failure for the error body. */
 export type NostrPublishResult =
-  | { ok: true; eventId: string }
-  | { ok: false; message: string };
+  { ok: true; eventId: string } | { ok: false; message: string };
 
 /**
  * Reads the Nostr settings of the Worker. Fails when `NOSTR_BUNKER_URL` or `NOSTR_CLIENT_KEY`

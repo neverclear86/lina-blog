@@ -57,11 +57,11 @@ const twitter = labelSegments(translate("ja", "social.twitter"));
         {...externalLinkAttrs(twitterUrl, site, "noopener noreferrer")}
         ><span class="name"
           >{twitter.map((segment, index) => (
-  <>
-    {index > 0 && <wbr />}
-    <span class="segment">{segment}</span>
-  </>
-))}<span class="sr-only-narrow"
+            <>
+              {index > 0 && <wbr />}
+              <span class="segment">{segment}</span>
+            </>
+          ))}<span class="sr-only-narrow"
             >{translate("ja", "articleEnd.shareSuffix")}</span
           ></span
         ><ExternalNote lang="ja" /></a

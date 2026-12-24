@@ -351,23 +351,21 @@ All commands are run from the root of the project, from a terminal:
 | `bun run import:avatars <dir>` | Makes the four avatar images in `src/assets/` from the v2.1 originals in `<dir>` |
 | `bun astro ...`       | Runs CLI commands like `astro add`, `astro check`   |
 
-Biome does not report the indentation inside the expressions of an `.astro` file (`{items.map((item) => (…))}`): `biome ci`, `biome check` and `biome format` leave it as written.
-Only `biome check --write` re-prints each top-level expression (one that is not inside another expression), as if it began in column 0 of the file instead of at its `{`.
-It indents the elements by 2 spaces per level from column 0 and puts the closing `))}` of the top-level expression in column 0; an expression nested inside it is indented by its level, and its `))}` lines up with the line that opens it.
-It also joins an expression that fits on one line, and puts sibling elements that do not fit on one line on separate lines.
-Write expressions in that form:
+Biome formats the expressions of an `.astro` file (`{items.map((item) => (…))}`) too: the elements inside one are indented from the line of its `{`.
 
 ```astro
 <ul>
   {items.map((item) => (
-  <li>
-    <a href={item.href}>{item.label}</a>
-  </li>
-))}
+    <li>
+      <a href={item.href}>{item.label}</a>
+    </li>
+  ))}
 </ul>
 ```
 
 CI fails on any other form. `bun run check --write` rewrites it.
+
+Biome does not format or lint Markdown (`markdown` in `biome.json`). The publish Worker commits the posts, so CI must not depend on how they are written, and the formatter breaks the nested keys of a frontmatter (`sponsor`).
 
 ## 🚢 CI and deployment
 

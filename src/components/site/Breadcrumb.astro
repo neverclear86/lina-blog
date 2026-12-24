@@ -39,23 +39,23 @@ const last = items.length - 1;
 <nav aria-label={translate(lang, "nav.breadcrumb")}>
   <ol>
     {items.map((item, index) => (
-  <li>
-    {item.href === undefined ? (
-      <span aria-current={index === last ? "page" : undefined}>
-        {item.text}
-      </span>
-    ) : (
-      <a
-        href={item.href}
-        aria-label={item.label}
-        aria-current={index === last ? "page" : undefined}
-      >
-        {item.text}
-      </a>
-    )}
-    {index < last && <span aria-hidden="true">/</span>}
-  </li>
-))}
+      <li>
+        {item.href === undefined ? (
+          <span aria-current={index === last ? "page" : undefined}>
+            {item.text}
+          </span>
+        ) : (
+          <a
+            href={item.href}
+            aria-label={item.label}
+            aria-current={index === last ? "page" : undefined}
+          >
+            {item.text}
+          </a>
+        )}
+        {index < last && <span aria-hidden="true">/</span>}
+      </li>
+    ))}
   </ol>
 </nav>
 

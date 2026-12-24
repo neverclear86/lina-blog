@@ -50,9 +50,9 @@ const others = languageLinks(lang, Astro.url.pathname).filter(
       <a href="#contact">contact</a>
     </nav>
     {others.map(({ locale, href }) => (
-  <a class="lang" href={href} hreflang={locale} lang={locale}>
-    {locale.toUpperCase()}
-  </a>
-))}
+      <a class="lang" href={href} hreflang={locale} lang={locale}>
+        {locale.toUpperCase()}
+      </a>
+    ))}
   </div>
 </header>

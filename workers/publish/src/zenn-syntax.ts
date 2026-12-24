@@ -40,8 +40,7 @@ const SUMMARY = /^<summary>(.*)<\/summary>[ \t]*$/;
 
 /** Result of {@link convertToZennSyntax}. */
 export type ZennSyntaxResult =
-  | { ok: true; markdown: string }
-  | { ok: false; message: string };
+  { ok: true; markdown: string } | { ok: false; message: string };
 
 function isBlank(line: string | undefined): boolean {
   return line === undefined || line.trim() === "";

@@ -101,25 +101,25 @@ const nostrUrl = isNostrPublished(slug, nostrPublishedSlugs)
     />
     <div class="body page-width">
       {notice && (
-  <div class="sponsor">
-    <SponsorNotice notice={notice} />
-  </div>
-)}
+        <div class="sponsor">
+          <SponsorNotice notice={notice} />
+        </div>
+      )}
       <div class="cols">
         <div class="toc-col">
           {toc.length > 0 && (
-  <aside class="toc-side">
-    <ArticleToc items={toc} lang="ja" variant="window" />
-    <ReadingProgress variant="bar" hidden />
-  </aside>
-)}
+            <aside class="toc-side">
+              <ArticleToc items={toc} lang="ja" variant="window" />
+              <ReadingProgress variant="bar" hidden />
+            </aside>
+          )}
         </div>
         <div class="text">
           {toc.length > 0 && (
-  <div class="toc-sheet">
-    <ArticleToc items={toc} lang="ja" variant="sheet" />
-  </div>
-)}
+            <div class="toc-sheet">
+              <ArticleToc items={toc} lang="ja" variant="sheet" />
+            </div>
+          )}
           <ArticleBody lang="ja"><Content /></ArticleBody>
           <ArticleEnd title={title} url={url} />
           <PostNav prev={prev} next={next} />

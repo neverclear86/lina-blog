@@ -46,8 +46,7 @@ export type ContactErrors = Partial<Record<ContactField, ContactErrorCode>>;
 
 /** Result of `validateContact`: the validated input, or the errors of every rejected field. */
 export type ContactValidation =
-  | { ok: true; value: ContactInput }
-  | { ok: false; errors: ContactErrors };
+  { ok: true; value: ContactInput } | { ok: false; errors: ContactErrors };
 
 /**
  * The HTML standard's "valid email address" pattern, the same check as
