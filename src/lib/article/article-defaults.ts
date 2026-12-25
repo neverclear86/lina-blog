@@ -2,7 +2,6 @@ import type { SyntaxNode } from "@lezer/common";
 import { linkDefinitions, linkTarget, parseBody } from "./article-syntax.ts";
 
 const DEFAULT_EMOJI = new Map<unknown, string>([
-  ["制作記", "🎬"],
   ["技術", "💻"],
   ["日記", "📔"],
 ]);

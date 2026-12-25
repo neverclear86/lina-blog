@@ -27,6 +27,7 @@ const CONTAINERS: [string, string][] = [
   ["components/site/PageHead.astro", "inner"],
   ["components/blog/BlogIndex.astro", "list"],
   ["pages/blog/[slug].astro", "body"],
+  ["pages/404.astro", "words"],
 ];
 
 /** The properties that the rule of a container must leave to `.page-width`. */
@@ -83,17 +84,6 @@ describe("ページの幅と左右の余白", () => {
       expect(owned).toEqual([]);
     },
   );
-
-  it("404 のページは PageHead に入れ、自分の幅と左右の余白を持たない", () => {
-    const page = source("pages/404.astro");
-    expect(page).toContain("<PageHead>");
-    const owned = declarationsOf(parseCss(cssOfAstro(page))).filter(
-      (declaration) =>
-        OWNED.includes(declaration.split(":")[0]) &&
-        declaration !== "margin: 0",
-    );
-    expect(owned).toEqual([]);
-  });
 
   it("舞台のほかでは、global.css だけが max-width: 1440px を宣言する", () => {
     const paths = readdirSync(SRC, {

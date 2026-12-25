@@ -62,7 +62,7 @@ function putArticle(slug: string, fields: string, body: string) {
 }
 
 const FIELDS =
-  "title: 猫カメラ\ntags: [制作記]\ndate: 2026-12-25T21:00:00+09:00\n";
+  "title: 猫カメラ\ntags: [日記]\ndate: 2026-12-25T21:00:00+09:00\n";
 
 /** Writes a value as JSON, which YAML reads as the same value, with every character escaped. */
 function yamlJson(value: unknown): string {
@@ -121,8 +121,8 @@ describe("importCommand", () => {
       title: "猫カメラ",
       slug: A,
       date: new Date("2026-12-25T12:00:00Z"),
-      tags: ["制作記"],
-      emoji: "🎬",
+      tags: ["日記"],
+      emoji: "📔",
       description: "猫を撮るカメラです。",
     });
     expect(values).not.toHaveProperty("published");

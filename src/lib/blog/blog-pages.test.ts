@@ -17,9 +17,8 @@ function post(slug: string, date: string) {
 }
 
 describe("blogTagPagePaths", () => {
-  it("記事が無くても、制作記・技術・日記の 3 つのタグのページをこの順に出す", () => {
+  it("記事が無くても、技術・日記の 2 つのタグのページをこの順に出す", () => {
     expect(blogTagPagePaths()).toEqual([
-      { params: { tag: "devlog" }, props: { tag: "制作記" } },
       { params: { tag: "tech" }, props: { tag: "技術" } },
       { params: { tag: "diary" }, props: { tag: "日記" } },
     ]);
@@ -41,14 +40,13 @@ describe("blogListText", () => {
     expect(translate("ja", text.noPosts)).toBe("技術の記事はまだありません。");
   });
 
-  it("3 つのタグの副題と 0 件の文はそれぞれのタグの名前を含む", () => {
+  it("2 つのタグの副題と 0 件の文はそれぞれのタグの名前を含む", () => {
     expect(
-      (["制作記", "技術", "日記"] as const).map((tag) => {
+      (["技術", "日記"] as const).map((tag) => {
         const { subtitle, noPosts } = blogListText(tag);
         return [translate("ja", subtitle), translate("ja", noPosts)];
       }),
     ).toEqual([
-      ["制作記の記事", "制作記の記事はまだありません。"],
       ["技術の記事", "技術の記事はまだありません。"],
       ["日記の記事", "日記の記事はまだありません。"],
     ]);
@@ -56,7 +54,7 @@ describe("blogListText", () => {
 });
 
 describe("tagFilterLinks", () => {
-  it("すべて・制作記・技術・日記の順に、/blog/ とタグのページを指す", () => {
+  it("すべて・技術・日記の順に、/blog/ とタグのページを指す", () => {
     expect(
       tagFilterLinks(undefined).map(({ key, href }) => [
         translate("ja", key),
@@ -64,7 +62,6 @@ describe("tagFilterLinks", () => {
       ]),
     ).toEqual([
       ["すべて", "/blog/"],
-      ["制作記", "/blog/tags/devlog/"],
       ["技術", "/blog/tags/tech/"],
       ["日記", "/blog/tags/diary/"],
     ]);

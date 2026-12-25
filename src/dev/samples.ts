@@ -48,15 +48,15 @@ export const sampleToc: ComponentProps<typeof ArticleToc>["items"] = [
 ];
 
 // Posts for the post rows samples: the first one, which is large, with a description, a title that
-// wraps to three lines or more at 390px, three tags and a sponsor. They are not in date order, to show
+// wraps to three lines or more at 390px, two tags and a sponsor. They are not in date order, to show
 // that the rows keep the order they are given.
 export const sampleListPosts: ComponentProps<typeof PostRows>["posts"] = [
   {
     data: {
       title: "サイトをAstroで作り直した話",
-      slug: "sample-post-devlog",
+      slug: "sample-post-site",
       date: new Date("2026-09-20"),
-      tags: ["制作記"],
+      tags: ["技術"],
       description:
         "トップページに合わせて、記事の一覧と記事のページを読みやすく作り直した記録。",
     },
@@ -67,7 +67,7 @@ export const sampleListPosts: ComponentProps<typeof PostRows>["posts"] = [
         "Cloudflare Workersで静的なページとAPIを同じWorkerから配信し、最新の動画の取得まで1つにまとめた構成の記録",
       slug: "sample-post-long-title",
       date: new Date("2026-09-12"),
-      tags: ["技術", "制作記", "日記"],
+      tags: ["技術", "日記"],
       description: "行には出ない説明",
     },
   },

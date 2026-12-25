@@ -39,7 +39,7 @@ export const blogSchema = z.object({
   date: z
     .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
     .pipe(z.coerce.date()),
-  tags: z.array(z.enum(["制作記", "技術", "日記"])).min(1),
+  tags: z.array(z.enum(["技術", "日記"])).min(1),
   emoji: z.string().regex(SINGLE_EMOJI),
   topics: z.array(z.string().min(1)).max(5).optional(),
   sponsor: z

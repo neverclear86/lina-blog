@@ -637,7 +637,7 @@ export async function runWorld(
         dropped.add(`title ${titleOf(lines)}`);
         setLine(yaml, "title", type(`title v${next()}`).slice(6));
       } else if (field === "tags") {
-        setLine(yaml, "tags", pick(["[技術]", "[日記]", "[制作記]"]));
+        setLine(yaml, "tags", pick(["[技術]", "[日記]", "[技術, 日記]"]));
       } else {
         setLine(yaml, "emoji", pick(["🎬", "💻", "📔", "🐈"]));
       }
