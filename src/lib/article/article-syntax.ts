@@ -162,6 +162,26 @@ const HTML_NODES = new Set([
 const ALLOWED_TAG =
   /<aside class="(?:note|warning)">|<details(?: open)?>|<\/?summary>|<\/?strong>|<\/?code>|<\/(?:aside|details)>/y;
 
+/**
+ * Finds the first tag, comment or declaration in a piece of HTML that an article must not use.
+ *
+ * @param html HTML that a Markdown parser has told apart from the text and the code around it.
+ * @returns The tag as it is written, or `null` when all of them are those of `docs/markdown.md`.
+ */
+export function findForbiddenHtml(html: string): string | null {
+  const start = /<(?:\/?[A-Za-z]|[!?])/g;
+  for (;;) {
+    const from = start.exec(html)?.index;
+    if (from === undefined) return null;
+    ALLOWED_TAG.lastIndex = from;
+    const allowed = ALLOWED_TAG.exec(html)?.[0];
+    if (allowed === undefined) {
+      return /^[^>\n]*>?/.exec(html.slice(from))?.[0] ?? "";
+    }
+    start.lastIndex = from + allowed.length;
+  }
+}
+
 /** A tag, comment, declaration or processing instruction in the HTML of an article. */
 export type HtmlToken = {
   /** Offset in the body. */
