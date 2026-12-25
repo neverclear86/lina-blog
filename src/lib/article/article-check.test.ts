@@ -236,6 +236,34 @@ describe("checkArticle の HTML", () => {
   });
 });
 
+describe("checkArticle の本文の先頭の字下げ", () => {
+  it.each([
+    ["空白 4 つ", "    <script>\n"],
+    ["空行の後の空白 4 つ", "\n\n    code\n\n本文\n"],
+    ["空白だけの行の後の空白 5 つ", "  \n     code\n"],
+    ["タブ", "\tcode\n"],
+    ["空白とタブ", "\n  \tcode\n"],
+    ["CRLF の空行の後のタブ", "\r\n\tcode\r\n"],
+  ])("%sは落ちる", (_, body) => {
+    expect(check(article(body)).problems).toEqual([
+      {
+        code: "leading_indent",
+        message:
+          "本文の先頭の字下げは、サイトでは消えます。コードは ``` で囲んでください。",
+      },
+    ]);
+  });
+
+  it.each([
+    ["空白 3 つ", "\n   本文\n"],
+    ["2 つ目の段落のコード", "本文\n\n    code\n"],
+    ["``` の中の字下げ", "\n```\n    code\n```\n"],
+    ["空白だけの本文", "    \n\t\n"],
+  ])("%sは通る", (_, body) => {
+    expect(codes(article(body))).toEqual([]);
+  });
+});
+
 describe("checkArticle の Zenn", () => {
   const NESTED =
     '<details>\n<summary>a</summary>\n\n<aside class="note">\n\nx\n\n</aside>\n\n</details>\n';

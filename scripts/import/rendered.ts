@@ -1,5 +1,6 @@
 import { type HastNode, markdownToHast } from "satteri";
 import { findForbiddenHtml } from "../../src/lib/article/article-syntax.ts";
+import { MARKDOWN_FEATURES } from "../../src/markdown/features.ts";
 
 /**
  * Looks at an article as the site renders it, after its images have got their URLs. `checkArticle`
@@ -26,6 +27,7 @@ export function findForbiddenOutput(
     }
     if ("children" in node) node.children.forEach(visit);
   };
-  visit(markdownToHast(body));
+  // Astro renders the trimmed body, in which code that starts the body has lost its indentation.
+  visit(markdownToHast(body.trim(), { features: MARKDOWN_FEATURES }));
   return found;
 }

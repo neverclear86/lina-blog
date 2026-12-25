@@ -31,6 +31,7 @@ import {
 import { tableScroll, taskItemLabel } from "./src/markdown/a11y.ts";
 import { codeFilename } from "./src/markdown/code-filename.ts";
 import { externalLinks } from "./src/markdown/external-links.ts";
+import { MARKDOWN_FEATURES } from "./src/markdown/features.ts";
 import { highlightCodeBlocks } from "./src/markdown/highlight.ts";
 import { tableAlignToClass } from "./src/markdown/table-align.ts";
 import { youtubeEmbed } from "./src/markdown/youtube.ts";
@@ -281,6 +282,7 @@ export default defineConfig({
     // Sätteri is Astro's default processor. It is set explicitly to add the plugins in
     // src/markdown/.
     processor: satteri({
+      features: MARKDOWN_FEATURES,
       mdastPlugins: [codeFilename],
       hastPlugins: [
         tableAlignToClass,

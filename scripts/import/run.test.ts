@@ -256,6 +256,7 @@ describe("importCommand", () => {
         "[r]: a(<br>\n",
         "本文の「<br>」は使えません",
       ],
+      ["先頭のコードの中にタグがある", FIELDS, "\n    <br>\n", "字下げ"],
     ])("%s", async (_name, fields, body, reason) => {
       putArticle(A, fields, body);
 

@@ -37,6 +37,7 @@ export type ArticleProblemCode =
   | "image_kind"
   | "html"
   | "html_structure"
+  | "leading_indent"
   | "zenn_syntax"
   | "zenn_title"
   | "zenn_topics"
@@ -278,6 +279,24 @@ function checkHtml(body: string): ArticleCheckResult["problems"] {
   return problems;
 }
 
+/**
+ * Checks that the body does not start with indented code. Astro trims the body before it renders
+ * it, so the first line would lose its indentation, and the code would come out as text and tags.
+ */
+function checkLeadingIndent(body: string): ArticleCheckResult["problems"] {
+  const start = body.trimStart();
+  const above = body.slice(0, body.length - start.length);
+  if (start === "" || !/(?:^|\n)(?: {4}| {0,3}\t)[^\n]*$/.test(above))
+    return [];
+  return [
+    {
+      code: "leading_indent",
+      message:
+        "本文の先頭の字下げは、サイトでは消えます。コードは ``` で囲んでください。",
+    },
+  ];
+}
+
 function isSummary({ tag }: { tag: string }): boolean {
   return tag === "summary";
 }
@@ -404,6 +423,7 @@ export function checkArticle(input: ArticleCheckInput): ArticleCheckResult {
     ...checkFiles(files),
     ...checkImages(body, files),
     ...checkHtml(body),
+    ...(article === null ? [] : checkLeadingIndent(body)),
   );
 
   if (values.zenn === true) {
