@@ -1,7 +1,7 @@
 import type { z } from "astro/zod";
+import { parseFrontmatterYaml } from "../../../src/lib/article/frontmatter-yaml";
 import { blogSchema } from "../../../src/lib/blog/blog-schema";
 import type { ErrorCode } from "./errors";
-import { parseFrontmatterYaml } from "./frontmatter-yaml";
 
 /**
  * Frontmatter of an article sent to the publish Worker, as `docs/publish-api.md` defines it:

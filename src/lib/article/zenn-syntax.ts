@@ -1,4 +1,4 @@
-import { youtubeVideoId } from "../../../src/markdown/youtube-id";
+import { youtubeVideoId } from "../../markdown/youtube-id";
 
 // Opening line of a fenced code block: the prefix (blockquote marks, indentation and a list
 // marker), then 3 or more ` with no ` after them on the line, since the info string of a

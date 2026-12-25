@@ -1,9 +1,5 @@
 import { bindings } from "cf/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import config from "../cloudflare.config";
-import app from "./app";
-import { DATE_LINE_MESSAGE } from "./article-markdown";
-import { contentHash } from "./content-hash";
 import {
   AUTHOR_PUBKEY,
   BUNKER_RELAY,
@@ -13,7 +9,11 @@ import {
   nostr,
   SIGNER_PUBKEY,
   WRITE_RELAYS,
-} from "./fake-nostr";
+} from "../../../src/lib/nostr/fake-nostr";
+import config from "../cloudflare.config";
+import app from "./app";
+import { DATE_LINE_MESSAGE } from "./article-markdown";
+import { contentHash } from "./content-hash";
 import type { ImageBucket, StoredImage } from "./images";
 
 const env = { PUBLISH_TOKEN: "test-token" };

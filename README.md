@@ -39,7 +39,9 @@ Articles are published by a separate Worker (`workers/publish/`, also Hono).
 │   ├── layouts/        # The layout of every page but the top page (the skip link, the site header and the site footer), the layout of the top page, and the meta tags of `<head>` that both use
 │   ├── lib/            # The site's modules that are not components or pages, each with its unit test `<name>.test.ts` beside it: dates, links, page meta, the characters of a font subset, the email address and the profile links, the sitemap, llms.txt and the text version of the site
 │   │   ├── ansi-art/   # The text art of the avatar main-visual and its source image
+│   │   ├── article/    # An article as text, before it becomes a post: its YAML, and its form on Nostr and on Zenn
 │   │   ├── blog/       # The blog: the frontmatter schema, the pages, RSS, the latest posts, the articles of the top page and which posts are on Nostr
+│   │   ├── nostr/      # Talking to Nostr relays and to the remote signer (NIP-46)
 │   │   ├── og/         # OGP images: the fonts, the drawing and the pages that have one
 │   │   ├── server/     # The routes of the Hono app on the Worker and the check for command-line clients
 │   │   └── youtube/    # The YouTube feed and the videos of the top page

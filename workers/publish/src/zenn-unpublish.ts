@@ -1,5 +1,5 @@
+import { zennArticlePath } from "../../../src/lib/article/zenn-article";
 import { commitFiles, getMainHead } from "./github-commit";
-import { zennArticlePath } from "./zenn-article";
 
 const DEFAULT_API_URL = "https://api.github.com";
 const ZENN_REPO = "neverclear86/zenn-contents";

@@ -1,4 +1,5 @@
-import type { BlogFrontmatter } from "../../../src/lib/blog/blog-schema";
+import type { BlogFrontmatter } from "../blog/blog-schema";
+import { fitsNip46Request } from "../nostr/nip46-message";
 
 /**
  * Frontmatter of an article: the schema of `src/lib/blog/blog-schema.ts` without `date`, already
@@ -106,4 +107,20 @@ export function buildDeletionEvent(options: {
     ],
     content: "",
   };
+}
+
+/**
+ * Tells whether the bunker can be asked to sign an event: whether the `sign_event` request that
+ * carries it fits in one NIP-46 request. The event is JSON inside the JSON of the request, so
+ * a line break of the content takes 3 bytes, and a `"` or a `\` takes 4.
+ *
+ * @param template The event before signing.
+ * @returns `false` when the request would be longer than 65535 bytes.
+ */
+export function fitsBunkerRequest(template: ArticleEventTemplate): boolean {
+  return fitsNip46Request({
+    id: "00000000-0000-0000-0000-000000000000",
+    method: "sign_event",
+    params: [JSON.stringify(template)],
+  });
 }

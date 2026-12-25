@@ -1,6 +1,5 @@
 import { verifyEvent } from "nostr-tools/pure";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildArticleEvent, buildDeletionEvent } from "./article-event";
 import {
   AUTHOR_PUBKEY,
   BUNKER_RELAY,
@@ -8,9 +7,15 @@ import {
   FakeNostrSocket,
   nostr,
   SIGNER_PUBKEY,
-} from "./fake-nostr";
-import { openNip46Session } from "./nip46-message";
-import { signEventWithBunker } from "./nip46-signer";
+} from "../nostr/fake-nostr";
+import { openNip46Session } from "../nostr/nip46-message";
+import { signEventWithBunker } from "../nostr/nip46-signer";
+import {
+  type ArticleEventTemplate,
+  buildArticleEvent,
+  buildDeletionEvent,
+  fitsBunkerRequest,
+} from "./article-event";
 
 type Options = Parameters<typeof buildArticleEvent>[0];
 
@@ -170,5 +175,30 @@ describe("buildDeletionEvent", () => {
     if (!signed.ok) throw new Error(signed.message);
     expect(verifyEvent(signed.event)).toBe(true);
     expect(signed.event).toMatchObject({ ...template, pubkey: AUTHOR_PUBKEY });
+  });
+});
+
+const LARGE: ArticleEventTemplate = {
+  kind: 30023,
+  created_at: 1_700_000_000,
+  tags: [
+    ["d", "hello"],
+    ["published_at", "1699999000"],
+  ],
+  content: "body",
+};
+
+describe("fitsBunkerRequest", () => {
+  it("1 つの NIP-46 要求に収まる記事は真を返す", () => {
+    expect(fitsBunkerRequest({ ...LARGE, content: "x".repeat(60_000) })).toBe(
+      true,
+    );
+  });
+
+  it('本文の " が 2 重に逃がされて 65535 バイトを超える記事は偽を返す', () => {
+    const content = '"'.repeat(20_000);
+
+    expect(content.length).toBeLessThan(65_535);
+    expect(fitsBunkerRequest({ ...LARGE, content })).toBe(false);
   });
 });

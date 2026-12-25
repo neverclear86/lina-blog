@@ -1,4 +1,4 @@
-import type { SubmittedFrontmatter } from "./article-markdown";
+import type { BlogFrontmatter } from "../blog/blog-schema";
 
 // The tag that sends an article to Zenn.
 const ZENN_TAG = "技術";
@@ -26,7 +26,7 @@ export function zennArticlePath(slug: string): string {
 /** Input of {@link buildZennArticle}. */
 export type ZennArticleInput = {
   /** The article's frontmatter, as `blogSchema` checked it. */
-  frontmatter: Pick<SubmittedFrontmatter, "title" | "emoji" | "topics">;
+  frontmatter: Pick<BlogFrontmatter, "title" | "emoji" | "topics">;
   /** The text after the frontmatter, in the notation that Zenn renders. */
   body: string;
   /** The public URL of the article on ikili.pro, which the link to the original points to. */
