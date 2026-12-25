@@ -71,7 +71,7 @@ jobs:
               -f context="$context" -f state=pending -f description="作業中" -f target_url="$RUN_URL"
           done
 
-      - uses: cachix/install-nix-action@v32
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
       - run: bun install --frozen-lockfile
       - name: Import the published articles
         run: bun run import:articles --from lina-articles > "$RUNNER_TEMP/site.json"
