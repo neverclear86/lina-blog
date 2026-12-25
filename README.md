@@ -19,6 +19,7 @@ Articles are published by a separate Worker (`workers/publish/`, also Hono).
 │   ├── audit/          # Audit scripts run by hand: what still moves under `prefers-reduced-motion: reduce`, and the links that leave the site
 │   ├── articles-repo/  # Prepares the private repository of the articles (`setup.sh`), with the workflow and the README it puts there
 │   ├── avatars/        # Makes the avatar images in `src/assets/` from the v2.1 originals (`bun run import:avatars`)
+│   ├── deliver/        # Makes Nostr and zenn-contents hold the public articles (`bun run deliver`): it reads what they hold and sends only what differs
 │   ├── import/         # Brings the published articles and their images into the site before the build (`bun run import:articles`)
 │   ├── lighthouse/     # Job summary table of the Lighthouse CI scores
 │   └── sync/           # Article sync script for the publish Worker (`bun run sync`, run by Hermes)
@@ -345,6 +346,8 @@ All commands are run from the root of the project, from a terminal:
 | `bun run typecheck`   | Checks the types of `.ts` and `.astro` files with TypeScript 7 |
 | `bun run test`        | Runs unit tests with Vitest                         |
 | `bun run sync -- --vault <path>` | Syncs the Vault's articles to the publish Worker (`PUBLISH_URL`, `PUBLISH_TOKEN`); `--dry-run` only compares |
+| `bun run deliver check --history <clone> --known <file>` | Before the build: writes the slugs in the history of the article repository to `<file>`, and fails when Nostr or Zenn would withdraw an article that was never in it. Sends nothing |
+| `bun run deliver run --known <file>` | Makes Nostr and zenn-contents hold the articles of `src/content/blog/` (`NOSTR_BUNKER_URL`, `NOSTR_CLIENT_KEY`, `NOSTR_INDEX_RELAYS`, `ZENN_GITHUB_TOKEN`; a place that is not set is left out). The result is JSON on stdout |
 | `bun run a11y [path...]` | Audits the build with axe and a contrast check (build with `LINA_DEV_PAGES=1` first) |
 | `bun run lighthouse`  | Measures four pages of the build with Lighthouse CI (see "CI and deployment") |
 | `bun run import:avatars <dir>` | Makes the four avatar images in `src/assets/` from the v2.1 originals in `<dir>` |

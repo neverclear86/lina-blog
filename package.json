@@ -21,6 +21,7 @@
     "typecheck": "astro sync && tsc --noEmit --runExternalCode",
     "test": "vitest run",
     "sync": "bun scripts/sync/main.ts",
+    "deliver": "bun scripts/deliver/main.ts",
     "lighthouse": "lhci autorun",
     "import:articles": "bun scripts/import/main.ts",
     "import:avatars": "node scripts/avatars/import.ts",
