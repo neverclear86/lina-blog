@@ -1,0 +1,8 @@
+{
+  "name": "lina-blog-write",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.9"
+  }
+}
