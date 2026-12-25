@@ -43,6 +43,7 @@ Articles are published by a separate Worker (`workers/publish/`, also Hono).
 │   │   ├── ansi-art/   # The text art of the avatar main-visual and its source image
 │   │   ├── article/    # An article as text, before it becomes a post: its YAML, and its form on Nostr and on Zenn
 │   │   ├── blog/       # The blog: the frontmatter schema, the pages, RSS, the latest posts, the articles of the top page and which posts are on Nostr
+│   │   ├── github/     # Reading files of a repository and writing them in one commit, through the Git database API
 │   │   ├── nostr/      # Talking to Nostr relays and to the remote signer (NIP-46)
 │   │   ├── og/         # OGP images: the fonts, the drawing and the pages that have one
 │   │   ├── server/     # The routes of the Hono app on the Worker and the check for command-line clients
@@ -64,7 +65,7 @@ Articles are published by a separate Worker (`workers/publish/`, also Hono).
 │   └── types/          # Type declarations of modules that no package declares: `cloudflare:workers` and the virtual modules of `astro.config.mjs`
 └── workers/            # Workers that are not part of the site
     └── publish/        # Publish Worker, separate from the site and deployed on its own
-        └── src/        # The Hono app and Worker entry (every route needs the shared secret) and what its routes call: checking an article, writing files to GitHub, images in R2, posting to Nostr through the bunker (NIP-46), Zenn and withdrawal; each module has its unit test beside it
+        └── src/        # The Hono app and Worker entry (every route needs the shared secret) and what its routes call: checking an article, images in R2, posting to Nostr through the bunker (NIP-46), Zenn and withdrawal; each module has its unit test beside it
 ```
 
 The tree names directories only, so that it does not repeat the comment at the top of each file. `src/test/readme-tree.test.ts` fails when the tree names a directory that does not exist or leaves out one that holds files; `src/content/blog/`, which Git ignores, is listed all the same, and below `src/pages/<name>/` a directory is a part of a URL and is not listed.
