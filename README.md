@@ -89,6 +89,8 @@ Colors are tested the same way. `src/styles/tokens.test.ts` checks that every fo
 
 `bun run a11y` audits the built site in headless Chromium: every page of the build at 1440px and 390px. It fails on an axe result with `serious` or `critical` impact or any `color-contrast` result. Axe cannot decide the contrast of some text, for example over a gradient, an image, a pseudo-element or another element, so `scripts/a11y/run.ts` measures that text on a screenshot with the glyphs hidden and fails under 4.5:1 (3:1 for large text). Run `LINA_DEV_PAGES=1 bun run build` first to include the posts and the dev pages; it does not run in CI. It opens the pages without their Content Security Policy (Playwright's `bypassCSP`), which would block the style tag that hides the glyphs for the contrast check. Pass paths or `--widths` to narrow it.
 
+The sync of the editor (`workers/write/src/sync/`) also has a random test, `random.test.ts`. It runs the real code with stand-ins for GitHub, the storage, the screen and the clock (`fake-world.ts`): devices with several pages, a clone that pushes, requests that fail or arrive late, and pages that die at any step. It checks that no text is lost and that nothing is published or withdrawn without the button. `bun run test` tells few stories; after a change to the sync, tell many with other seeds, such as `SYNC_SEED=1000000 SYNC_RUNS=5000 bunx vitest run workers/write/src/sync/random.test.ts`. A story that fails is printed with its seed, and `SYNC_SEED=<seed> SYNC_RUNS=1` tells it again.
+
 ## 🎨 CSS
 
 CSS is plain CSS: a few global files in `src/styles/` and a scoped `<style>` in each component.
