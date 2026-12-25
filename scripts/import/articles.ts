@@ -67,11 +67,13 @@ async function fileKind(
  * Nostr and Zenn because of a typing error. Nothing under `root` is changed, and symbolic links are
  * not followed.
  *
- * @param root A clone of the repository of the articles.
- * @throws {Error} When `<root>/articles` cannot be read.
+ * @param root A clone of the repository of the articles. Without a directory `articles` it has no
+ *   article: Git does not keep an empty one, so it is not there before the first article.
+ * @throws {Error} When `root` or `<root>/articles` cannot be read.
  */
 export async function readArticles(root: string): Promise<SourceArticles> {
   const result: SourceArticles = { articles: [], problems: [], notes: [] };
+  if (!(await readdir(root)).includes("articles")) return result;
   const parent = join(root, "articles");
   const entries = await readdir(parent, { withFileTypes: true });
   for (const { name: slug } of entries
