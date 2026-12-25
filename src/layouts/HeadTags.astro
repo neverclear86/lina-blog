@@ -8,6 +8,7 @@
 import type { Locale } from "../i18n/locales";
 import { absoluteUrl, alternateLinks, canonicalUrl } from "../i18n/paths";
 import { FEED_PATH, FEED_TITLE } from "../lib/blog/blog-rss";
+import { topOgImagePath } from "../lib/og/og-pages";
 import { openGraphTags, pageDescription, twitterTags } from "../lib/page-meta";
 
 interface Props {
@@ -24,14 +25,13 @@ interface Props {
    */
   description?: string;
   /**
-   * Site-relative path of the OGP image of the page, such as `/stage/ogp-ja.jpg`. A page with an
-   * image has `og:image` (as an absolute URL), its size and `twitter:image`, and its Twitter card
-   * is `summary_large_image`. Defaults to no image.
+   * Site-relative path of the OGP image of the page, such as `/og/blog/some-post-slug.png`.
+   * Defaults to the image of the top page in `lang`.
    */
   image?: string;
 }
 
-const { lang, title, description, image } = Astro.props;
+const { lang, title, description, image = topOgImagePath(lang) } = Astro.props;
 
 const pageTitle =
   title && title !== "ikili.pro" ? `${title} | ikili.pro` : "ikili.pro";
@@ -39,8 +39,7 @@ const pageTitle =
 const canonical = canonicalUrl(Astro.url.pathname, Astro.site);
 const alternates = alternateLinks(Astro.url.pathname, Astro.site);
 const metaDescription = pageDescription(lang, description);
-const imageUrl =
-  image === undefined ? undefined : absoluteUrl(image, Astro.site);
+const imageUrl = absoluteUrl(image, Astro.site);
 const openGraph = openGraphTags({
   lang,
   title: pageTitle,

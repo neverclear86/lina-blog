@@ -165,31 +165,25 @@ describe("OG_COLORS", () => {
       "utf8",
     );
     const brand = tokens(css, ":root");
-    const { grid, ...colors } = OG_COLORS;
-    expect(colors).toEqual({
-      bg: brand["--ink"],
-      text: brand["--ivory"],
-      muted: brand["--comment"],
+    const resolve = (name: string): string =>
+      brand[name].replace(/^var\((.+)\)$/, (_, inner) => resolve(inner));
+    expect(OG_COLORS).toEqual({
+      bg: resolve("--bg"),
+      text: resolve("--text"),
+      muted: resolve("--muted"),
       keyword: brand["--keyword"],
       ink: brand["--ink"],
     });
-    // The lines of the grid are `--ivory`, almost transparent, and have no token.
-    const ivory = brand["--ivory"]
-      .match(/[0-9a-f]{2}/g)
-      ?.map((channel) => Number.parseInt(channel, 16));
-    expect(grid).toBe(`rgba(${ivory?.join(", ")}, 0.045)`);
   });
 });
 
 describe("ogImageElement", () => {
   const input: OgImageInput = { title: "題", lang: "ja", category: "制作記" };
 
-  it("言語のロケールと、言語の付いたパスを持つ", () => {
+  it("言語のロケールを持つ", () => {
     expect(JSON.stringify(ogImageElement(input))).toContain('"lang":"ja-JP"');
-    expect(JSON.stringify(ogImageElement(input))).toContain("ikili.pro/ja/");
     const en = JSON.stringify(ogImageElement({ ...input, lang: "en" }));
     expect(en).toContain('"lang":"en-US"');
-    expect(en).toContain("ikili.pro/en/");
   });
 
   it("カテゴリが無いときはチップを置かない", () => {
@@ -228,57 +222,49 @@ describe("renderOgImage", () => {
     renderOgImage(
       input,
       squareFonts(
-        `${chars}${input.category ?? ""}${input.sponsor ?? ""}PRikili.pro/jaen${labels}`,
+        `${chars}${input.category ?? ""}${input.sponsor ?? ""}PR${labels}`,
       ),
     ).then(redOf);
 
-  it("地を ink で塗って 48px の格子を引き、右に斜めのオレンジの帯とハッチを描く", async () => {
-    const png = await renderOgImage(
+  it("地に、左へ薄くなる等高線を引き、右に斜めのオレンジの帯とハッチを描く", async () => {
+    const rgb = await renderOgImage(
       { title: "題", lang: "ja" },
-      squareFonts("題ikili.pro/jaen"),
-    );
-    const { data, info } = await sharp(png)
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    const rgb = (x: number, y: number) => [
-      ...data.subarray(
-        (y * info.width + x) * info.channels,
-        (y * info.width + x) * info.channels + 3,
-      ),
-    ];
-    expect(rgb(20, 20)).toEqual([0x17, 0x18, 0x1b]);
-    expect(rgb(48, 20)[0]).toBeGreaterThan(0x17);
+      squareFonts("題"),
+    ).then(rgbOf);
+    expect(rgb(20, 20)).toEqual([0x0f, 0x10, 0x12]);
+    /** The brightest of the lines between two columns, above the title. */
+    const brightest = (from: number, to: number) => {
+      let red = 0;
+      for (let y = 130; y < 300; y++) {
+        for (let x = from; x < to; x++) red = Math.max(red, rgb(x, y)[0]);
+      }
+      return red;
+    };
+    expect(brightest(0, 300)).toBeGreaterThan(0x0f);
+    expect(brightest(650, 850)).toBeGreaterThan(brightest(0, 300) + 10);
     expect(rgb(1100, 300)).toEqual([0xe8, 0x73, 0x1a]);
     expect(rgb(950, 600)).toEqual([0xe8, 0x73, 0x1a]);
     // The hatch strip is the keyword color at 0.7 over the ground, left of the band.
-    const hatched = [...Array(110).keys()].some(
-      (dx) => rgb(900 + dx, 320).join() === [0xaa, 0x58, 0x1a].join(),
+    const hatched = [...Array(40 * 70).keys()].some(
+      (i) =>
+        rgb(940 + (i % 70), 300 + Math.floor(i / 70)).join() ===
+        [0xa7, 0x56, 0x17].join(),
     );
     expect(hatched).toBe(true);
   });
 
-  it("左下にロゴを描く", async () => {
+  it("左上にロゴを描く", async () => {
     const red = await render({ title: "題", lang: "ja" });
     const inked = [...Array(420).keys()].some((dx) =>
-      [...Array(40).keys()].some((dy) => red(64 + dx, 535 + dy) > IS_INK),
+      [...Array(40).keys()].some((dy) => red(64 + dx, 62 + dy) > IS_INK),
     );
     expect(inked).toBe(true);
   });
 
-  it("カテゴリのチップは左上のオレンジの箱になる", async () => {
-    const withChip = await render({
-      title: "題",
-      lang: "ja",
-      category: "制作記",
-    });
-    const without = await render({ title: "題", lang: "ja" });
-    expect([withChip(65, 76), without(65, 76)]).toEqual([0xe8, 0x17]);
-  });
-
-  /** The rows of the title area that have ink, as runs of `[top, bottom]`. */
+  /** The rows below the logo that have ink, as runs of `[top, bottom]`. */
   const lines = (red: (x: number, y: number) => number) => {
     const runs: [number, number][] = [];
-    for (let y = 110; y < 520; y++) {
+    for (let y = 120; y < 630; y++) {
       const inked = [...Array(760).keys()].some(
         (dx) => red(64 + dx, y) > IS_INK,
       );
@@ -287,21 +273,76 @@ describe("renderOgImage", () => {
     }
     return runs;
   };
-  /** Whether any pixel right of the title box, in the caption and title rows, has ink. */
+  /** Whether any pixel right of the title box, up to the hatch strip, has ink. */
   const overflows = (red: (x: number, y: number) => number) =>
-    [...Array(60).keys()].some((dx) =>
-      [...Array(520).keys()].some((y) => red(830 + dx, y) > IS_INK),
+    [...Array(35).keys()].some((dx) =>
+      [...Array(570).keys()].some((y) => red(830 + dx, y) > IS_INK),
     );
+
+  it("カテゴリのチップは、題の上の、右端が斜めの ivory の箱になる", async () => {
+    const input: OgImageInput = { title: "題", lang: "ja" };
+    const red = await render({ ...input, category: "制作記" });
+    const [chip, title] = lines(red);
+    expect(lines(red)).toHaveLength(2);
+    expect(lines(await render(input))).toHaveLength(1);
+    expect(title[0] - chip[1]).toBeGreaterThan(20);
+    /** Where the box ends in a row. */
+    const right = (y: number) =>
+      [...Array(400).keys()].findLast((dx) => red(64 + dx, y) === 0xec) ?? 0;
+    expect(red(66, chip[0] + 4)).toBe(0xec);
+    expect(right(chip[0] + 2) - right(chip[1] - 2)).toBeGreaterThan(6);
+  });
+
+  it("長い題ほど小さくし、いちばん下の行の位置を保つ", async () => {
+    const heights: number[] = [];
+    for (const length of [8, 25, 40]) {
+      const runs = lines(
+        await render({ title: "あ".repeat(length), lang: "ja" }),
+      );
+      const [top, bottom] = runs.at(-1) ?? [0, 0];
+      heights.push(bottom - top);
+      expect(bottom).toBeGreaterThan(530);
+      expect(bottom).toBeLessThan(570);
+    }
+    expect(heights).toEqual([...heights].sort((a, b) => b - a));
+    expect(new Set(heights).size).toBe(3);
+  });
+
+  it("日本語の題は、文節の間だけで折れる", () => {
+    const tree = JSON.stringify(
+      ogImageElement({ title: "舞台に作り替えた 3D の話", lang: "ja" }),
+    );
+    // A word joiner forbids a break; there is none where a phrase ends, nor at a space.
+    const joined = (phrase: string) => [...phrase].join("\u2060");
+    expect(tree).toContain(
+      `${joined("舞台に")}${joined("作り替えた")} 3D ${joined("の")}${joined("話")}`,
+    );
+  });
+
+  it("書体に無い絵文字は、空きを残さずに抜く", () => {
+    const tree = ogImageElement({ title: "🐈 Cats 👩‍💻 and 3", lang: "en" });
+    expect(JSON.stringify(tree)).toContain('"children":"Cats and 3"');
+  });
+
+  it("濁点を組み合わせた文字の途中には、折り返しを止める文字を入れない", () => {
+    const tree = ogImageElement({ title: "か\u3099く", lang: "ja" });
+    expect(JSON.stringify(tree)).toContain("か\u3099\u2060く");
+  });
 
   it.each([
     ["長い日本語の題", "あ".repeat(100), "ja"],
+    [
+      "一行より長い文節のある題",
+      `${"ア".repeat(17)}が${"漢".repeat(20)}を`,
+      "ja",
+    ],
     ["区切りの無い長い英字の題", "A".repeat(120), "en"],
     ["空白で区切った長い英語の題", "Aaaa ".repeat(40), "en"],
   ] as const)(
-    "%s は 3 行に収まり、枠からはみ出さない",
+    "%s は 4 行までに収まり、枠からはみ出さない",
     async (_, title, lang) => {
       const red = await render({ title, lang });
-      expect(lines(red)).toHaveLength(3);
+      expect(lines(red).length).toBeLessThanOrEqual(4);
       expect(overflows(red)).toBe(false);
     },
   );
@@ -315,63 +356,56 @@ describe("renderOgImage", () => {
     expect(overflows(red)).toBe(false);
   });
 
-  it("3 行を超える題は 3 行目の末尾を省略記号にし、収まる題は省略しない", async () => {
+  it("4 行を超える題は 4 行目の末尾を省略記号にし、収まる題は省略しない", async () => {
     const lastGlyphIsLow = async (title: string) => {
       const red = await renderOgImage(
         { title, lang: "ja" },
-        squareFonts(`${title}ikili.pro/jaen`),
+        squareFonts(`${title}`),
       ).then(redOf);
       const [top, bottom] = lines(red).at(-1) ?? [0, 0];
       const right = (y: number) =>
         [...Array(760).keys()]
           .filter((dx) => red(64 + dx, y) > IS_INK)
           .at(-1) ?? 0;
-      return right(bottom) > right(top);
+      // The outermost rows are blended with the ground.
+      return right(bottom - 1) > right(top + 1);
     };
     expect(await lastGlyphIsLow("あ".repeat(100))).toBe(true);
     expect(await lastGlyphIsLow("あ".repeat(30))).toBe(false);
   });
 
-  /** Whether the caption row has the box of the "PR" chip: an ivory box left of the path. */
-  const hasPrChip = async (input: OgImageInput) => {
-    const rgb = await renderOgImage(
-      input,
-      squareFonts(
-        `${input.title}PRikili.pro/jaen${input.sponsor ?? ""}${labels}`,
-      ),
-    ).then(rgbOf);
-    return [...Array(300).keys()].some(
-      (dx) => rgb(64 + dx, 76).join() === [0xec, 0xea, 0xe5].join(),
+  /** How many chips stand above the title, as the runs of ivory in the first row of them. */
+  const chipCount = async (input: OgImageInput) => {
+    const red = await render(input);
+    const row = lines(red)[0][0] + 2;
+    const ivory = [...Array(400).keys()].map(
+      (dx) => red(64 + dx, row) === 0xec,
     );
+    return ivory.filter((on, dx) => on && !ivory[dx - 1]).length;
   };
 
-  it("sponsor があるときだけ、カテゴリのチップの隣に ivory の PR のチップを描く", async () => {
-    const withCategory: OgImageInput = {
-      title: "題",
-      lang: "ja",
-      category: "制作記",
-    };
-    expect([
-      await hasPrChip({ ...withCategory, sponsor: "ACME" }),
-      await hasPrChip(withCategory),
-      await hasPrChip({ title: "題", lang: "en", sponsor: "ACME" }),
-    ]).toEqual([true, false, true]);
+  it("sponsor があるときだけ、カテゴリのチップの隣に PR のチップを描く", async () => {
+    const input: OgImageInput = { title: "題", lang: "ja", category: "制作記" };
+    expect(await chipCount(input)).toBe(1);
+    expect(await chipCount({ ...input, sponsor: "ACME" })).toBe(2);
   });
 
   it("sponsor があるときだけ、題の下にラベルとスポンサー名の 1 行を描く", async () => {
     const input: OgImageInput = { title: "題", lang: "ja" };
     const withSponsor = await render({ ...input, sponsor: "ACME" });
     const without = await render(input);
-    expect([lines(withSponsor).length, lines(without).length]).toEqual([2, 1]);
+    // The row of the "PR" chip comes with it.
+    expect([lines(withSponsor).length, lines(without).length]).toEqual([3, 1]);
   });
 
-  it("3 行の題と長いスポンサー名でも、題の 3 行とスポンサー名の 1 行に収まる", async () => {
+  it("4 行の題と長いスポンサー名でも、ロゴに重ならずに収まる", async () => {
     const red = await render({
       title: "あ".repeat(100),
       lang: "ja",
       sponsor: "あ".repeat(80),
     });
-    expect(lines(red)).toHaveLength(4);
+    expect(lines(red)).toHaveLength(6);
+    expect(lines(red)[0][0]).toBeGreaterThan(130);
     expect(overflows(red)).toBe(false);
   });
 
@@ -383,7 +417,8 @@ describe("renderOgImage", () => {
         [...Array(760).keys()]
           .filter((dx) => red(64 + dx, y) > IS_INK)
           .at(-1) ?? 0;
-      return right(bottom) > right(top);
+      // The outermost rows are blended with the ground.
+      return right(bottom - 1) > right(top + 1);
     };
     expect(await endsLow("あ".repeat(80))).toBe(true);
     expect(await endsLow("A".repeat(120))).toBe(true);

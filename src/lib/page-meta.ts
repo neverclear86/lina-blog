@@ -35,8 +35,8 @@ interface OpenGraphPage {
   description: string;
   /** Canonical URL of the page, which `og:url` repeats. */
   url: string;
-  /** Absolute URL of the OGP image of the page. The page has no image when it is omitted. */
-  image?: string;
+  /** Absolute URL of the OGP image of the page. */
+  image: string;
 }
 
 /** A `<meta name content>` tag of the Twitter card. */
@@ -64,41 +64,31 @@ export function pageDescription(
 
 /**
  * Returns the Open Graph tags of a page, in the order the layout writes them: `og:title`,
- * `og:description`, `og:url`, `og:type`, `og:site_name` and `og:locale`. Every page is a
- * `website` of the site `ikili.pro`, and `og:locale` is the language of the page with its region,
- * such as `ja_JP`. A page with an `image` has `og:image`, `og:image:width` (1200) and
- * `og:image:height` (630) after them, and a page without one has no image tags.
+ * `og:description`, `og:url`, `og:type`, `og:site_name`, `og:locale`, `og:image`,
+ * `og:image:width` (1200) and `og:image:height` (630). Every page is a `website` of the site
+ * `ikili.pro`, and `og:locale` is the language of the page with its region, such as `ja_JP`.
  */
 export function openGraphTags(page: OpenGraphPage): OpenGraphTag[] {
-  const tags = [
+  return [
     { property: "og:title", content: page.title },
     { property: "og:description", content: page.description },
     { property: "og:url", content: page.url },
     { property: "og:type", content: "website" },
     { property: "og:site_name", content: "ikili.pro" },
     { property: "og:locale", content: OG_LOCALES[page.lang] },
+    { property: "og:image", content: page.image },
+    { property: "og:image:width", content: String(IMAGE_WIDTH) },
+    { property: "og:image:height", content: String(IMAGE_HEIGHT) },
   ];
-  if (page.image !== undefined) {
-    tags.push(
-      { property: "og:image", content: page.image },
-      { property: "og:image:width", content: String(IMAGE_WIDTH) },
-      { property: "og:image:height", content: String(IMAGE_HEIGHT) },
-    );
-  }
-  return tags;
 }
 
 /**
- * Returns the Twitter card tags of a page, in the order the layout writes them. `twitter:card` is
- * `summary_large_image` and `twitter:image` follows it when the page has an `image`; a page
- * without one has `twitter:card` as `summary` only.
+ * Returns the Twitter card tags of a page, in the order the layout writes them: `twitter:card`,
+ * which is `summary_large_image`, and `twitter:image`.
  *
  * @param image Absolute URL of the OGP image of the page, as in `OpenGraphPage`.
  */
-export function twitterTags(image: string | undefined): TwitterTag[] {
-  if (image === undefined) {
-    return [{ name: "twitter:card", content: "summary" }];
-  }
+export function twitterTags(image: string): TwitterTag[] {
   return [
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:image", content: image },

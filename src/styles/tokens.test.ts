@@ -315,6 +315,12 @@ describe("tokens.css", () => {
     );
     expect(layout).toContain('<meta name="color-scheme" content="dark">');
   });
+
+  it("StageLayout の theme-color は舞台の地と同じにする", () => {
+    expect(read("layouts/StageLayout.astro")).toContain(
+      `<meta name="theme-color" content="${resolve("--stage-bg", TOKENS)}">`,
+    );
+  });
 });
 
 describe("tokens.css のコントラスト", () => {

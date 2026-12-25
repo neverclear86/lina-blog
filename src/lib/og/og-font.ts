@@ -17,14 +17,11 @@ export interface OgFontFace {
 }
 
 /**
- * Fonts of OGP images: the headings of the site (Zen Kaku Gothic New 900, which also has the
- * Latin glyphs) and the labels (JetBrains Mono 400 and 700). Each is a family and weight that
- * `fonts` in `astro.config.mjs` loads for the site.
+ * Fonts of OGP images: the one of the headings of the site, which also has the Latin glyphs. Each is
+ * a family and weight that `fonts` in `astro.config.mjs` loads for the site.
  */
 export const OG_FONT_FACES: readonly OgFontFace[] = [
   { family: "Zen Kaku Gothic New", weight: 900 },
-  { family: "JetBrains Mono", weight: 400 },
-  { family: "JetBrains Mono", weight: 700 },
 ];
 
 /** A font file with the family and weight that a renderer registers it under. */
