@@ -30,9 +30,8 @@ export type ArticleEventTemplate = {
  * @param options.frontmatter The validated frontmatter of the article.
  * @param options.body The Markdown of the article without the frontmatter, with the image
  *   references already replaced. It becomes `content` as is, without trimming.
- * @param options.publishedDate `date` of the article in the published record, an ISO 8601
- *   date-time. `published_at` is its UNIX time in seconds, rounded down; it does not depend
- *   on `now`.
+ * @param options.publishedDate `date` of the article, an ISO 8601 date-time.
+ *   `published_at` is its UNIX time in seconds, rounded down; it does not depend on `now`.
  * @param options.now The time the event is created. `created_at` is its UNIX time in seconds,
  *   rounded down.
  * @returns The event without `pubkey`, `id` and `sig`.

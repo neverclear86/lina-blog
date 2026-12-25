@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseBunkerUrl } from "./bunker-url";
 
@@ -104,18 +103,5 @@ describe("parseBunkerUrl", () => {
       expect(result.message).not.toContain(PUBKEY);
       expect(result.message).not.toContain("relay.example.com");
     }
-  });
-
-  it(".dev.vars.example の NOSTR_BUNKER_URL を解析できる", () => {
-    const example = readFileSync(
-      new URL("../../../workers/publish/.dev.vars.example", import.meta.url),
-      "utf8",
-    );
-    const value = /^NOSTR_BUNKER_URL=(.*)$/m.exec(example)?.[1];
-    expect(parseBunkerUrl(value)).toMatchObject({
-      ok: true,
-      relays: ["ws://127.0.0.1:7777"],
-      secret: "local-dev-bunker-secret",
-    });
   });
 });

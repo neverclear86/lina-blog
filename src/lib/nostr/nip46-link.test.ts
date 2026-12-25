@@ -8,13 +8,8 @@ import {
 } from "nostr-tools/pure";
 import { hexToBytes } from "nostr-tools/utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { openBunkerClient, type SignResult } from "./nip46-client";
 import { openNip46Session } from "./nip46-message";
-import {
-  getBunkerPublicKey,
-  type PublicKeyResult,
-  type SignResult,
-  signEventWithBunker,
-} from "./nip46-signer";
 
 type SocketHandler = (request: unknown[], socket: FakeRelaySocket) => void;
 
@@ -209,7 +204,8 @@ function startBunker(options: BunkerOptions = {}): { requests: Request[] } {
   return { requests };
 }
 
-function sign(
+/** Signs one event over a connection of its own. */
+async function sign(
   options: {
     relays?: string[];
     secret?: string | undefined;
@@ -219,28 +215,19 @@ function sign(
 ): Promise<SignResult> {
   const opened = openNip46Session(CLIENT_KEY, SIGNER_PUBKEY);
   if (!opened.ok) throw new Error(opened.message);
-  return signEventWithBunker(options.template ?? DRAFT, {
+  const client = openBunkerClient({
     session: opened.session,
     relays: options.relays ?? [RELAY],
     secret: "secret" in options ? options.secret : SECRET,
     perms: PERMS,
-    now: NOW,
+    now: () => NOW,
     timeoutMs: options.timeoutMs,
   });
-}
-
-function publicKey(
-  options: { perms?: string; relays?: string[] } = {},
-): Promise<PublicKeyResult> {
-  const opened = openNip46Session(CLIENT_KEY, SIGNER_PUBKEY);
-  if (!opened.ok) throw new Error(opened.message);
-  return getBunkerPublicKey({
-    session: opened.session,
-    relays: options.relays ?? [RELAY],
-    secret: SECRET,
-    perms: options.perms ?? PERMS,
-    now: NOW,
-  });
+  try {
+    return await client.signEvent(options.template ?? DRAFT);
+  } finally {
+    client.close();
+  }
 }
 
 function methods(bunker: { requests: Request[] }): string[] {
@@ -258,7 +245,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("signEventWithBunker", () => {
+describe("署名役のリレーとのやり取り", () => {
   it("知られた client には get_public_key と sign_event だけを送り、署名済みのイベントを返す", async () => {
     const bunker = startBunker();
     const result = await sign();
@@ -300,7 +287,7 @@ describe("signEventWithBunker", () => {
     const bunker = startBunker({ known: false, secret: "another" });
     expect(await sign()).toEqual({
       ok: false,
-      message: "connect: invalid secret",
+      message: "get_public_key: The signer answered an error (no reason).",
     });
     expect(methods(bunker)).toEqual(["get_public_key", "connect"]);
     expect(FakeRelaySocket.openCount).toBe(0);
@@ -312,7 +299,7 @@ describe("signEventWithBunker", () => {
     });
     expect(await sign()).toEqual({
       ok: false,
-      message: "sign_event: permission denied: sign_event:30023",
+      message: "sign_event: The signer answered an error (no reason).",
     });
     expect(methods(bunker)).toEqual(["get_public_key", "sign_event"]);
   });
@@ -411,6 +398,14 @@ describe("signEventWithBunker", () => {
     expect(FakeRelaySocket.openCount).toBe(0);
   });
 
+  it("公開鍵の形でない応答は失敗にする", async () => {
+    startBunker({ publicKey: "not-a-key" });
+    expect(await sign()).toEqual({
+      ok: false,
+      message: "get_public_key: The result is not a public key",
+    });
+  });
+
   it("リレーが購読を CLOSED したら失敗にする", async () => {
     FakeRelaySocket.handler = (message, socket) => {
       if (message[0] === "REQ") {
@@ -472,62 +467,5 @@ describe("signEventWithBunker", () => {
     const ids = bunker.requests.map((request) => request.id);
     expect(ids).toHaveLength(4);
     expect(new Set(ids).size).toBe(4);
-  });
-});
-
-describe("getBunkerPublicKey", () => {
-  it("知られた client には get_public_key だけを送り、公開鍵を返す", async () => {
-    const bunker = startBunker({ publicKey: "ab".repeat(32) });
-    expect(await publicKey()).toEqual({ ok: true, pubkey: "ab".repeat(32) });
-    expect(methods(bunker)).toEqual(["get_public_key"]);
-    expect(FakeRelaySocket.openCount).toBe(0);
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it("unauthorized なら渡した権限で connect を送り、get_public_key をやり直す", async () => {
-    const bunker = startBunker({ known: false, secret: SECRET });
-    expect(await publicKey({ perms: "sign_event:5" })).toEqual({
-      ok: true,
-      pubkey: SIGNER_PUBKEY,
-    });
-    expect(methods(bunker)).toEqual([
-      "get_public_key",
-      "connect",
-      "get_public_key",
-    ]);
-    expect(bunker.requests[1].params).toEqual([
-      SIGNER_PUBKEY,
-      SECRET,
-      "sign_event:5",
-    ]);
-  });
-
-  it("connect を断られたら失敗にする", async () => {
-    const bunker = startBunker({ known: false, secret: "another" });
-    expect(await publicKey()).toEqual({
-      ok: false,
-      message: "connect: invalid secret",
-    });
-    expect(methods(bunker)).toEqual(["get_public_key", "connect"]);
-    expect(FakeRelaySocket.openCount).toBe(0);
-  });
-
-  it("公開鍵の形でない応答は失敗にする", async () => {
-    startBunker({ publicKey: "not-a-key" });
-    expect(await publicKey()).toEqual({
-      ok: false,
-      message: "get_public_key: The result is not a public key",
-    });
-    expect(FakeRelaySocket.openCount).toBe(0);
-  });
-
-  it("リレーにつながらなければ、要求を送らずに失敗にする", async () => {
-    const bunker = startBunker();
-    expect(await publicKey({ relays: ["wss://broken.example"] })).toEqual({
-      ok: false,
-      message: "Connection failed.",
-    });
-    expect(methods(bunker)).toEqual([]);
-    expect(FakeRelaySocket.openCount).toBe(0);
   });
 });

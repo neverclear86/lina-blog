@@ -38,7 +38,7 @@ export async function requestGitHub(
   const headers = {
     Accept: "application/vnd.github+json",
     Authorization: `Bearer ${token}`,
-    "User-Agent": "lina-blog-publish",
+    "User-Agent": "lina-blog",
     "X-GitHub-Api-Version": "2022-11-28",
   };
   let res: Response;

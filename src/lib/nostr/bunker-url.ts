@@ -1,6 +1,6 @@
 /**
  * The bunker URL of NIP-46 (`bunker://<remote signer pubkey>?relay=...&secret=...`) that the
- * Worker holds as the secret `NOSTR_BUNKER_URL`. It tells a client which remote signer to ask
+ * delivery gets as the secret `NOSTR_BUNKER_URL`. It tells a client which remote signer to ask
  * for signatures, which relays to reach it on, and the one-time secret for `connect`.
  */
 

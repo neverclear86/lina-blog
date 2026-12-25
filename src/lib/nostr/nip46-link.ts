@@ -1,7 +1,6 @@
 /**
- * One WebSocket connection to the relay of a remote signer (NIP-46), and the steps that both of
- * its users share: `nip46-signer.ts` opens a connection for each ask, and `nip46-client.ts`
- * keeps one for many. No function here throws.
+ * One WebSocket connection to the relay of a remote signer (NIP-46), and the steps of asking it
+ * that `nip46-client.ts` is built from. No function here throws.
  */
 import { type NostrEvent, validateEvent, verifyEvent } from "nostr-tools/pure";
 import {
@@ -77,22 +76,19 @@ export function readSignedEvent(
 
 /**
  * Opens the connection to `relay` and subscribes once it is open. A request waits for its
- * response, one at a time. Once the link has failed, closed, or run out of time, every wait fails
- * with the first reason.
+ * response, one at a time. Once the link has failed, closed, or got no answer in time, every wait
+ * fails with the first reason.
  *
  * @param relay URL of the relay.
  * @param session From `openNip46Session`.
  * @param now Tells the time that each request is created.
- * @param timeoutMs Time limit in milliseconds.
- * @param limit What `timeoutMs` limits: the `whole` link from its opening, or each `wait`, that
- *   is, the opening and each request on its own.
+ * @param timeoutMs Time limit in milliseconds of the opening and of each request on its own.
  */
 export function openLink(
   relay: string,
   session: Nip46Session,
   now: () => Date,
   timeoutMs: number,
-  limit: "whole" | "wait" = "whole",
 ): Link {
   let waiting:
     | { key: string; eventId: string; resolve: (reply: Reply) => void }
@@ -110,14 +106,14 @@ export function openLink(
     new Promise((resolve) => {
       if (down === undefined) {
         waiting = { key, eventId, resolve };
-        if (limit === "wait") startTimer();
+        startTimer();
       } else resolve({ ok: false, message: down });
     });
   const answer = (key: string, reply: Reply) => {
     if (waiting?.key !== key) return;
     const { resolve } = waiting;
     waiting = undefined;
-    if (limit === "wait") clearTimeout(timer);
+    clearTimeout(timer);
     resolve(reply);
   };
   const breakLink = (message: string) => {
@@ -126,7 +122,6 @@ export function openLink(
       answer(waiting.key, { ok: false, message: down });
     }
   };
-  if (limit === "whole") startTimer();
   let socket: WebSocket | undefined;
   try {
     socket = new WebSocket(relay);

@@ -2,7 +2,7 @@
  * Test double for the global `WebSocket`: a NIP-46 bunker and the relays of Nostr, none of
  * which reach the network. Tests install {@link FakeNostrSocket} with
  * `vi.stubGlobal("WebSocket", FakeNostrSocket)`, call `nostr.reset()` before each test, and
- * read what happened from {@link nostr}. The Worker never imports this file.
+ * read what happened from {@link nostr}.
  *
  * The relay {@link BUNKER_RELAY} is the bunker's: it answers `connect`, and `get_public_key`
  * with the author's key, and signs `sign_event` with it, so the author's key differs from the
@@ -20,7 +20,7 @@ import {
 } from "nostr-tools/pure";
 import { hexToBytes } from "nostr-tools/utils";
 
-/** The Worker's NIP-46 client key (`NOSTR_CLIENT_KEY`). */
+/** The NIP-46 client key of the delivery (`NOSTR_CLIENT_KEY`). */
 export const CLIENT_KEY = "01".repeat(32);
 /** The key of the remote signer in the bunker URL. */
 export const SIGNER_KEY = "02".repeat(32);
@@ -33,11 +33,11 @@ export const AUTHOR_PUBKEY = getPublicKey(hexToBytes(AUTHOR_KEY));
 /** The relay of the bunker URL. */
 export const BUNKER_RELAY = "wss://bunker.example";
 
-/** The bunker URL that the Worker is configured with in tests. */
+/** The bunker URL that the delivery is configured with in tests. */
 export const BUNKER_URL = `bunker://${SIGNER_PUBKEY}?relay=${BUNKER_RELAY}&secret=s3cret`;
 
 /** The author's write relays that a test starts with. */
-export const WRITE_RELAYS = ["wss://write-a.example", "wss://write-b.example"];
+const WRITE_RELAYS = ["wss://write-a.example", "wss://write-b.example"];
 
 const CONVERSATION_KEY = getConversationKey(
   hexToBytes(SIGNER_KEY),
@@ -122,6 +122,26 @@ export class FakeStore {
   }
 }
 
+const relayLists = new Map<string, NostrEvent>();
+
+/** The author's relay list. Each one is signed once, because signing is slow. */
+function signRelayList(relays: string[]): NostrEvent {
+  const key = relays.join(" ");
+  const signed =
+    relayLists.get(key) ??
+    finalizeEvent(
+      {
+        kind: 10002,
+        created_at: 100,
+        tags: relays.map((relay) => ["r", relay]),
+        content: "",
+      },
+      hexToBytes(AUTHOR_KEY),
+    );
+  relayLists.set(key, signed);
+  return signed;
+}
+
 function dTag(event: NostrEvent): string {
   return event.tags.find((tag) => tag[0] === "d")?.[1] ?? "";
 }
@@ -154,16 +174,12 @@ class NostrState {
   methods: string[] = [];
   /** How many sockets are open now. */
   open = 0;
-  /** The most sockets that were open at once. */
-  peak = 0;
   /** The relays that keep events, by URL. */
   stores: Record<string, FakeStore> = {};
   /** How many requests the bunker answers before it goes silent. */
   answersLeft = Number.POSITIVE_INFINITY;
   /** Changes the event that the bunker is asked to sign before it signs it. */
   alterSigned: ((template: EventTemplate) => EventTemplate) | undefined;
-  /** Called when a relay receives an event to post. */
-  onPost: (() => void) | undefined;
 
   reset(): void {
     this.writeRelays = WRITE_RELAYS;
@@ -179,11 +195,9 @@ class NostrState {
     this.posted = [];
     this.methods = [];
     this.open = 0;
-    this.peak = 0;
     this.stores = {};
     this.answersLeft = Number.POSITIVE_INFINITY;
     this.alterSigned = undefined;
-    this.onPost = undefined;
   }
 }
 
@@ -201,7 +215,6 @@ export class FakeNostrSocket extends EventTarget {
     this.url = url;
     nostr.urls.push(url);
     nostr.open += 1;
-    nostr.peak = Math.max(nostr.peak, nostr.open);
     queueMicrotask(() => this.dispatchEvent(new Event("open")));
   }
 
@@ -240,23 +253,12 @@ export class FakeNostrSocket extends EventTarget {
         return;
       }
       if (nostr.writeRelays !== null && filter.authors?.[0] === AUTHOR_PUBKEY) {
-        this.reply([
-          "EVENT",
-          request[1],
-          {
-            id: "1".repeat(64),
-            pubkey: AUTHOR_PUBKEY,
-            created_at: 100,
-            kind: 10002,
-            tags: nostr.writeRelays.map((relay) => ["r", relay]),
-          },
-        ]);
+        this.reply(["EVENT", request[1], signRelayList(nostr.writeRelays)]);
       }
       this.reply(["EOSE", request[1]]);
     } else if (request[0] === "EVENT") {
       const event = request[1] as NostrEvent;
       nostr.posted.push({ relay: this.url, event });
-      nostr.onPost?.();
       if (store !== undefined) {
         if (store.options.hangs) return;
         const refusal = store.take(event);
