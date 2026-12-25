@@ -29,6 +29,7 @@ export type ArticleProblemCode =
   | "date"
   | "tags"
   | "emoji"
+  | "series"
   | "topics"
   | "sponsor"
   | "description"
@@ -90,8 +91,10 @@ const FIELD_MESSAGES = {
   tags: "種類（tags）が正しくありません。技術か日記を [技術] のように書いてください。",
   emoji:
     "絵文字（emoji）が正しくありません。絵文字を 1 つだけにするか、空にしてください。",
+  series:
+    'シリーズ（series）を読めません。50 字までの名前を 1 つだけ書いてください。数や日付だけの名前は "" で囲みます。',
   topics:
-    "トピック（topics）が正しくありません。5 個までの文字の並びにしてください。",
+    "タグ（topics）が正しくありません。それぞれ 50 字までで、5 個までの文字の並びにしてください。",
   sponsor:
     "提供（sponsor）が正しくありません。name に名前を書き、url は http か https の URL にしてください。",
   description:
@@ -334,13 +337,13 @@ function checkZenn(
     if (topic.length > ZENN_TOPIC_LENGTH) {
       problems.push({
         code: "zenn_topics",
-        message: `トピック「${excerpt(topic)}」が長すぎます。Zenn に出す記事では ${ZENN_TOPIC_LENGTH} 字までにしてください。`,
+        message: `タグ「${excerpt(topic)}」が長すぎます。Zenn に出す記事では ${ZENN_TOPIC_LENGTH} 字までにしてください。`,
       });
     }
     if (!/^[\p{L}\p{M}\p{N}]+$/u.test(topic)) {
       problems.push({
         code: "zenn_topics",
-        message: `トピック「${excerpt(topic)}」に記号か空白があります。Zenn では使えないので、文字と数字だけにしてください。`,
+        message: `タグ「${excerpt(topic)}」に記号か空白があります。Zenn では使えないので、文字と数字だけにしてください。`,
       });
     }
   }

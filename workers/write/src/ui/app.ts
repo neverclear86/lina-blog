@@ -292,6 +292,7 @@ export class App implements Screen {
     this.#dialog = openArticleSettings({
       view,
       row,
+      seriesNames: this.#desk.rows().map(({ series }) => series),
       onWithdraw: () => this.#press("withdraw"),
       onRevert: (seen) => this.#tell(this.#desk.revert(view.slug, seen)),
       onRemove: (seen) => this.#tell(this.#desk.remove(view.slug, seen)),

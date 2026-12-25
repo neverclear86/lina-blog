@@ -1,47 +1,68 @@
 ---
 /**
- * The main part of a page of blog posts, `/blog/` or a tag's page `/blog/tags/<slug>/`: the head
- * (`PageHead`) with the heading of the blog, the tag filter and the posts (`PostRows`). Every page has
- * the same heading, so that only the filter and the posts change from one to the next; the name of
- * the page follows it for assistive technology.
+ * The main part of a page of blog posts, `/blog/`, a tag's page `/blog/tags/<slug>/` or a topic's page
+ * `/blog/topics/<slug>/`: the head (`PageHead`) with the heading of the blog, the tag filter beside the
+ * search (`PostSearch`), and the posts (`PostRows`). Every page has the same heading, so that only the
+ * filter and the posts change from one to the next; the name of the page follows it for assistive
+ * technology.
  *
  * The heading is in the font of the headings of the top page, which has its characters with tighter
- * spaces. The filter is a row of links, without JavaScript. The page is in Japanese only.
+ * spaces. The filter is a row of links, without JavaScript; on the page of a topic the topic is at its
+ * end. The page is in Japanese only.
  */
 import type { ComponentProps } from "astro/types";
+import { fillIn } from "../../i18n/fill-in";
 import { translate } from "../../i18n/ui";
 import { blogListText, tagFilterLinks } from "../../lib/blog/blog-pages";
 import type { BlogTag } from "../../lib/blog/latest-posts";
+import type { PostGroup } from "../../lib/blog/post-groups";
 import PageHead from "../site/PageHead.astro";
 import PostRows from "./PostRows.astro";
+import PostSearch from "./PostSearch.astro";
 
 interface Props {
-  /** Tag of the page, or undefined for `/blog/`, which lists every post. */
+  /** Tag of the page. */
   tag?: BlogTag;
+  /** Topic of the page. With neither a tag nor a topic it is `/blog/`, which lists every post. */
+  topic?: PostGroup;
   /** Posts of the page, newest first. */
-  posts: ComponentProps<typeof PostRows>["posts"];
+  rows: ComponentProps<typeof PostRows>["rows"];
 }
 
-const { tag, posts } = Astro.props;
+const { tag, topic, rows } = Astro.props;
 const text = blogListText(tag);
+const name = topic
+  ? fillIn(translate("ja", "blog.topicPage.title"), topic.name)
+  : translate("ja", text.subtitle);
 ---
 
 <main id="main" tabindex="-1">
   <PageHead>
     <h1>
       {translate("ja", "top.blog.title")}
-      <span class="sr-only">{translate("ja", text.subtitle)}</span>
+      <span class="sr-only">{name}</span>
     </h1>
   </PageHead>
   <div class="list page-width">
-    <nav class="filter" aria-label={translate("ja", "blog.filter.label")}>
-      {tagFilterLinks(tag).map((link) => (
-        <a href={link.href} aria-current={link.current ? "page" : undefined}>
-          {translate("ja", link.key)}
-        </a>
-      ))}
-    </nav>
-    <PostRows posts={posts} emptyText={translate("ja", text.noPosts)} />
+    <div class="tools">
+      <nav class="filter" aria-label={translate("ja", "blog.filter.label")}>
+        {tagFilterLinks(tag).map((link) => (
+          <a
+            href={link.href}
+            aria-current={link.current && !topic ? "page" : undefined}
+          >
+            {translate("ja", link.key)}
+          </a>
+        ))}
+        {topic && (
+          <a href={topic.path} aria-current="page">
+            #{topic.name}
+          </a>
+        )}
+      </nav>
+      {rows.length > 0 && <PostSearch />}
+    </div>
+    <PostRows rows={rows} emptyText={translate("ja", text.noPosts)} />
   </div>
 </main>
 
@@ -65,13 +86,24 @@ h1 {
   padding-block: 12px 56px;
 }
 
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 12px;
+}
+
 /*
  * The links look like the navigation of the site header, with an `--ivory` block for the current
  * page. The left margin puts the lower corner of the block on the edge of the page.
  */
 .filter {
   display: flex;
-  margin: 0 0 12px 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+  margin-left: 5px;
   font-size: 15px;
   line-height: 1;
   isolation: isolate;
@@ -119,7 +151,7 @@ h1 {
     padding-block: 20px 88px;
   }
 
-  .filter {
+  .tools {
     margin-bottom: 20px;
   }
 

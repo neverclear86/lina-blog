@@ -1,7 +1,8 @@
 /**
  * Paths, texts and tag filter links of the pages of blog posts: `/blog/`, which lists every post,
  * `/blog/tags/<slug>/`, which lists the posts of one tag, and `/blog/<slug>/`, a post. For a post's
- * page it also gives the posts next to it, its reading time and the items of its table of contents.
+ * page it also gives the parts of its series, the posts next to it, its reading time and the items of
+ * its table of contents. The pages of series and topics are in `./post-groups`.
  */
 import type { MarkdownHeading } from "astro";
 import type { UiKey } from "../../i18n/ui";
@@ -13,6 +14,7 @@ import {
   tagSlug,
   tagUiKeys,
 } from "./latest-posts";
+import { seriesPartsOf } from "./post-groups";
 
 /** Path of the page that lists every post. */
 const BLOG_INDEX_PATH = "/blog/";
@@ -120,17 +122,26 @@ export function adjacentPosts<
 
 /**
  * Returns the `getStaticPaths` entries of the pages of posts: one for each of `posts`, in its
- * order, with the post as the prop `post` and the posts next to it as the props `prev` and
- * `next` (see `adjacentPosts`). The slug of an entry is the post's `data.slug`, which is also
- * the `id` of the entry in the `blog` collection.
+ * order, with the post as the prop `post`, the parts of its series as `parts` (see `seriesPartsOf`)
+ * and the posts next to it as `prev` and `next` (see `adjacentPosts`). The posts next to a part of a
+ * series are the parts before and after it, so the first and the last part have one or none. The slug
+ * of an entry is the post's `data.slug`, which is also the `id` of the entry in the `blog` collection.
  */
 export function blogPostPaths<
-  T extends { data: Pick<BlogFrontmatter, "date" | "slug"> },
+  T extends {
+    data: Pick<BlogFrontmatter, "date" | "slug" | "series" | "topics">;
+  },
 >(posts: readonly T[]) {
-  return posts.map((post) => ({
-    params: { slug: post.data.slug },
-    props: { post, ...adjacentPosts(posts, post.data.slug) },
-  }));
+  return posts.map((post) => {
+    const { slug } = post.data;
+    const parts = seriesPartsOf(posts, slug);
+    const around =
+      parts.length > 0 ? posts.filter((other) => parts.includes(other)) : posts;
+    return {
+      params: { slug },
+      props: { post, parts, ...adjacentPosts(around, slug) },
+    };
+  });
 }
 
 /** Characters of Japanese text that are read in a minute. */

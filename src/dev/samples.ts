@@ -8,6 +8,7 @@ import type ArticleToc from "../components/article/ArticleToc.astro";
 import type PostNav from "../components/article/PostNav.astro";
 import { sponsorNotice } from "../components/article/sponsor-notice";
 import type PostRows from "../components/blog/PostRows.astro";
+import { listPosts, topicsOf } from "../lib/blog/post-groups";
 
 export const sampleSite = new URL("https://ikili.pro");
 
@@ -35,6 +36,11 @@ export const sampleNextPost: ComponentProps<typeof PostNav>["next"] = {
   },
 };
 
+// Topics for the samples of the end of an article.
+export const sampleTopics = topicsOf({
+  topics: ["Minecraft", "MOD", "長い名前のタグも途中で切らずに折り返して出す"],
+});
+
 // Items for the table of contents samples: the last has a long text with a word that has no
 // break, to show that an item wraps and never pushes the window wider.
 export const sampleToc: ComponentProps<typeof ArticleToc>["items"] = [
@@ -48,9 +54,11 @@ export const sampleToc: ComponentProps<typeof ArticleToc>["items"] = [
 ];
 
 // Posts for the post rows samples: the first one, which is large, with a description, a title that
-// wraps to three lines or more at 390px, two tags and a sponsor. They are not in date order, to show
-// that the rows keep the order they are given.
-export const sampleListPosts: ComponentProps<typeof PostRows>["posts"] = [
+// wraps to three lines or more at 390px, two tags, a sponsor, and a series of three parts, which takes
+// one row. They are not in date order, to show that the rows keep the order they are given.
+type SamplePost = ComponentProps<typeof PostRows>["rows"][number]["post"];
+
+const samplePosts: SamplePost[] = [
   {
     data: {
       title: "サイトをAstroで作り直した話",
@@ -100,3 +108,23 @@ export const sampleListPosts: ComponentProps<typeof PostRows>["posts"] = [
     },
   },
 ];
+
+/** The parts of a series, from the first one on. The last title wraps at 390px. */
+export const sampleParts: SamplePost[] = [
+  "拠点を作る",
+  "鉱石を倍にする",
+  "ネザーへ行く前に、弾薬と食料の自動化まで済ませておく",
+].map((title, index) => ({
+  data: {
+    title,
+    slug: `sample-part-${index + 1}`,
+    date: new Date(Date.UTC(2026, 6, index + 1)),
+    tags: ["日記"],
+    series: "MODパック攻略",
+    description: "行には出ない説明",
+  },
+}));
+
+const sampleListed = [...samplePosts, ...sampleParts.toReversed()];
+export const sampleRows = listPosts(sampleListed, sampleListed);
+export const samplePartRows = listPosts(sampleParts, sampleParts);

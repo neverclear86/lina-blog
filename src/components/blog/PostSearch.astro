@@ -1,0 +1,101 @@
+---
+/**
+ * The search of a list of posts: an input that leaves only the rows of `PostRows` with every word that
+ * is typed, in the title, the series, the topics, the tags or the description. The rows of all posts are
+ * on the page already, so it asks no server. The text is kept in the address as `?q=`, for the way back
+ * from a post. It needs script (`./post-search-form`) and is not shown without it.
+ */
+import { translate } from "../../i18n/ui";
+---
+
+<search>
+  <form data-post-search>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        d="M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0a7.5 7.5 0 0 1 15 0z"
+      ></path>
+    </svg>
+    <input
+      type="search"
+      name="q"
+      aria-label={translate("ja", "blog.search.label")}
+      placeholder={translate("ja", "blog.search.label")}
+      autocomplete="off"
+      enterkeyhint="search"
+    >
+    <span
+      class="sr-only"
+      role="status"
+      data-found={translate("ja", "blog.search.found")}
+      data-none={translate("ja", "blog.search.none")}
+    ></span>
+  </form>
+</search>
+
+<script>
+import "./post-search-form";
+</script>
+
+<style>
+/* Below 768px it is above the list, whose first line is also the line under the input. */
+search {
+  flex: 1 1 230px;
+  margin-bottom: -12px;
+}
+
+form {
+  position: relative;
+}
+
+svg {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+/* A smaller font would make the browsers of phones zoom in. */
+input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 45px;
+  padding: 0 4px 0 30px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  appearance: none;
+}
+
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+@media (min-width: 768px) {
+  search {
+    flex: 0 1 300px;
+    margin-bottom: 0;
+  }
+
+  input {
+    border-bottom: 1px solid var(--line-strong);
+  }
+}
+
+@media (scripting: none) {
+  search {
+    display: none;
+  }
+}
+</style>

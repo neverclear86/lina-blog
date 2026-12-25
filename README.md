@@ -28,8 +28,8 @@ The page to write them with, https://write.ikili.pro, is a Worker of its own in 
 │   │   ├── icon/       # Face mark SVGs of the brand kit, used as they are by the site header and the top page
 │   │   └── name-logo/  # Name logo of the brand kit, kept as it is, for `og-image.ts`, the site header and the bar of the top page, the same logo with a blinking cursor, and the names of Lina and Mia (`name-lina.svg`, `name-mia.svg`) in the lettering of the stage
 │   ├── components/     # Astro components, in a directory for each part of the site; the `.ts` modules of a part and their tests are in the same directory (the tests that read several parts are directly in `components/`)
-│   │   ├── article/    # A post's page: head, body, table of contents, reading progress, the copy and share buttons, the links to the next posts and the PR notice
-│   │   ├── blog/       # The blog pages (the list with the tag filter), the rows of posts and the date of a post
+│   │   ├── article/    # A post's page: head, body, table of contents, the parts of its series, its topics, reading progress, the copy and share buttons, the links to the next posts and the PR notice
+│   │   ├── blog/       # The blog pages (the list with the tag filter and the search), the rows of posts and the date of a post
 │   │   ├── home/       # The top page: its bar, its six sections and what stands around them (the canvas, the controls and Mia's window)
 │   │   ├── icons/      # The logos of the profiles and the feed, as inline SVG in the current color
 │   │   └── site/       # What more than one kind of page uses: header, footer, skip link, page head and the note on a link that leaves the site
@@ -53,7 +53,7 @@ The page to write them with, https://write.ikili.pro, is a Worker of its own in 
 │   ├── pages/          # A file for each URL, prerendered unless it exports `prerender = false`; a directory is a part of the path
 │   │   ├── [lang]/     # The pages that exist in every language, generated once for each locale in `src/i18n/locales.ts` (/ja/, /en/)
 │   │   ├── ansi/       # /ansi/color.txt and /ansi/plain.txt: the avatar main-visual as text art
-│   │   ├── blog/       # /blog/, the posts at /blog/<slug>/ and the tag pages
+│   │   ├── blog/       # /blog/, the posts at /blog/<slug>/ and the pages of the tags, the series and the topics
 │   │   ├── og/         # /og/images.json: the OGP images to draw, read and deleted by `astro.config.mjs` after the build
 │   │   └── text/       # /text/ja.txt and /text/en.txt: the text version of the site
 │   ├── stage/          # The stage of the top page (see “The stage”): its script and CSS, the pose and the framing of each section, and what Lina and Mia say
@@ -82,7 +82,9 @@ Pages are prerendered unless they export `prerender = false`. The Worker runs fi
 
 Pages that exist in every language go in `src/pages/[lang]/` and are generated once for each locale in `src/i18n/locales.ts` (`/ja/`, `/en/`); their UI strings come from `src/i18n/ui.ts`. Pages outside `[lang]/`, such as the Japanese-only blog under `/blog/`, have no language prefix. Astro's `i18n()` handler in `src/fetch.ts` is never reached, so `astro build` warns that the project does not call it; running it would answer 404 for those unprefixed paths. The layout links every page to the same path in the other locales (`src/i18n/paths.ts`); a page without a language prefix links to the other locale's top page. Every page also has a canonical link and hreflang alternates, as absolute URLs under `site` in `astro.config.mjs` (`canonicalUrl` and `alternateLinks` in `src/i18n/paths.ts`): a page under `[lang]/` lists itself in each locale and `x-default` pointing to `/`, and a page without a language prefix lists only itself, in Japanese.
 
-Blog posts are Markdown files in `src/content/blog/`, which `bun run import:articles --from <clone of the articles repository>` writes and Git ignores. Posts for checking how pages look go in `src/content/blog-dev/`: `astro dev` loads them into the same `blog` collection and checks them with the same schema. `astro build` leaves them out unless `LINA_DEV_PAGES=1` is set (see “CSS”); with it they reach the build output like other posts, in `/blog/`, the tag pages, their own pages `/blog/<slug>/`, the latest posts on the home page, `/rss.xml`, the text version and the OGP images `/og/blog/<slug>.png`, so that build is only for screenshots and is never deployed.
+Blog posts are Markdown files in `src/content/blog/`, which `bun run import:articles --from <clone of the articles repository>` writes and Git ignores. Posts for checking how pages look go in `src/content/blog-dev/`: `astro dev` loads them into the same `blog` collection and checks them with the same schema. `astro build` leaves them out unless `LINA_DEV_PAGES=1` is set (see “CSS”); with it they reach the build output like other posts, in `/blog/`, the pages of the tags, the series and the topics, their own pages `/blog/<slug>/`, the latest posts on the home page, `/rss.xml`, the text version and the OGP images `/og/blog/<slug>.png`, so that build is only for screenshots and is never deployed.
+
+The author of a post can put it in a series (`series`) and give it topics (`topics`), which the pages show as `#Minecraft`; [docs/articles.md](docs/articles.md) says how they are written. `src/lib/blog/post-groups.ts` makes the pages `/blog/series/<slug>/` and `/blog/topics/<slug>/` from the posts, with the slug of `src/lib/blog/name-slug.ts`, and numbers the parts of a series by their dates. A list of posts shows only the newest part of each series; the rows of the others are in the HTML with `hidden`, because the search (`src/components/blog/PostSearch.astro`) works on the rows of the page and asks no server.
 
 The page of a post has the link `nostr ↗` in the row of the date and the author, to its article on njump, `https://njump.me/<naddr>` (`nostrArticleUrl` in `src/lib/blog/nostr-address.ts`, with the npub of `src/lib/profile-links.ts`), which opens in a new tab. Every post has it, because every published article is sent to Nostr too, after the deploy.
 

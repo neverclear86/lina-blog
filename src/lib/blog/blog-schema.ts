@@ -21,6 +21,12 @@ function singleEmoji(): RegExp {
 }
 
 /**
+ * The name of a series or a topic. It is also the name of a directory in the build (`nameSlug`), which
+ * may be no longer than 255 bytes.
+ */
+const groupName = z.string().trim().min(1).max(50);
+
+/**
  * Frontmatter of a blog post in `src/content/blog/`.
  *
  * `src/content.config.ts` gives this schema to the `blog` collection, so a post that does not
@@ -41,7 +47,8 @@ export const blogSchema = z.object({
     .pipe(z.coerce.date()),
   tags: z.array(z.enum(["技術", "日記"])).min(1),
   emoji: z.string().regex(SINGLE_EMOJI),
-  topics: z.array(z.string().min(1)).max(5).optional(),
+  series: groupName.optional(),
+  topics: z.array(groupName).max(5).optional(),
   sponsor: z
     .object({
       name: z.string().min(1),

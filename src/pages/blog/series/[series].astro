@@ -1,0 +1,68 @@
+---
+/**
+ * The page of a series of posts, `/blog/series/<slug>/`, in Japanese only: the name of the series and
+ * how many parts it has, and the parts from the first one on.
+ */
+import { type CollectionEntry, getCollection } from "astro:content";
+import type { GetStaticPaths } from "astro";
+import PostRows from "../../../components/blog/PostRows.astro";
+import PageHead from "../../../components/site/PageHead.astro";
+import { fillIn } from "../../../i18n/fill-in";
+import { translate } from "../../../i18n/ui";
+import Layout from "../../../layouts/Layout.astro";
+import {
+  listPosts,
+  type PostGroup,
+  seriesPagePaths,
+} from "../../../lib/blog/post-groups";
+
+export const getStaticPaths = (async () =>
+  seriesPagePaths(await getCollection("blog"))) satisfies GetStaticPaths;
+
+interface Props {
+  series: PostGroup;
+  parts: CollectionEntry<"blog">[];
+}
+
+const { series, parts } = Astro.props;
+---
+
+<Layout lang="ja" title={series.name}>
+  <main id="main" tabindex="-1">
+    <PageHead>
+      <h1>{series.name}</h1>
+      <p>{fillIn(translate("ja", "blog.series.count"), parts.length)}</p>
+    </PageHead>
+    <div class="parts page-width">
+      <PostRows
+        rows={listPosts(parts, parts)}
+        emptyText={translate("ja", "latest.blog.noPosts")}
+        numbered
+      />
+    </div>
+  </main>
+</Layout>
+
+<style>
+h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(30px, 4.85vw, 62px);
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.parts {
+  padding-block: 28px 56px;
+}
+</style>

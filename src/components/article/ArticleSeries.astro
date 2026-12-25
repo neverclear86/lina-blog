@@ -1,0 +1,107 @@
+---
+/**
+ * The place of a post in its series: a closed `<details>` before the body, with the name of the series
+ * and `3 / 10` as its `<summary>`. It opens to the links to all the parts, with that of the post marked
+ * by `aria-current="page"`. It looks like the accordion of an article (`src/styles/parts.css`).
+ */
+import { translate } from "../../i18n/ui";
+import type { BlogFrontmatter } from "../../lib/blog/blog-schema";
+
+interface Props {
+  /** Name of the series. */
+  name: string;
+  /** The parts of the series, from the first one on. */
+  parts: readonly { data: Pick<BlogFrontmatter, "title" | "slug"> }[];
+  /** The slug of the post. */
+  slug: string;
+}
+
+const { name, parts, slug } = Astro.props;
+const number = parts.findIndex(({ data }) => data.slug === slug) + 1;
+---
+
+<details class="sheet series">
+  <summary>
+    <span class="sr-only">{translate("ja", "blog.series.label")}</span>
+    {name}
+    <small><b>{number}</b> / {parts.length}</small>
+  </summary>
+  <ol>
+    {parts.map(({ data }, index) => (
+      <li>
+        <a
+          href={`/blog/${data.slug}/`}
+          aria-current={data.slug === slug ? "page" : undefined}
+        >
+          <span>{String(index + 1).padStart(2, "0")}</span>
+          {data.title}
+        </a>
+      </li>
+    ))}
+  </ol>
+</details>
+
+<style>
+summary {
+  overflow-wrap: anywhere;
+}
+
+small {
+  margin-left: 10px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+b {
+  color: var(--keyword);
+  font-weight: 800;
+}
+
+ol {
+  max-height: min(60svh, 480px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+li {
+  border-top: 1px solid var(--line);
+}
+
+a {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 11px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+a span {
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+a:is(:hover, :focus-visible) {
+  color: var(--keyword);
+}
+
+a:focus-visible {
+  outline-offset: -2px;
+}
+
+a[aria-current] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+a[aria-current] span {
+  color: var(--keyword);
+}
+</style>

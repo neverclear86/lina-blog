@@ -5,11 +5,12 @@ import { translate } from "../../i18n/ui";
 import Layout from "../../layouts/Layout.astro";
 import { blogListText } from "../../lib/blog/blog-pages";
 import { postsNewestFirst } from "../../lib/blog/latest-posts";
+import { listPosts } from "../../lib/blog/post-groups";
 
 const posts = await getCollection("blog");
 const title = translate("ja", blogListText(undefined).title);
 ---
 
 <Layout lang="ja" title={title}>
-  <BlogIndex posts={postsNewestFirst(posts)} />
+  <BlogIndex rows={listPosts(postsNewestFirst(posts), posts)} />
 </Layout>

@@ -51,6 +51,11 @@ describe("postTexts", () => {
     ]);
   });
 
+  it("見出しに、題名に続けてシリーズの名前を入れる", () => {
+    const text = "---\ntitle: 題名\nseries: 攻略\n---\n\n## 節\n";
+    expect(postTexts(text).headings).toEqual(["題名", "攻略", "## 節"]);
+  });
+
   it("frontmatter が無いか、題名が文字列でないときは、本文の見出しだけを返す", () => {
     expect(postTexts("## 節\n").headings).toEqual(["## 節"]);
     expect(postTexts("---\ntitle: 2026\n---\n## 節\n").headings).toEqual([

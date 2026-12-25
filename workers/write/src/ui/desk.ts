@@ -20,6 +20,8 @@ export type ArticleRow = {
   unsent: boolean;
   /** A button was pressed and its answer did not arrive. It is asked for in the next sync. */
   checking: boolean;
+  /** The series that it is a part of, or empty. */
+  series: string;
   /** The date of publishing, or the day in the slug. */
   date: Date | null;
 };

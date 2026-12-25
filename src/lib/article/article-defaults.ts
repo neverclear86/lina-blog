@@ -125,7 +125,7 @@ export function isEmptyValue(value: unknown): boolean {
  * - `emoji` is that of the first tag, and stays empty when the tag is not known.
  * - `description` is the first paragraph of the body, cut to 120 characters, or the title when
  *   there is none.
- * - Empty `topics` and `sponsor` are left out.
+ * - Empty `series`, `topics` and `sponsor` are left out.
  *
  * @param values The fields of the frontmatter by name, as YAML reads them.
  * @param body The Markdown after the frontmatter.
@@ -135,7 +135,7 @@ export function applyArticleDefaults(
   values: Readonly<Record<string, unknown>>,
   body: string,
 ): Record<string, unknown> {
-  const { emoji, description, topics, sponsor, ...rest } = values;
+  const { emoji, description, series, topics, sponsor, ...rest } = values;
   const { tags, title } = values;
   const filled: Record<string, unknown> = { ...rest };
   filled.emoji = isEmptyValue(emoji)
@@ -144,6 +144,7 @@ export function applyArticleDefaults(
   filled.description = isEmptyValue(description)
     ? cutText(firstParagraph(body), DESCRIPTION_LENGTH) || title
     : description;
+  if (!isEmptyValue(series)) filled.series = series;
   if (!isEmptyValue(topics)) filled.topics = topics;
   if (!isEmptyValue(sponsor)) filled.sponsor = sponsor;
   return filled;

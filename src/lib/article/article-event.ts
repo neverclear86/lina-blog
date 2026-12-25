@@ -24,8 +24,8 @@ export type ArticleEventTemplate = {
  *
  * The tags are, in this order: `d` (the slug), `title`, `published_at`, `summary` (the
  * description), one `t` for each value of `tags` in order, `sponsor` with the sponsor's name only
- * when the frontmatter has `sponsor`, and `r` with the URL of the article. There is no `image` tag. `emoji`, `topics` and
- * the sponsor's `url` are not used.
+ * when the frontmatter has `sponsor`, and `r` with the URL of the article. There is no `image` tag. `emoji`,
+ * `series`, `topics` and the sponsor's `url` are not used.
  *
  * @param options.frontmatter The validated frontmatter of the article.
  * @param options.body The Markdown of the article without the frontmatter, with the image

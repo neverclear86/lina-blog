@@ -54,6 +54,7 @@ export type ScreenFields = {
   tags: string[];
   emoji: string;
   description: string;
+  series: string;
   topics: string[];
   sponsorName: string;
   sponsorUrl: string;
@@ -85,6 +86,7 @@ export function readFields(head: string): ScreenFields {
     tags: asList(values.tags),
     emoji: asText(values.emoji),
     description: asText(values.description),
+    series: asText(values.series),
     topics: asList(values.topics),
     sponsorName: asText(sponsor.name),
     sponsorUrl: asText(sponsor.url),
@@ -126,7 +128,9 @@ export function writeSponsor(head: string, name: string, url: string): string {
       });
 }
 
-/** Reads topics that are typed with spaces or commas between them. */
+/** Reads topics that are typed with spaces or commas between them, with or without a `#`. */
 export function parseTopics(text: string): string[] {
-  return [...new Set(text.split(/[\s、,]+/u).filter(Boolean))];
+  return [
+    ...new Set(text.split(/(?:[\s、,]|(?<![^\s、,])[#＃])+/u).filter(Boolean)),
+  ];
 }

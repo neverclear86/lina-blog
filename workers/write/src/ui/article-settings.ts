@@ -15,6 +15,8 @@ import { UNTITLED } from "./list";
 export type ArticleSettingsOptions = {
   view: ArticleView;
   row: ArticleRow;
+  /** The series of all the articles, to choose from. Empty and repeated ones do not matter. */
+  seriesNames: readonly string[];
   onWithdraw: () => void;
   /** Called with the text that the author saw when they were asked. */
   onRevert: (seen: string) => Promise<void>;
@@ -105,6 +107,19 @@ export function openArticleSettings(options: ArticleSettingsOptions): Dialog {
           description.value.replace(/\s*\n\s*/g, " "),
         ),
     });
+    const names = el(
+      "datalist",
+      { id: "series-names" },
+      ...[...new Set(options.seriesNames)]
+        .filter(Boolean)
+        .map((value) => el("option", { value })),
+    );
+    const series = el("input", {
+      value: fields.series,
+      autocomplete: "off",
+      oninput: () => view.setField("series", series.value.trim()),
+    });
+    series.setAttribute("list", names.id);
     const topics = el("input", {
       value: fields.topics.join(" "),
       autocomplete: "off",
@@ -129,7 +144,9 @@ export function openArticleSettings(options: ArticleSettingsOptions): Dialog {
     dialog.body.append(
       field("絵文字", emoji),
       field("説明", description, "空なら、最初の段落から作ります"),
-      field("トピック", topics, "空白で区切って 5 つまで"),
+      field("シリーズ", series, "同じ名前の記事が、日付の順につながります"),
+      names,
+      field("タグ", topics, "空白で区切って 5 つまで"),
     );
     if (isZennTarget(fields.tags) || fields.zenn) {
       dialog.body.append(

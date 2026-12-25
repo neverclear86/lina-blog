@@ -116,6 +116,25 @@ describe("blogPostPaths", () => {
       [undefined, middle],
     ]);
   });
+
+  it("シリーズの記事は、前後もシリーズの中から選び、parts に全部の回を古い順に渡す", () => {
+    const part = (slug: string, date: string) => ({
+      data: { slug, date: new Date(date), series: "攻略" },
+    });
+    const first = part("first", "2026-01-01");
+    const other = post("other", "2026-01-02");
+    // Two parts on one day keep the order of the list, the newer one first.
+    const third = part("third", "2026-01-03");
+    const second = part("second", "2026-01-03");
+    const paths = blogPostPaths([third, second, other, first]);
+    const parts = [first, second, third];
+    expect(paths.map((path) => path.props)).toEqual([
+      { post: third, parts, prev: second, next: undefined },
+      { post: second, parts, prev: first, next: third },
+      { post: other, parts: [], prev: first, next: second },
+      { post: first, parts, prev: undefined, next: second },
+    ]);
+  });
 });
 
 describe("adjacentPosts", () => {
