@@ -16,7 +16,6 @@ const ja = {
   // Name of the name logo in the first section of the top page.
   "blog.author": "創好リナ",
   // Labels of the post tags. The Japanese labels are the tag names in the frontmatter.
-  "blog.tag.devlog": "制作記",
   "blog.tag.diary": "日記",
   "blog.tag.tech": "技術",
   // Pages of the blog posts, /blog/ and /blog/tags/<slug>/: the tag filter, the name of the page and
@@ -27,8 +26,6 @@ const ja = {
   "blog.postNav.label": "前後の記事",
   "blog.postNav.next": "次の記事: ",
   "blog.postNav.prev": "前の記事: ",
-  "blog.tagPage.devlog.noPosts": "制作記の記事はまだありません。",
-  "blog.tagPage.devlog.subtitle": "制作記の記事",
   "blog.tagPage.diary.noPosts": "日記の記事はまだありません。",
   "blog.tagPage.diary.subtitle": "日記の記事",
   "blog.tagPage.tech.noPosts": "技術の記事はまだありません。",
@@ -170,7 +167,6 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     "articleShare.copyFail":
       "Couldn't copy. Copy the URL from the address bar.",
     "blog.author": "Tsukusu Lina",
-    "blog.tag.devlog": "Devlog",
     "blog.tag.diary": "Diary",
     "blog.tag.tech": "Tech",
     "blog.filter.all": "All",
@@ -179,8 +175,6 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     "blog.postNav.label": "Previous and next posts",
     "blog.postNav.next": "Next post: ",
     "blog.postNav.prev": "Previous post: ",
-    "blog.tagPage.devlog.noPosts": "No Devlog posts yet.",
-    "blog.tagPage.devlog.subtitle": "Devlog posts",
     "blog.tagPage.diary.noPosts": "No Diary posts yet.",
     "blog.tagPage.diary.subtitle": "Diary posts",
     "blog.tagPage.tech.noPosts": "No Tech posts yet.",

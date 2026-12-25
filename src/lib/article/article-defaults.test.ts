@@ -9,7 +9,7 @@ function description(body: string): unknown {
 
 describe("applyArticleDefaults", () => {
   it.each([
-    [["制作記", "技術"], "🎬"],
+    [["日記", "技術"], "📔"],
     [["技術"], "💻"],
     [["日記"], "📔"],
     [["ほか"], undefined],

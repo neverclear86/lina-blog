@@ -86,8 +86,7 @@ describe("postsWithTag", () => {
   const taggedPosts = [
     tagged("tech-old", "2026-09-01", ["技術"]),
     tagged("diary", "2026-09-02", ["日記"]),
-    tagged("tech-new", "2026-09-04", ["技術", "制作記"]),
-    tagged("devlog", "2026-09-03", ["制作記"]),
+    tagged("tech-new", "2026-09-04", ["技術", "日記"]),
   ];
 
   it("タグを持つ記事だけを data.date の新しい順に返す", () => {
@@ -98,9 +97,9 @@ describe("postsWithTag", () => {
   });
 
   it("複数のタグを持つ記事は、そのどのタグの一覧にも入る", () => {
-    expect(postsWithTag(taggedPosts, "制作記").map((p) => p.slug)).toEqual([
+    expect(postsWithTag(taggedPosts, "日記").map((p) => p.slug)).toEqual([
       "tech-new",
-      "devlog",
+      "diary",
     ]);
   });
 
@@ -117,7 +116,6 @@ describe("postsWithTag", () => {
 
 describe("tagSlug と tagPath", () => {
   it.each([
-    ["制作記", "devlog", "/blog/tags/devlog/"],
     ["技術", "tech", "/blog/tags/tech/"],
     ["日記", "diary", "/blog/tags/diary/"],
   ] as const)(
@@ -131,7 +129,6 @@ describe("tagSlug と tagPath", () => {
 
 describe("tagUiKeys", () => {
   it.each([
-    ["制作記", "devlog"],
     ["技術", "tech"],
     ["日記", "diary"],
   ] as const)("%s のキーはスラッグ %s から作る", (tag, slug) => {
@@ -143,7 +140,7 @@ describe("tagUiKeys", () => {
   });
 
   it("ラベルはタグの名前、副題と 0 件の文はそれを含む日本語になる", () => {
-    for (const tag of ["制作記", "技術", "日記"] as const) {
+    for (const tag of ["技術", "日記"] as const) {
       const keys = tagUiKeys(tag);
       expect(translate("ja", keys.label)).toBe(tag);
       expect(translate("ja", keys.subtitle)).toBe(`${tag}の記事`);

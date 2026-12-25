@@ -2,7 +2,7 @@
 title: 長いタイトルと長いスポンサー名の PR 表示を確かめる記事
 slug: dev-preview-long-sponsor
 date: 2025-12-30
-tags: [制作記]
+tags: [技術]
 emoji: 📏
 sponsor:
   name: 表示確認用のとても長い名前のスポンサー株式会社 VeryLongSponsorNameWithoutSpacesForCheckingWraps

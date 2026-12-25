@@ -11,7 +11,7 @@ import {
 } from "../../../../src/lib/article/article-text";
 
 /** The kinds of articles, in the order of the site. */
-export const KINDS = ["制作記", "技術", "日記"] as const;
+export const KINDS = ["技術", "日記"] as const;
 
 /** An article as the screen shows it. */
 export type ArticleOnScreen = {

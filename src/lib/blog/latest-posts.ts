@@ -14,11 +14,10 @@ export type BlogTag = BlogFrontmatter["tags"][number];
  * URL slug of a tag, used in the path of the tag's list and in its `blog.tag.*` and
  * `blog.tagPage.*` UI keys.
  */
-export type TagSlug = "devlog" | "tech" | "diary";
+export type TagSlug = "tech" | "diary";
 
 /** URL slug of each tag. */
 const TAG_SLUGS: Record<BlogTag, TagSlug> = {
-  制作記: "devlog",
   技術: "tech",
   日記: "diary",
 };

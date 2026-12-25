@@ -136,8 +136,8 @@ describe("buildZennArticle", () => {
 describe("isZennTarget", () => {
   it.each([
     [["技術"], true],
-    [["制作記", "技術"], true],
-    [["日記", "制作記"], false],
+    [["日記", "技術"], true],
+    [["日記"], false],
     [[], false],
   ])("タグ %j は %s", (tags, expected) => {
     expect(isZennTarget(tags)).toBe(expected);

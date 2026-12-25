@@ -93,11 +93,11 @@ describe("blogSchema", () => {
     expect(accepts({ slug })).toBe(false);
   });
 
-  it("tags に 制作記・技術・日記 を受理する", () => {
-    expect(accepts({ tags: ["制作記", "技術", "日記"] })).toBe(true);
+  it("tags に 技術・日記 を受理する", () => {
+    expect(accepts({ tags: ["技術", "日記"] })).toBe(true);
   });
 
-  it.each([[[]], [["雑記"]]])("tags %j を拒否する", (tags) => {
+  it.each([[[]], [["制作記"]]])("tags %j を拒否する", (tags) => {
     expect(accepts({ tags })).toBe(false);
   });
 
