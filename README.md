@@ -203,9 +203,8 @@ headings. It is made with the private tool of “The stage”, and its `@font-fa
 
 The files that the Fonts API downloads are WOFF2 split into unicode-range chunks, which image
 renderers such as Satori cannot read. `src/lib/og/og-font.ts` downloads Zen Kaku Gothic New 900, the
-weight of the headings, and JetBrains Mono 400 and 700, the weights of the labels, as one
-TrueType file each from the same Google Fonts CSS API, in Node. Nothing is written to the
-repository or to the build output.
+weight of the headings, as one TrueType file from the same Google Fonts CSS API, in Node. Nothing is
+written to the repository or to the build output.
 
 ## 🖼️ Images and caching
 
@@ -219,11 +218,12 @@ the site header and the top page use their URLs in `<img>` elements, and `astro 
 files hashed names.
 
 `src/lib/og/og-image.ts` draws an OGP image from a title, a language, a category and a sponsor with
-Satori and sharp, in Node: an ink ground with a grid in the colors of
-`src/styles/tokens.css`, the orange band, the category chip and the name logo
+Satori and sharp, in Node. It looks like the head of the page of a post: the contour lines of
+`src/assets/topo.svg`, the orange band and the category chip, with the name logo
 `src/assets/name-logo/t3_full_for-dark.svg` of the brand kit, kept as it is. A sponsored post
-also has a "PR" chip and a row with the sponsor's name. A title is cut after three lines with an
-ellipsis, and a sponsor's name after one.
+also has a "PR" chip and a row with the sponsor's name. A longer title is smaller. It breaks between
+phrases, which BudouX finds, as it does on the page in Chromium. A title that is still too long and a
+sponsor's name of more than one line are cut with an ellipsis.
 
 `astro build` writes an OGP image for every post to `og/` in the build output, at `/og/blog/<slug>.png`
 (`src/lib/og/og-pages.ts` gives the paths and what each image says). They are drawn in Node, because
@@ -232,7 +232,8 @@ sharp cannot be loaded in workerd, where the pages are prerendered. The endpoint
 `astro.config.mjs` draws them with `renderOgImage()` and the fonts of `src/lib/og/og-font.ts` when
 the build is done, then deletes the list. The build downloads the fonts, so it needs the network, as
 the Fonts API already makes it. `astro dev` does not draw the images. The OGP images of the top page
-are not drawn: they are pictures of the stage, `ogp-ja.jpg` and `ogp-en.jpg` in `public/stage/`.
+are not drawn: they are pictures of the stage, `ogp-ja.jpg` and `ogp-en.jpg` in `public/stage/`. Every
+page without an image of its own, such as the list of the posts, has the one of the top page.
 
 The avatar `src/assets/main-visual.webp` is turned into text art for terminals. The `linaAnsiArt()`
 Vite plugin in `astro.config.mjs` calls `decodeAnsiArtSource()` in

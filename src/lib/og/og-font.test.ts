@@ -42,8 +42,6 @@ describe("loadOgFonts", () => {
         .filter((url) => url !== TTF_URL),
     ).toEqual([
       "https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@900",
-      "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400",
-      "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700",
     ]);
   });
 
