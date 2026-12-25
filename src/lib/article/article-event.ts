@@ -1,5 +1,6 @@
 import type { BlogFrontmatter } from "../blog/blog-schema";
 import { fitsNip46Request } from "../nostr/nip46-message";
+import { articleUrl } from "./article-url";
 
 /**
  * Frontmatter of an article: the schema of `src/lib/blog/blog-schema.ts` without `date`, already
@@ -22,8 +23,8 @@ export type ArticleEventTemplate = {
  * Builds the kind 30023 (NIP-23 long-form content) event of an article, before signing.
  *
  * The tags are, in this order: `d` (the slug), `title`, `published_at`, `summary` (the
- * description), one `t` for each value of `tags` in order, and `sponsor` with the sponsor's
- * name only when the frontmatter has `sponsor`. There is no `image` tag. `emoji`, `topics` and
+ * description), one `t` for each value of `tags` in order, `sponsor` with the sponsor's name only
+ * when the frontmatter has `sponsor`, and `r` with the URL of the article. There is no `image` tag. `emoji`, `topics` and
  * the sponsor's `url` are not used.
  *
  * @param options.frontmatter The validated frontmatter of the article.
@@ -59,6 +60,7 @@ export function buildArticleEvent(options: {
   if (frontmatter.sponsor !== undefined) {
     tags.push(["sponsor", frontmatter.sponsor.name]);
   }
+  tags.push(["r", articleUrl(frontmatter.slug)]);
   return {
     kind: 30023,
     created_at: Math.floor(now.getTime() / 1000),

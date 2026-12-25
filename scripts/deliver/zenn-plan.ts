@@ -2,6 +2,8 @@
  * The rules of the delivery to Zenn: which files of zenn-contents to change so that it holds the
  * public articles that ask for it. Nothing here talks to GitHub.
  */
+
+import { articleUrl } from "../../src/lib/article/article-url";
 import {
   buildZennArticle,
   isZennTarget,
@@ -9,7 +11,7 @@ import {
 } from "../../src/lib/article/zenn-article";
 import { convertToZennSyntax } from "../../src/lib/article/zenn-syntax";
 import type { CommitFile } from "../../src/lib/github/github-commit";
-import { type Article, articleUrl } from "./articles";
+import type { Article } from "./articles";
 
 // The files that Zenn reads as articles; Zenn has the same rule for a slug as this site.
 const ZENN_ARTICLE = /^articles\/([a-z0-9_-]{12,50})\.md$/;

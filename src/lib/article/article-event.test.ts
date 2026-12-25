@@ -102,7 +102,7 @@ describe("buildArticleEvent", () => {
     expect(tagValues(buildArticleEvent(OPTIONS).tags, "sponsor")).toEqual([]);
   });
 
-  it("タグは d、title、published_at、summary、t、sponsor の順に並び、image と emoji のタグは付けない", () => {
+  it("タグは d、title、published_at、summary、t、sponsor、r の順に並び、image と emoji のタグは付けない", () => {
     const event = buildArticleEvent({ ...OPTIONS, frontmatter: WITH_SPONSOR });
     expect(event.tags.map((tag) => tag[0])).toEqual([
       "d",
@@ -112,6 +112,11 @@ describe("buildArticleEvent", () => {
       "t",
       "t",
       "sponsor",
+      "r",
+    ]);
+    expect(event.tags.at(-1)).toEqual([
+      "r",
+      "https://ikili.pro/blog/hello-ikili-pro/",
     ]);
   });
 

@@ -57,7 +57,7 @@ describe("isCopy", () => {
     expect(isCopy({ slug: A, text: `${text}\n\n` })).toBe(true);
     expect(isCopy({ slug: B, text })).toBe(false);
     expect(isCopy({ slug: A, text: `${text}\n追記\n` })).toBe(false);
-    expect(isCopy({ slug: A, text: `https://ikili.pro/blog/${A}\n` })).toBe(
+    expect(isCopy({ slug: A, text: `https://ikili.pro/blog/${A}/\n` })).toBe(
       false,
     );
   });

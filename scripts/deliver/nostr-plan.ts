@@ -8,7 +8,9 @@ import {
   buildDeletionEvent,
   fitsBunkerRequest,
 } from "../../src/lib/article/article-event";
-import { type Article, articleUrl } from "./articles";
+import { articleUrl } from "../../src/lib/article/article-url";
+import { convertToNostrMarkdown } from "../../src/lib/article/nostr-syntax";
+import type { Article } from "./articles";
 
 /** Kind of a long-form article (NIP-23). */
 export const ARTICLE_KIND = 30023;
@@ -24,14 +26,6 @@ export type RelayState = {
 
 /** The post that a public article should have, without `created_at`. */
 export type DesiredPost = { slug: string; tags: string[][]; content: string };
-
-/**
- * Converts the body of an article to the Markdown of NIP-23, which allows no HTML. `message` of
- * a failure may hold lines of the body, so it is not printed.
- */
-export type ConvertBody = (
-  body: string,
-) => { ok: true; markdown: string } | { ok: false; message: string };
 
 /**
  * One event for some relays: a signed `event` that another relay already has, or a `template` to
@@ -119,33 +113,25 @@ function shelve(state: RelayState, pubkey: string): Shelf {
 }
 
 /**
- * Builds the post that each article should have: the tags of `buildArticleEvent`, then `r` with
- * the URL of the article, by which the post is later known to be of this site.
+ * Builds the post that each article should have. Its `r` tag, the URL of the article, is how the
+ * post is later known to be of this site.
  *
  * @param articles The public articles.
- * @param convert Converts the body for NIP-23.
- * @returns The posts, and the slugs of the articles that cannot be converted or do not fit in
- *   one request to the bunker.
+ * @returns The posts, and the slugs of the articles that do not fit in one request to the bunker.
  */
-export function desiredPosts(
-  articles: readonly Article[],
-  convert: ConvertBody,
-): { posts: DesiredPost[]; failed: string[] } {
+export function desiredPosts(articles: readonly Article[]): {
+  posts: DesiredPost[];
+  failed: string[];
+} {
   const posts: DesiredPost[] = [];
   const failed: string[] = [];
   for (const { slug, frontmatter, body } of articles) {
-    const converted = convert(body);
-    if (!converted.ok) {
-      failed.push(slug);
-      continue;
-    }
     const event = buildArticleEvent({
       frontmatter,
-      body: converted.markdown,
+      body: convertToNostrMarkdown(body),
       publishedDate: frontmatter.date.toISOString(),
       now: new Date(),
     });
-    event.tags.push(["r", articleUrl(slug)]);
     if (fitsBunkerRequest(event)) {
       posts.push({ slug, tags: event.tags, content: event.content });
     } else {

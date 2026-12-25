@@ -340,7 +340,7 @@ describe("run", () => {
   it("予期しないエラーも JSON で返し、エラーの文は出さない", async () => {
     publish(A);
     const report = await run(ENV, {
-      convert: () => {
+      now: () => {
         throw new Error(BODY);
       },
     });

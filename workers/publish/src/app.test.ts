@@ -1390,6 +1390,7 @@ describe("PUT /articles/{slug} の Nostr への投稿", () => {
       ["published_at", seconds(OLD_DATE)],
       ["summary", "記事の説明"],
       ["t", "技術"],
+      ["r", "https://ikili.pro/blog/hello-ikili-pro/"],
     ]);
     expect(event.created_at).toBe(
       Math.floor(Date.parse("2026-09-28T12:34:56.789Z") / 1000),

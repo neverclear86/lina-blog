@@ -19,12 +19,7 @@ import {
   readNostr,
   type Signer,
 } from "./nostr";
-import {
-  type ConvertBody,
-  desiredPosts,
-  type NostrPlan,
-  planNostr,
-} from "./nostr-plan";
+import { desiredPosts, type NostrPlan, planNostr } from "./nostr-plan";
 import { describe, oneLine, type Report, redactor } from "./report";
 import {
   formatKnownSlugs,
@@ -44,12 +39,6 @@ const USAGE =
 
 const NOT_CONFIGURED = "まだ設定されていません";
 
-/**
- * Converts a body for Nostr. This passes the body as it is, HTML included. The converter that
- * removes the HTML, `convertToNostrMarkdown` of `src/lib/article/nostr-syntax.ts`, goes here.
- */
-const convertForNostr: ConvertBody = (body) => ({ ok: true, markdown: body });
-
 /** Environment variables of the command. An empty value is the same as one that is not set. */
 export type DeliverEnv = {
   /** Bunker URL of the signer of the official account. It contains a secret. */
@@ -68,7 +57,6 @@ export type DeliverOptions = {
   articles?: string;
   /** The author's public key in bech32; the one of the site when not given. */
   npub?: string;
-  convert?: ConvertBody;
   fetchImpl?: typeof fetch;
   limits?: NostrLimits;
   now?: () => Date;
@@ -142,7 +130,6 @@ export async function deliverCommand(
   const context: Context = {
     articles: ARTICLES_DIRECTORY,
     npub: NOSTR_NPUB,
-    convert: convertForNostr,
     now: () => new Date(),
     ...options,
     log: (line) => write(redact(`deliver: ${oneLine(line)}`)),
@@ -352,7 +339,7 @@ async function prepareNostr(
   context: Context,
   articles: Article[],
 ): Promise<PreparedNostr> {
-  const { env, npub, convert, limits, now, log } = context;
+  const { env, npub, limits, now, log } = context;
   if (!env.NOSTR_BUNKER_URL?.trim() && !env.NOSTR_CLIENT_KEY?.trim()) {
     return { state: "unset" };
   }
@@ -366,7 +353,7 @@ async function prepareNostr(
     log,
   });
   if (!read.ok) return { state: "failed", description: read.description };
-  const { posts, failed } = desiredPosts(articles, convert);
+  const { posts, failed } = desiredPosts(articles);
   const plan = planNostr({
     pubkey,
     posts,

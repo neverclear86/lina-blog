@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { FakeStore } from "../../src/lib/nostr/fake-nostr";
 import { article, fakeSign } from "./fake-deliver";
 import {
-  type ConvertBody,
   type DesiredPost,
   desiredPosts,
   judgeNostr,
@@ -18,10 +17,8 @@ const A = "20261225-aaaaaa";
 const B = "20261225-bbbbbb";
 const NOW = 10_000;
 
-const asIs: ConvertBody = (body) => ({ ok: true, markdown: body });
-
 const desired = (slug: string, body = "本文"): DesiredPost =>
-  desiredPosts([article(slug, { body })], asIs).posts[0];
+  desiredPosts([article(slug, { body })]).posts[0];
 
 const post = (slug: string, at: number, body?: string): NostrEvent => {
   const { tags, content } = desired(slug, body);
@@ -74,28 +71,23 @@ const brief = ({ sends }: NostrPlan) =>
   ]);
 
 describe("desiredPosts", () => {
-  it("記事の URL を r タグに入れ、変えた本文を使う", () => {
-    const { posts } = desiredPosts([article(A)], (body) => ({
-      ok: true,
-      markdown: body.replace("本文", "変えた本文"),
-    }));
+  it("記事の URL を r タグに入れ、HTML を除いた本文を使う", () => {
+    const body = '\n<aside class="note">\n\n本文\n\n</aside>\n';
+    const { posts } = desiredPosts([article(A, { body })]);
     expect(posts[0].tags).toEqual([
       ["d", A],
       ["title", `${A} の題`],
       ["published_at", "1798156800"],
       ["summary", "要約"],
       ["t", "技術"],
-      ["r", `https://ikili.pro/blog/${A}`],
+      ["r", `https://ikili.pro/blog/${A}/`],
     ]);
-    expect(posts[0].content).toBe("\n変えた本文\n");
+    expect(posts[0].content).toBe("\n\n> 本文\n");
   });
 
-  it("変えられない記事と、1 回で送れない大きさの記事は failed に入れる", () => {
+  it("1 回で送れない大きさの記事は failed に入れる", () => {
     const articles = [article(A), article(B, { body: "あ".repeat(30_000) })];
-    expect(desiredPosts(articles, asIs).failed).toEqual([B]);
-    expect(
-      desiredPosts(articles, () => ({ ok: false, message: "" })).failed,
-    ).toEqual([A, B]);
+    expect(desiredPosts(articles).failed).toEqual([B]);
   });
 });
 
@@ -210,8 +202,8 @@ describe("ほかの道具の投稿", () => {
   it.each([
     ["r タグが無い", []],
     ["r がトップを指す", [["r", "https://ikili.pro/"]]],
-    ["r が別の記事を指す", [["r", `https://ikili.pro/blog/${B}`]]],
-    ["r の後ろに続きがある", [["r", `https://ikili.pro/blog/${A}/`]]],
+    ["r が別の記事を指す", [["r", `https://ikili.pro/blog/${B}/`]]],
+    ["r の後ろに続きがある", [["r", `https://ikili.pro/blog/${A}/x`]]],
   ])("%s 投稿は消さない", (_, tags) => {
     const result = plan([], [state("x", [foreign(A, 100, tags)])]);
     expect(result.sends).toEqual([]);

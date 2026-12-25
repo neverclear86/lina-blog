@@ -111,12 +111,13 @@ async function convert(
         : `画像「${found}」の書き方を読めません。書き方を確かめてください。`,
     );
   }
-  const yaml = stringify({
+  const written = {
     ...frontmatter,
     date: frontmatter.date.toISOString(),
     // The schema does not have it; the delivery to Zenn reads it.
     ...(values.zenn === true && { zenn: true }),
-  });
+  };
+  const yaml = stringify(written, { lineWidth: 0 });
   output.set(`src/content/blog/${slug}.md`, `---\n${yaml}---\n${body}`);
   return problems;
 }

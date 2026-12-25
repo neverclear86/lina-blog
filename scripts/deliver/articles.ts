@@ -23,11 +23,6 @@ export type Article = {
 export type ReadArticlesResult =
   { ok: true; articles: Article[] } | { ok: false; broken: string[] };
 
-/** Public URL of an article, which its copies on Nostr and on Zenn point to. */
-export function articleUrl(slug: string): string {
-  return `https://ikili.pro/blog/${slug}`;
-}
-
 /**
  * Reads one article.
  *
