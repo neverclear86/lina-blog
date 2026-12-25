@@ -22,47 +22,51 @@ Articles are written in a private repository, whose workflow builds and deploys 
 │   ├── deliver/        # Makes Nostr and zenn-contents hold the public articles (`bun run deliver`): it reads what they hold and sends only what differs
 │   ├── import/         # Brings the published articles and their images into the site before the build (`bun run import:articles`)
 │   └── lighthouse/     # Job summary table of the Lighthouse CI scores
-└── src/                # The site; directly in this directory are only `fetch.ts`, the Worker entry, and `content.config.ts`, which Astro reads from fixed places
-    ├── assets/         # Images processed by astro:assets: the ground of contour lines of the page head (`topo.svg`) and the two v2.1 avatars, made by `scripts/avatars/` (see “Images and caching”)
-    │   ├── icon/       # Face mark SVGs of the brand kit, used as they are by the site header and the top page
-    │   └── name-logo/  # Name logo of the brand kit, kept as it is, for `og-image.ts`, the site header and the bar of the top page, the same logo with a blinking cursor, and the names of Lina and Mia (`name-lina.svg`, `name-mia.svg`) in the lettering of the stage
-    ├── components/     # Astro components, in a directory for each part of the site; the `.ts` modules of a part and their tests are in the same directory (the tests that read several parts are directly in `components/`)
-    │   ├── article/    # A post's page: head, body, table of contents, reading progress, the copy and share buttons, the links to the next posts and the PR notice
-    │   ├── blog/       # The blog pages (the list with the tag filter), the rows of posts and the date of a post
-    │   ├── home/       # The top page: its bar, its six sections and what stands around them (the canvas, the controls and Mia's window)
-    │   ├── icons/      # The logos of the profiles and the feed, as inline SVG in the current color
-    │   └── site/       # What more than one kind of page uses: header, footer, skip link, page head and the note on a link that leaves the site
-    ├── content/        # The `blog` collection
-    │   ├── blog/       # The published articles, written by `scripts/import/` and ignored by Git
-    │   └── blog-dev/   # Posts for checking how pages look; loaded by astro dev (or with LINA_DEV_PAGES=1)
-    ├── dev/            # The dev pages, added in astro dev (or with LINA_DEV_PAGES=1): /dev/components/, samples of the components, and /dev/markdown/, a sample article with every supported Markdown syntax
-    │   └── sections/   # A section of /dev/components/ in each file, with the classes only that section uses
-    ├── i18n/           # Locales (ja, en), the locale picked for /, the path of the same page in another locale, canonical and hreflang URLs, and the UI strings per locale
-    ├── layouts/        # The layout of every page but the top page (the skip link, the site header and the site footer), the layout of the top page, and the meta tags of `<head>` that both use
-    ├── lib/            # The site's modules that are not components or pages, each with its unit test `<name>.test.ts` beside it: dates, links, page meta, the characters of a font subset, the email address and the profile links, the sitemap, llms.txt and the text version of the site
-    │   ├── ansi-art/   # The text art of the avatar main-visual and its source image
-    │   ├── article/    # An article as text, before it becomes a post: its YAML, and its form on Nostr and on Zenn
-    │   ├── blog/       # The blog: the frontmatter schema, the pages, RSS, the latest posts, the articles of the top page and the address of a post on Nostr
-    │   ├── github/     # Reading files of a repository and writing them in one commit, through the Git database API
-    │   ├── nostr/      # Talking to Nostr relays and to the remote signer (NIP-46)
-    │   ├── og/         # OGP images: the fonts, the drawing and the pages that have one
-    │   ├── server/     # The routes of the Hono app on the Worker and the check for command-line clients
-    │   └── youtube/    # The YouTube feed and the videos of the top page
-    ├── markdown/       # Markdown rendering with Sätteri: its plugins, the highlighting of code blocks, the CSS of an article and of its code blocks, and the sample article shown at /dev/markdown/
-    ├── pages/          # A file for each URL, prerendered unless it exports `prerender = false`; a directory is a part of the path
-    │   ├── [lang]/     # The pages that exist in every language, generated once for each locale in `src/i18n/locales.ts` (/ja/, /en/)
-    │   ├── ansi/       # /ansi/color.txt and /ansi/plain.txt: the avatar main-visual as text art
-    │   ├── blog/       # /blog/, the posts at /blog/<slug>/ and the tag pages
-    │   ├── og/         # /og/images.json: the OGP images to draw, read and deleted by `astro.config.mjs` after the build
-    │   └── text/       # /text/ja.txt and /text/en.txt: the text version of the site
-    ├── stage/          # The stage of the top page (see “The stage”): its script and CSS, the pose and the framing of each section, and what Lina and Mia say
-    │   ├── fonts/      # The font of the large headings of the stage, with its license
-    │   ├── gl/         # The drawing with WebGL2: the set, the films, the layered pictures, the shadow and the lettering
-    │   ├── stills/     # Still pictures of the sections, for a browser that cannot run the stage, and the faces beside the lines
-    │   └── ui/         # What the reader operates: the sections, the person, Mia's window, the prompt after the logo and the list of videos
-    ├── styles/         # The global CSS (see “CSS”)
-    ├── test/           # Helpers for the tests, and the test that checks this tree
-    └── types/          # Type declarations of modules that no package declares: `cloudflare:workers` and the virtual modules of `astro.config.mjs`
+├── src/                # The site; directly in this directory are only `fetch.ts`, the Worker entry, and `content.config.ts`, which Astro reads from fixed places
+│   ├── assets/         # Images processed by astro:assets: the ground of contour lines of the page head (`topo.svg`) and the two v2.1 avatars, made by `scripts/avatars/` (see “Images and caching”)
+│   │   ├── icon/       # Face mark SVGs of the brand kit, used as they are by the site header and the top page
+│   │   └── name-logo/  # Name logo of the brand kit, kept as it is, for `og-image.ts`, the site header and the bar of the top page, the same logo with a blinking cursor, and the names of Lina and Mia (`name-lina.svg`, `name-mia.svg`) in the lettering of the stage
+│   ├── components/     # Astro components, in a directory for each part of the site; the `.ts` modules of a part and their tests are in the same directory (the tests that read several parts are directly in `components/`)
+│   │   ├── article/    # A post's page: head, body, table of contents, reading progress, the copy and share buttons, the links to the next posts and the PR notice
+│   │   ├── blog/       # The blog pages (the list with the tag filter), the rows of posts and the date of a post
+│   │   ├── home/       # The top page: its bar, its six sections and what stands around them (the canvas, the controls and Mia's window)
+│   │   ├── icons/      # The logos of the profiles and the feed, as inline SVG in the current color
+│   │   └── site/       # What more than one kind of page uses: header, footer, skip link, page head and the note on a link that leaves the site
+│   ├── content/        # The `blog` collection
+│   │   ├── blog/       # The published articles, written by `scripts/import/` and ignored by Git
+│   │   └── blog-dev/   # Posts for checking how pages look; loaded by astro dev (or with LINA_DEV_PAGES=1)
+│   ├── dev/            # The dev pages, added in astro dev (or with LINA_DEV_PAGES=1): /dev/components/, samples of the components, and /dev/markdown/, a sample article with every supported Markdown syntax
+│   │   └── sections/   # A section of /dev/components/ in each file, with the classes only that section uses
+│   ├── i18n/           # Locales (ja, en), the locale picked for /, the path of the same page in another locale, canonical and hreflang URLs, and the UI strings per locale
+│   ├── layouts/        # The layout of every page but the top page (the skip link, the site header and the site footer), the layout of the top page, and the meta tags of `<head>` that both use
+│   ├── lib/            # The site's modules that are not components or pages, each with its unit test `<name>.test.ts` beside it: dates, links, page meta, the characters of a font subset, the email address and the profile links, the sitemap, llms.txt and the text version of the site
+│   │   ├── ansi-art/   # The text art of the avatar main-visual and its source image
+│   │   ├── article/    # An article as text, before it becomes a post: its YAML, and its form on Nostr and on Zenn
+│   │   ├── blog/       # The blog: the frontmatter schema, the pages, RSS, the latest posts, the articles of the top page and the address of a post on Nostr
+│   │   ├── github/     # Reading files of a repository and writing them in one commit, through the Git database API
+│   │   ├── nostr/      # Talking to Nostr relays and to the remote signer (NIP-46)
+│   │   ├── og/         # OGP images: the fonts, the drawing and the pages that have one
+│   │   ├── server/     # The routes of the Hono app on the Worker and the check for command-line clients
+│   │   └── youtube/    # The YouTube feed and the videos of the top page
+│   ├── markdown/       # Markdown rendering with Sätteri: its plugins, the highlighting of code blocks, the CSS of an article and of its code blocks, and the sample article shown at /dev/markdown/
+│   ├── pages/          # A file for each URL, prerendered unless it exports `prerender = false`; a directory is a part of the path
+│   │   ├── [lang]/     # The pages that exist in every language, generated once for each locale in `src/i18n/locales.ts` (/ja/, /en/)
+│   │   ├── ansi/       # /ansi/color.txt and /ansi/plain.txt: the avatar main-visual as text art
+│   │   ├── blog/       # /blog/, the posts at /blog/<slug>/ and the tag pages
+│   │   ├── og/         # /og/images.json: the OGP images to draw, read and deleted by `astro.config.mjs` after the build
+│   │   └── text/       # /text/ja.txt and /text/en.txt: the text version of the site
+│   ├── stage/          # The stage of the top page (see “The stage”): its script and CSS, the pose and the framing of each section, and what Lina and Mia say
+│   │   ├── fonts/      # The font of the large headings of the stage, with its license
+│   │   ├── gl/         # The drawing with WebGL2: the set, the films, the layered pictures, the shadow and the lettering
+│   │   ├── stills/     # Still pictures of the sections, for a browser that cannot run the stage, and the faces beside the lines
+│   │   └── ui/         # What the reader operates: the sections, the person, Mia's window, the prompt after the logo and the list of videos
+│   ├── styles/         # The global CSS (see “CSS”)
+│   ├── test/           # Helpers for the tests, and the test that checks this tree
+│   └── types/          # Type declarations of modules that no package declares: `cloudflare:workers` and the virtual modules of `astro.config.mjs`
+└── workers/
+    └── write/          # The page to write articles with (being built)
+        └── src/        # Its code
+            └── sync/   # The articles on the device, their sync with GitHub, and the publish buttons. It knows nothing of the DOM
 ```
 
 The tree names directories only, so that it does not repeat the comment at the top of each file. `src/test/readme-tree.test.ts` fails when the tree names a directory that does not exist or leaves out one that holds files; `src/content/blog/`, which Git ignores, is listed all the same, and below `src/pages/<name>/` a directory is a part of a URL and is not listed.
