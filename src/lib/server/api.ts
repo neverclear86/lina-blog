@@ -82,6 +82,9 @@ function redirectToLocale(c: Context): Response {
   return c.redirect(`/${negotiateLocale(c.req.header("Accept-Language"))}/`);
 }
 
+/** Path of the text art that `/` shows command-line clients above the text version. */
+const ANSI_ART_PATH = "/ansi/color.txt";
+
 /**
  * Returns the body of the static asset at `path`, fetched through the `ASSETS` binding with the
  * origin of the request. Returns `undefined` when the response is not 2xx or the fetch throws,
@@ -106,7 +109,7 @@ async function fetchAsset(
   }
 }
 
-/** Text that `/` returns with 503 when neither text can be fetched, by locale. */
+/** Text that `/` returns with 503 when the text version cannot be fetched, by locale. */
 const TEXT_UNAVAILABLE: Record<Locale, (top: string) => string> = {
   ja: (top) =>
     `ikili.pro\nテキスト版を表示できませんでした。ブラウザで ${top} を開いてください。\n`,
@@ -115,23 +118,25 @@ const TEXT_UNAVAILABLE: Record<Locale, (top: string) => string> = {
 };
 
 /**
- * Answers command-line clients at `/` with `text/plain`, in the locale that `Accept-Language` prefers
- * (see `negotiateLocale`): the card `/ansi/<locale>.txt`, which fits in one screen, or the text version
- * `/text/<locale>.txt` when the card cannot be fetched. Without both, `TEXT_UNAVAILABLE` is returned
+ * Answers command-line clients at `/` with `text/plain`: the text art at `ANSI_ART_PATH`, a
+ * blank line, then the text version `/text/<locale>.txt` in the locale that `Accept-Language`
+ * prefers (see `negotiateLocale`), both fetched by `fetchAsset`. Without the text art, the text
+ * version alone is returned with 200. Without the text version, `TEXT_UNAVAILABLE` is returned
  * with 503.
  */
 async function serveText(c: Context<ApiEnv>): Promise<Response> {
   const locale = negotiateLocale(c.req.header("Accept-Language"));
-  const text =
-    (await fetchAsset(c, `/ansi/${locale}.txt`)) ??
-    (await fetchAsset(c, `/text/${locale}.txt`));
+  const [art, text] = await Promise.all([
+    fetchAsset(c, ANSI_ART_PATH),
+    fetchAsset(c, `/text/${locale}.txt`),
+  ]);
   if (text === undefined) {
     return c.text(
       TEXT_UNAVAILABLE[locale](new URL(`/${locale}/`, c.req.url).href),
       503,
     );
   }
-  return c.text(text);
+  return c.text(art === undefined ? text : `${art}\n${text}`);
 }
 
 /**

@@ -6,8 +6,8 @@ export default defineConfig({
     compatibilityDate: "2026-09-25",
     assets: {
       // `/` and `/api/*` run the Worker first. `/` has no static page, and the Hono route in
-      // `src/lib/server/api.ts` answers curl and other command-line clients with a card of text
-      // art fetched through the ASSETS binding, and redirects browsers to `/ja/` or `/en/`
+      // `src/lib/server/api.ts` answers curl and other command-line clients with the text art and the
+      // text version fetched through the ASSETS binding, and redirects browsers to `/ja/` or `/en/`
       // by `Accept-Language`. `/api/*` has no static files and is served by the routes in
       // `src/lib/server/api.ts`; without it here, `notFoundHandling` would answer those paths from
       // assets. Other static pages are served from assets without starting the Worker.

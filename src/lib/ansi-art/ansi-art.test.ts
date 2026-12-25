@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { ANSI_ART_COLUMNS, type RgbaImage, renderAnsiArt } from "./ansi-art";
+import {
+  ANSI_ART_MAX_COLUMNS,
+  type RgbaImage,
+  renderAnsiArt,
+  renderPlainArt,
+} from "./ansi-art";
 
 type Pixel = [number, number, number, number];
 
@@ -70,20 +75,20 @@ describe("renderAnsiArt", () => {
     );
   });
 
-  it("幅 34 の画像の各行は、エスケープを除くと 34 字で、ESC[0m と改行で終わる", () => {
-    const out = renderAnsiArt(img(34, 4, Array(34 * 4).fill(RED)));
+  it("幅 80 の画像の各行は、エスケープを除くと 80 字で、ESC[0m と改行で終わる", () => {
+    const out = renderAnsiArt(img(80, 4, Array(80 * 4).fill(RED)));
     expect(out.endsWith("\n")).toBe(true);
     const lines = out.split("\n").slice(0, -1);
     expect(lines).toHaveLength(2);
     for (const line of lines) {
-      expect(strip(line)).toHaveLength(34);
+      expect(strip(line)).toHaveLength(80);
       expect(line.endsWith("\x1b[0m")).toBe(true);
     }
   });
 
-  it("幅が ANSI_ART_COLUMNS（34）を超える画像は RangeError を投げる", () => {
-    expect(ANSI_ART_COLUMNS).toBe(34);
-    expect(() => renderAnsiArt(img(35, 1, Array(35).fill(RED)))).toThrow(
+  it("幅が ANSI_ART_MAX_COLUMNS（80）を超える画像は RangeError を投げる", () => {
+    expect(ANSI_ART_MAX_COLUMNS).toBe(80);
+    expect(() => renderAnsiArt(img(81, 1, Array(81).fill(RED)))).toThrow(
       RangeError,
     );
   });
@@ -96,5 +101,11 @@ describe("renderAnsiArt", () => {
 
   it("エスケープを除くと ▀、▄、空白だけのシルエットになる", () => {
     expect(strip(renderAnsiArt(SILHOUETTE))).toBe("▀▀▄ \n");
+  });
+});
+
+describe("renderPlainArt", () => {
+  it("色の無い版はエスケープを含まず、上下とも不透明を █、片方を ▀ か ▄、透明を空白にする", () => {
+    expect(renderPlainArt(SILHOUETTE)).toBe("█▀▄ \n");
   });
 });

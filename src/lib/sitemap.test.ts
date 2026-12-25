@@ -37,7 +37,8 @@ describe("isSitemapPage", () => {
       "/llms.txt",
       "/rss.xml",
       "/text/ja.txt",
-      "/ansi/ja.txt",
+      "/ansi/color.txt",
+      "/ansi/plain.txt",
     ]) {
       expect(isSitemapPage(`https://ikili.pro${path}`)).toBe(false);
     }

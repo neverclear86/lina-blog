@@ -108,7 +108,7 @@ export function displayWidth(text: string): number {
 }
 
 /** Returns `text`, or its start followed by `...` when it is wider than `maxWidth` columns. */
-export function fitWidth(text: string, maxWidth: number): string {
+function fitWidth(text: string, maxWidth: number): string {
   if (displayWidth(text) <= maxWidth) {
     return text;
   }
