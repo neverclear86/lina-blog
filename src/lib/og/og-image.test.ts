@@ -279,18 +279,23 @@ describe("renderOgImage", () => {
       [...Array(570).keys()].some((y) => red(830 + dx, y) > IS_INK),
     );
 
-  it("カテゴリのチップは、題の上の、右端が斜めの ivory の箱になる", async () => {
+  it("カテゴリのチップは、題の上の、両端が同じだけ斜めの ivory の箱になる", async () => {
     const input: OgImageInput = { title: "題", lang: "ja" };
     const red = await render({ ...input, category: "制作記" });
     const [chip, title] = lines(red);
     expect(lines(red)).toHaveLength(2);
     expect(lines(await render(input))).toHaveLength(1);
     expect(title[0] - chip[1]).toBeGreaterThan(20);
-    /** Where the box ends in a row. */
-    const right = (y: number) =>
-      [...Array(400).keys()].findLast((dx) => red(64 + dx, y) === 0xec) ?? 0;
-    expect(red(66, chip[0] + 4)).toBe(0xec);
-    expect(right(chip[0] + 2) - right(chip[1] - 2)).toBeGreaterThan(6);
+    /** Where the box starts and ends in a row. */
+    const ends = (y: number) => {
+      const isBox = (dx: number) => red(64 + dx, y) === 0xec;
+      const row = [...Array(400).keys()];
+      return [row.findIndex(isBox), row.findLastIndex(isBox)];
+    };
+    const top = ends(chip[0] + 2);
+    const bottom = ends(chip[1] - 2);
+    expect(top[0] - bottom[0]).toBeGreaterThan(6);
+    expect(Math.abs(top[1] - bottom[1] - (top[0] - bottom[0]))).toBeLessThan(2);
   });
 
   it("長い題ほど小さくし、いちばん下の行の位置を保つ", async () => {

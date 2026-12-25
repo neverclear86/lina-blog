@@ -2,7 +2,7 @@
  * The two shapes that both the components and the articles use, imported by
  * `src/layouts/Layout.astro` after `global.css`.
  *
- * `.slant-chip` is a small `--ivory` label with a slanted right end, for the tags of a post and for
+ * `.slant-chip` is a small `--ivory` label whose two ends are slanted, for the tags of a post and for
  * `PR`. As a link it turns `--keyword` while it is hovered or has the keyboard focus. Its clip-path
  * would cut an outline off, so the outline of the focus is inside it.
  *
@@ -14,9 +14,9 @@
 .slant-chip {
   display: inline-block;
   flex: none;
-  padding: 4px 15px 4px 10px;
+  padding: 4px 14px;
   background: var(--ivory);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
   color: var(--ink);
   font-size: 14px;
   font-weight: 700;
