@@ -12,10 +12,11 @@ export type RgbaImage = {
 };
 
 /**
- * The widest image, in pixels, that the functions accept. One pixel becomes one column, so
- * the output fits an 80-column terminal.
+ * The width of the art in pixels, and the widest image that `renderAnsiArt` accepts. One pixel becomes
+ * one column, and the rest of an 80-column terminal is for the text beside it
+ * (`src/lib/text-card.ts`).
  */
-export const ANSI_ART_MAX_COLUMNS = 80;
+export const ANSI_ART_COLUMNS = 34;
 
 /** Pixels with alpha below this value are transparent; the rest are drawn with their RGB. */
 const ALPHA_THRESHOLD = 128;
@@ -45,9 +46,9 @@ function pixelAt(image: RgbaImage, x: number, y: number): Rgb | null {
  * height is odd, the lower half of the last row is transparent.
  */
 function toCells(image: RgbaImage): Cell[][] {
-  if (image.width > ANSI_ART_MAX_COLUMNS) {
+  if (image.width > ANSI_ART_COLUMNS) {
     throw new RangeError(
-      `Image is ${image.width} pixels wide; the maximum is ${ANSI_ART_MAX_COLUMNS}`,
+      `Image is ${image.width} pixels wide; the maximum is ${ANSI_ART_COLUMNS}`,
     );
   }
   const expected = image.width * image.height * 4;
@@ -81,20 +82,6 @@ function ansiCell(cell: Cell): string {
   return `${RESET} `;
 }
 
-function plainCell(cell: Cell): string {
-  const { top, bottom } = cell;
-  if (top && bottom) {
-    return "█";
-  }
-  if (top) {
-    return "▀";
-  }
-  if (bottom) {
-    return "▄";
-  }
-  return " ";
-}
-
 /**
  * Renders the image with 24-bit color SGR sequences and half blocks. `▀` takes the upper
  * pixel as its foreground and the lower pixel as its background; where only the lower pixel
@@ -102,24 +89,11 @@ function plainCell(cell: Cell): string {
  * background. Every line ends with `ESC[0m` and a newline, so no color leaks into the next
  * line or into text printed after the art.
  *
- * @throws {RangeError} If the image is wider than `ANSI_ART_MAX_COLUMNS` or `data` does not
+ * @throws {RangeError} If the image is wider than `ANSI_ART_COLUMNS` or `data` does not
  *   hold `width * height * 4` bytes.
  */
 export function renderAnsiArt(image: RgbaImage): string {
   return toCells(image)
     .map((row) => `${row.map(ansiCell).join("")}${RESET}\n`)
-    .join("");
-}
-
-/**
- * Renders the image's silhouette without escape sequences, for output that is not read by a
- * color terminal: `█` where both pixels are opaque, `▀` or `▄` where only one is, and a space
- * where both are transparent. Every line ends with a newline.
- *
- * @throws {RangeError} On the same images as `renderAnsiArt`.
- */
-export function renderPlainArt(image: RgbaImage): string {
-  return toCells(image)
-    .map((row) => `${row.map(plainCell).join("")}\n`)
     .join("");
 }

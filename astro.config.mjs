@@ -11,7 +11,7 @@ import { defineConfig, fontProviders } from "astro/config";
 import { devPages, devPagesEnabled } from "./src/dev/dev-pages.ts";
 import { DEFAULT_LOCALE, LOCALES } from "./src/i18n/locales.ts";
 import { ui } from "./src/i18n/ui.ts";
-import { renderAnsiArt, renderPlainArt } from "./src/lib/ansi-art/ansi-art.ts";
+import { renderAnsiArt } from "./src/lib/ansi-art/ansi-art.ts";
 import { decodeAnsiArtSource } from "./src/lib/ansi-art/ansi-art-source.ts";
 import {
   loadHeadingTexts,
@@ -72,18 +72,16 @@ function prerenderByDefault() {
   };
 }
 
-/** Virtual module with the text art of `/ansi/`, built by `linaAnsiArt()`. */
+/** Virtual module with the text art of the card for terminals, built by `linaAnsiArt()`. */
 const ANSI_ART_MODULE = "virtual:lina-ansi-art";
 
 /**
  * Builds the text art of Lina (`ANSI_ART_SOURCE` in `src/lib/ansi-art/ansi-art-source.ts`) for
- * terminals as the virtual module `virtual:lina-ansi-art`, which exports `ansiArt` (24-bit
- * color) and `plainArt` (no escape sequences).
+ * terminals as the virtual module `virtual:lina-ansi-art`, which exports it as `ansiArt` (24-bit
+ * color).
  *
- * The endpoints in `src/pages/ansi/` are prerendered in workerd, which cannot load sharp, so
- * the illustration is decoded and resized here, in Node, and the endpoints only return the
- * strings. The image is resized to `ANSI_ART_MAX_COLUMNS` pixels wide, so every line of the
- * art fits in 80 columns.
+ * The endpoint in `src/pages/ansi/` is prerendered in workerd, which cannot load sharp, so the
+ * illustration is decoded and resized here, in Node, and the endpoint only puts text beside it.
  * @returns {import('vite').Plugin}
  */
 function linaAnsiArt() {
@@ -96,10 +94,7 @@ function linaAnsiArt() {
     async load(id) {
       if (id !== resolvedId) return;
       const image = await decodeAnsiArtSource();
-      return [
-        `export const ansiArt = ${JSON.stringify(renderAnsiArt(image))};`,
-        `export const plainArt = ${JSON.stringify(renderPlainArt(image))};`,
-      ].join("\n");
+      return `export const ansiArt = ${JSON.stringify(renderAnsiArt(image))};`;
     },
   };
 }
