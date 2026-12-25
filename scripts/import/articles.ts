@@ -5,16 +5,16 @@ import { join } from "node:path";
 import {
   type ArticleFileKind,
   checkArticle,
-} from "../../src/lib/article/article-check";
-import { listImageNames } from "../../src/lib/article/article-syntax";
+} from "../../src/lib/article/article-check.ts";
+import { listImageNames } from "../../src/lib/article/article-syntax.ts";
 import {
   isPublished,
   normalizeArticleText,
-} from "../../src/lib/article/article-text";
+} from "../../src/lib/article/article-text.ts";
 import {
   detectImageKind,
   IMAGE_HEAD_LENGTH,
-} from "../../src/lib/article/image-kind";
+} from "../../src/lib/article/image-kind.ts";
 
 /** A published article that has passed the check. */
 export type SourceArticle = {

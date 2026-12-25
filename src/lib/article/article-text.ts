@@ -1,5 +1,5 @@
-import { parseFrontmatterYaml } from "./frontmatter-yaml";
-import { yamlString } from "./zenn-article";
+import { parseFrontmatterYaml } from "./frontmatter-yaml.ts";
+import { yamlString } from "./zenn-article.ts";
 
 /**
  * The text of an article (`articles/<slug>/index.md`), read and written as text. The YAML is never

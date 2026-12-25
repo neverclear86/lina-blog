@@ -1,6 +1,6 @@
-import { type BlogFrontmatter, blogSchema } from "../blog/blog-schema";
-import { applyArticleDefaults, isEmptyValue } from "./article-defaults";
-import { buildArticleEvent, fitsBunkerRequest } from "./article-event";
+import { type BlogFrontmatter, blogSchema } from "../blog/blog-schema.ts";
+import { applyArticleDefaults, isEmptyValue } from "./article-defaults.ts";
+import { buildArticleEvent, fitsBunkerRequest } from "./article-event.ts";
 import {
   bodyOf,
   FILE_NAME,
@@ -8,12 +8,12 @@ import {
   imageFileName,
   imageTargets,
   replaceImages,
-} from "./article-syntax";
-import { readArticle, splitArticle } from "./article-text";
-import type { ImageKind } from "./image-kind";
-import { convertToNostrMarkdown } from "./nostr-syntax";
-import { isZennTarget } from "./zenn-article";
-import { convertToZennSyntax } from "./zenn-syntax";
+} from "./article-syntax.ts";
+import { readArticle, splitArticle } from "./article-text.ts";
+import type { ImageKind } from "./image-kind.ts";
+import { convertToNostrMarkdown } from "./nostr-syntax.ts";
+import { isZennTarget } from "./zenn-article.ts";
+import { convertToZennSyntax } from "./zenn-syntax.ts";
 
 /** What a file in the directory of an article is: an image, another file, or a symbolic link. */
 export type ArticleFileKind = ImageKind | "other" | "symlink";

@@ -1,5 +1,5 @@
 import { type HastNode, markdownToHast } from "satteri";
-import { findForbiddenHtml } from "../../src/lib/article/article-syntax";
+import { findForbiddenHtml } from "../../src/lib/article/article-syntax.ts";
 
 /**
  * Looks at an article as the site renders it, after its images have got their URLs. `checkArticle`

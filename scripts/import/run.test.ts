@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   existsSync,
@@ -11,6 +12,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { splitArticle } from "../../src/lib/article/article-text";
@@ -274,6 +276,21 @@ describe("importCommand", () => {
       expect([...description].length).toBeLessThanOrEqual(140);
       expect(description).toMatch(/ほか 2 本にも問題があります。$/);
     });
+  });
+
+  it("Node.js だけで動く（import に .ts が付いている）", () => {
+    const { status, stdout } = spawnSync(
+      process.execPath,
+      [
+        fileURLToPath(new URL("./main.ts", import.meta.url)),
+        "--from",
+        join(root, "none"),
+      ],
+      { encoding: "utf8" },
+    );
+
+    expect(JSON.parse(stdout).description).toBe("記事を取り込めませんでした。");
+    expect(status).toBe(1);
   });
 
   it.each([

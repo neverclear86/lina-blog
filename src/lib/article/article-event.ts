@@ -1,6 +1,6 @@
-import type { BlogFrontmatter } from "../blog/blog-schema";
-import { fitsNip46Request } from "../nostr/nip46-message";
-import { articleUrl } from "./article-url";
+import type { BlogFrontmatter } from "../blog/blog-schema.ts";
+import { fitsNip46Request } from "../nostr/nip46-message.ts";
+import { articleUrl } from "./article-url.ts";
 
 /**
  * Frontmatter of an article: the schema of `src/lib/blog/blog-schema.ts` without `date`, already

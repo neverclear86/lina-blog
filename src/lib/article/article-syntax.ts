@@ -6,7 +6,7 @@ import {
   type MarkdownConfig,
   parser,
 } from "@lezer/markdown";
-import { splitArticle } from "./article-text";
+import { splitArticle } from "./article-text.ts";
 
 /**
  * What the body of an article contains, read from the syntax tree of its Markdown and not by

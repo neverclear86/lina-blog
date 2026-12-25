@@ -8,17 +8,17 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { stringify } from "yaml";
-import { applyArticleDefaults } from "../../src/lib/article/article-defaults";
+import { applyArticleDefaults } from "../../src/lib/article/article-defaults.ts";
 import {
   imageFileName,
   listLinkedSlugs,
   replaceImages,
-} from "../../src/lib/article/article-syntax";
-import { readArticle } from "../../src/lib/article/article-text";
-import { blogSchema } from "../../src/lib/blog/blog-schema";
-import { type Finding, readArticles, type SourceArticle } from "./articles";
-import { toSiteImage } from "./images";
-import { findForbiddenOutput } from "./rendered";
+} from "../../src/lib/article/article-syntax.ts";
+import { readArticle } from "../../src/lib/article/article-text.ts";
+import { blogSchema } from "../../src/lib/blog/blog-schema.ts";
+import { type Finding, readArticles, type SourceArticle } from "./articles.ts";
+import { toSiteImage } from "./images.ts";
+import { findForbiddenOutput } from "./rendered.ts";
 
 /** Where the images are, for every reader of the article: the site, RSS, Nostr and Zenn. */
 const SITE = "https://ikili.pro";

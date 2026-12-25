@@ -1,4 +1,4 @@
-import type { BlogFrontmatter } from "../blog/blog-schema";
+import type { BlogFrontmatter } from "../blog/blog-schema.ts";
 
 // The tag that sends an article to Zenn.
 const ZENN_TAG = "技術";

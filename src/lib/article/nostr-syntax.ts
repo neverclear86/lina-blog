@@ -1,4 +1,4 @@
-import { htmlTokens } from "./article-syntax";
+import { htmlTokens } from "./article-syntax.ts";
 
 /** A box or an accordion that the current line is in. */
 type Container = {

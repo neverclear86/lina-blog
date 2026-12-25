@@ -23,7 +23,7 @@
     "sync": "bun scripts/sync/main.ts",
     "deliver": "bun scripts/deliver/main.ts",
     "lighthouse": "lhci autorun",
-    "import:articles": "bun scripts/import/main.ts",
+    "import:articles": "node scripts/import/main.ts",
     "import:avatars": "node scripts/avatars/import.ts",
     "a11y": "node scripts/a11y/run.ts"
   },
