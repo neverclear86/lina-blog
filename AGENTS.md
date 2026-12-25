@@ -1,6 +1,6 @@
 # lina-blog
 
-創好リナ（バーチャルイキリプログラマ）の個人サイト兼ブログ ikili.pro のリポジトリ。Astro 7 でほぼ全ページを静的に生成し、Cloudflare Workers（Static Assets と、`src/fetch.ts` の Hono）で配信する。記事の公開は、サイトとは別の Worker（`workers/publish/`、Hono）が受け持つ。計画は GitHub の issue にあり、公開までの残りは #60 にまとめてある。
+創好リナ（バーチャルイキリプログラマ）の個人サイト兼ブログ ikili.pro のリポジトリ。Astro 7 でほぼ全ページを静的に生成し、Cloudflare Workers（Static Assets と、`src/fetch.ts` の Hono）で配信する。記事は非公開の別のリポジトリに置き、そこのワークフローが、このリポジトリの `.github/workflows/deploy.yml` を呼び出して、サイト、Nostr、Zenn に出す。計画は GitHub の issue にあり、公開までの残りは #60 にまとめてある。
 
 ## 開発
 
@@ -18,9 +18,7 @@ astro dev --background
 
 画面のアクセシビリティの自動チェックは、`LINA_DEV_PAGES=1 bun run build` の後に `bun run a11y` で行う（axe と、axe が判定できない文字のコントラストの画素検査。README の「Commands」）。CI には載せていない。
 
-公開用 Worker（`workers/publish/`）は `bun run dev:publish`（`cf dev`）で立てる。シークレットは `workers/publish/.dev.vars.example` を `workers/publish/.dev.vars` に写して置く。`cf dev` は背景に回らないので、エージェントが立てるときは `timeout` を付ける。
-
-記事の同期スクリプト（`scripts/sync/`）は `bun run sync -- --vault <Vault のルート>` で実行する。公開用 Worker の URL と共有シークレットを環境変数 `PUBLISH_URL`、`PUBLISH_TOKEN` に置く。`--dry-run` は `GET /articles` だけを送って差分を出すが、この 2 つは要る。結果は標準出力の JSON で、エラーがあれば終了コードが 1 になる。
+記事の原稿は、非公開の別のリポジトリ（`lina-articles`）にあり、`src/content/blog/` と `public/img/` は取り込みが書く（git は無視する）。記事のある状態を手元で確かめるときは、`bun run import:articles --from <lina-articles の clone> --local` の後に `bun run build` を実行する。`bun run deliver run` は Nostr と Zenn に実際に送るので、頼まれたときだけ実行する。
 
 ## ドキュメント
 
@@ -35,7 +33,7 @@ Astro のドキュメント: https://docs.astro.build
 - [スタイルと Tailwind](https://docs.astro.build/en/guides/styling/)
 - [多言語対応](https://docs.astro.build/en/guides/internationalization/)
 
-公開用 Worker と記事の同期スクリプトの作業の前に、[公開用 Worker の API の取り決め](docs/publish-api.md)を読む。記事のプロパティ、Obsidian の記法の扱い、同期のエラーや出力を変える作業では、[Vault の記事の書き方と同期](docs/vault-sync.md)も合わせて直す。
+記事の取り込み（`scripts/import/`）、配信（`scripts/deliver/`）、記事の検査と変換（`src/lib/article/`）、公開のワークフローの作業の前に、[記事の原稿と公開](docs/articles.md)を読む。frontmatter の項目、検査、結果の説明、鍵を変える作業では、この文書も合わせて直す。
 
 記事の本文の書き方（Markdown と、記事に生の HTML で書くメッセージボックスとアコーディオン）の作業の前に、[記事の本文の書き方](docs/markdown.md)を読む。
 
