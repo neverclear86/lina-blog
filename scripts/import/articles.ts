@@ -8,6 +8,7 @@ import {
 } from "../../src/lib/article/article-check.ts";
 import { listImageNames } from "../../src/lib/article/article-syntax.ts";
 import {
+  getField,
   hasLostPublished,
   isPublished,
   normalizeArticleText,
@@ -61,9 +62,10 @@ async function fileKind(
 /**
  * Reads the published articles in `<root>/articles/<slug>/index.md` and checks them with the check
  * of the editor. Drafts are passed over whatever is wrong with them, with a note when their
- * frontmatter cannot be read. When such an article looks as if it was meant to be published, that is
- * a problem: it would otherwise leave the site, Nostr and Zenn because of a typing error. Nothing
- * under `root` is changed, and symbolic links are not followed.
+ * frontmatter cannot be read. When such an article looks as if it was meant to be published, or when
+ * `published` is neither `true` nor `false`, that is a problem: it would otherwise leave the site,
+ * Nostr and Zenn because of a typing error. Nothing under `root` is changed, and symbolic links are
+ * not followed.
  *
  * @param root A clone of the repository of the articles.
  * @throws {Error} When `<root>/articles` cannot be read.
@@ -88,7 +90,12 @@ export async function readArticles(root: string): Promise<SourceArticles> {
     const bytes = await readFile(join(directory, index.name));
     const text = normalizeArticleText(bytes.toString("utf8"));
     if (!isPublished(text)) {
-      if (hasLostPublished(text)) {
+      const published = getField(text, "published") ?? false;
+      if (typeof published !== "boolean") {
+        const message =
+          "published は true か false と、引用符なしで書いてください。";
+        result.problems.push({ slug, message });
+      } else if (hasLostPublished(text)) {
         const message =
           "先頭の --- の書き方が崩れています。1 行目を --- だけにし、「名前: 値」の行を字下げせずに書いて、--- だけの行で閉じてください。";
         result.problems.push({ slug, message });

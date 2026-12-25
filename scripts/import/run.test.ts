@@ -298,6 +298,19 @@ describe("importCommand", () => {
       },
     );
 
+    it.each(['"true"', "yes", "ture", "1"])(
+      "published が true でも false でもない: %s",
+      async (value) => {
+        const text = `---\npublished: ${value}\n${FIELDS}---\n本文\n`;
+        put(`lina-articles/articles/${A}/index.md`, text);
+
+        const report = await run();
+
+        expect(report.ok).toBe(false);
+        expect(report.description).toContain(`${A}: published は`);
+      },
+    );
+
     it("画像が途中で切れている", async () => {
       putArticle(A, FIELDS, "![](cat.png)\n");
       put(`lina-articles/articles/${A}/cat.png`, photo.subarray(0, 60));
