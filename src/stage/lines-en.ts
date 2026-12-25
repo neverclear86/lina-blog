@@ -60,16 +60,10 @@ export const en: Script = {
     ],
     blog: [
       {
-        face: "base",
-        text: "So not all of the posts are about tech.\nThey are in Japanese, by the way.",
-        short:
-          "Not all posts are about tech.\nThey are in Japanese,\nby the way.",
-        re: "There are game diaries, too.",
-        reFace: "joy",
-      },
-      {
         face: "flat",
-        text: "Please write the next one soon.",
+        text: "They are in Japanese, by the way.\nLina, please write the next one soon.",
+        short:
+          "They are in Japanese,\nby the way. Lina, please\nwrite the next one soon.",
         re: "I'll do my best...",
         reFace: "akire",
       },
@@ -272,8 +266,8 @@ export const en: Script = {
   },
   replies: {
     man: {
-      face: "notice",
-      text: "Lina Tsukusu. Say it in a row\nand you get Linux.",
+      face: "flat",
+      text: "A manual for Lina?\nI'm the one who needs it most.",
     },
     home: { face: "base", text: "Back at the start." },
     ls: {
@@ -299,7 +293,10 @@ export const en: Script = {
       face: "flat",
       text: "Talking about editors takes too long.\nLet's not.",
     },
-    uname: { face: "base", text: "Linux. That's where her name comes from." },
+    uname: {
+      face: "smug",
+      text: "A genius AI beauty.\nThe kernel is a secret.",
+    },
     git: {
       face: "flat",
       text: "This isn't a git repository.\nIt's a website.",

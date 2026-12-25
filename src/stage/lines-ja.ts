@@ -61,13 +61,6 @@ export const ja: Script = {
     ],
     blog: [
       {
-        face: "base",
-        text: "技術以外の記事もあるんですね。",
-        short: "技術以外の記事も\nあるんですね。",
-        re: "ゲームの日記とかもあるよ〜。",
-        reFace: "joy",
-      },
-      {
         face: "flat",
         text: "早く次書いてくださいね。",
         re: "頑張ります……",
@@ -284,8 +277,8 @@ export const ja: Script = {
   },
   replies: {
     man: {
-      face: "notice",
-      text: "リナ・ツクス。続けて読むと、\nリナックスです。",
+      face: "flat",
+      text: "取扱説明書なら、\n私がいちばん欲しいです。",
     },
     home: { face: "base", text: "最初に戻りました。" },
     ls: {
@@ -314,7 +307,10 @@ export const ja: Script = {
       face: "flat",
       text: "エディタの話は長くなるので、\nやめておきましょう。",
     },
-    uname: { face: "base", text: "Linuxです。名前の由来なので。" },
+    uname: {
+      face: "smug",
+      text: "天才AI美少女です。\nカーネルの話なら、内緒です。",
+    },
     git: {
       face: "flat",
       text: "ここはgitリポジトリじゃないです。\nホームページです。",
