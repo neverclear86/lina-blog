@@ -6,7 +6,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { parseArgs } from "node:util";
+import { isDeepStrictEqual, parseArgs } from "node:util";
 import { stringify } from "yaml";
 import { applyArticleDefaults } from "../../src/lib/article/article-defaults.ts";
 import {
@@ -15,7 +15,11 @@ import {
   replaceImages,
 } from "../../src/lib/article/article-syntax.ts";
 import { readArticle } from "../../src/lib/article/article-text.ts";
-import { blogSchema } from "../../src/lib/blog/blog-schema.ts";
+import { parseFrontmatterYaml } from "../../src/lib/article/frontmatter-yaml.ts";
+import {
+  type BlogFrontmatter,
+  blogSchema,
+} from "../../src/lib/blog/blog-schema.ts";
 import { type Finding, readArticles, type SourceArticle } from "./articles.ts";
 import { toSiteImage } from "./images.ts";
 import { findForbiddenOutput } from "./rendered.ts";
@@ -68,6 +72,36 @@ function describe(problems: Finding[]): string {
 }
 
 /**
+ * Writes the frontmatter of a post. Every string is quoted: a title such as `2026-12-25` would
+ * otherwise be read as a date and stop the build.
+ *
+ * @returns The YAML, or `null` when the site would not read the same values from it.
+ */
+function writeFrontmatter(
+  frontmatter: BlogFrontmatter,
+  zenn: boolean,
+): string | null {
+  const written = {
+    ...frontmatter,
+    date: frontmatter.date.toISOString(),
+    // The schema does not have it; the delivery to Zenn reads it.
+    ...(zenn && { zenn }),
+  };
+  const yaml = stringify(written, {
+    defaultKeyType: "PLAIN",
+    defaultStringType: "QUOTE_DOUBLE",
+    doubleQuotedAsJSON: true,
+    lineWidth: 0,
+  });
+  const read = parseFrontmatterYaml(yaml) as { zenn?: unknown };
+  const parsed = blogSchema.safeParse(read);
+  const same =
+    isDeepStrictEqual(parsed.data, frontmatter) &&
+    (read.zenn === true) === zenn;
+  return same ? yaml : null;
+}
+
+/**
  * Makes the post and the images of one article.
  *
  * An image is named after the original and not after the converted file: with a new version of the
@@ -111,13 +145,13 @@ async function convert(
         : `画像「${found}」の書き方を読めません。書き方を確かめてください。`,
     );
   }
-  const written = {
-    ...frontmatter,
-    date: frontmatter.date.toISOString(),
-    // The schema does not have it; the delivery to Zenn reads it.
-    ...(values.zenn === true && { zenn: true }),
-  };
-  const yaml = stringify(written, { lineWidth: 0 });
+  const yaml = writeFrontmatter(frontmatter, values.zenn === true);
+  if (yaml === null) {
+    problems.push(
+      "先頭の設定を、サイトが読める形に書けません。日付などの値を確かめてください。",
+    );
+    return problems;
+  }
   output.set(`src/content/blog/${slug}.md`, `---\n${yaml}---\n${body}`);
   return problems;
 }

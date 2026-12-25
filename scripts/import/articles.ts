@@ -8,8 +8,10 @@ import {
 } from "../../src/lib/article/article-check.ts";
 import { listImageNames } from "../../src/lib/article/article-syntax.ts";
 import {
+  hasLostPublished,
   isPublished,
   normalizeArticleText,
+  readArticle,
 } from "../../src/lib/article/article-text.ts";
 import {
   detectImageKind,
@@ -58,8 +60,10 @@ async function fileKind(
 
 /**
  * Reads the published articles in `<root>/articles/<slug>/index.md` and checks them with the check
- * of the editor. Drafts are passed over whatever is wrong with them. Nothing under `root` is
- * changed, and symbolic links are not followed.
+ * of the editor. Drafts are passed over whatever is wrong with them, with a note when their
+ * frontmatter cannot be read. When such an article looks as if it was meant to be published, that is
+ * a problem: it would otherwise leave the site, Nostr and Zenn because of a typing error. Nothing
+ * under `root` is changed, and symbolic links are not followed.
  *
  * @param root A clone of the repository of the articles.
  * @throws {Error} When `<root>/articles` cannot be read.
@@ -83,7 +87,17 @@ export async function readArticles(root: string): Promise<SourceArticles> {
     }
     const bytes = await readFile(join(directory, index.name));
     const text = normalizeArticleText(bytes.toString("utf8"));
-    if (!isPublished(text)) continue;
+    if (!isPublished(text)) {
+      if (hasLostPublished(text)) {
+        const message =
+          "先頭の --- の書き方が崩れています。1 行目を --- だけにし、「名前: 値」の行を字下げせずに書いて、--- だけの行で閉じてください。";
+        result.problems.push({ slug, message });
+      } else if (readArticle(text) === null) {
+        const message = "先頭の設定を読めないので、下書きとして扱いました。";
+        result.notes.push({ slug, message });
+      }
+      continue;
+    }
     if (!isUtf8(bytes)) {
       const message = "index.md の文字コードが UTF-8 ではありません。";
       result.problems.push({ slug, message });

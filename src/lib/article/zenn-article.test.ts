@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
+import { parseFrontmatterYaml } from "./frontmatter-yaml";
 import {
   buildZennArticle,
   isZennTarget,
@@ -50,6 +51,18 @@ describe("buildZennArticle", () => {
         `${LINK}`,
         "",
       ].join("\n"),
+    );
+  });
+
+  it("日付や数に見える文字も、文字のまま読める", () => {
+    const frontmatter = {
+      title: "2026-12-25",
+      emoji: "📝",
+      topics: ["2026", "true"],
+    };
+    const text = buildZennArticle({ ...INPUT, frontmatter });
+    expect(parseFrontmatterYaml(frontmatterSource(text))).toMatchObject(
+      frontmatter,
     );
   });
 

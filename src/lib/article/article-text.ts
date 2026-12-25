@@ -66,6 +66,19 @@ const PUBLISHED_LINE = /^published:[^\r\n]*/gm;
 const PUBLISHED_TRUE_LINE =
   /^published:[ \t]*(?:true|True|TRUE)[ \t]*(?:#.*)?\r?$/m;
 
+/** How many lines at the top of an article {@link hasLostPublished} looks at. */
+const HEAD_LINES = 40;
+
+/**
+ * A line that was meant as `published: true`, however it is written: indented, after the `---` or
+ * inside a `{…}`, with quotes, with spaces before the colon, or with a full-width colon.
+ */
+const PUBLISHED_TRUE_LOOSE =
+  /^(?:.*[{,])?[\s-]*["']?published["']?\s*[:：]\s*["']?(?:true|True|TRUE)["']?\s*(?:$|[,}#])/;
+
+/** The line that opens or closes a fenced code block. */
+const FENCE = /^\s*(`{3,}(?!.*`)|~{3,})(.*)$/;
+
 /** Characters that are always written as escapes in a double-quoted scalar. */
 const NEEDS_ESCAPE = /[\p{Cc}\p{Zl}\p{Zp}\ufeff]/u;
 
@@ -279,6 +292,28 @@ function brokenFrontmatter(text: string): string {
 export function isPublished(text: string): boolean {
   if (readArticle(text) !== null) return getField(text, "published") === true;
   return PUBLISHED_TRUE_LINE.test(brokenFrontmatter(text));
+}
+
+/**
+ * Tells whether an article was probably meant to be published although {@link isPublished} says it
+ * is not, because the `---` lines or the `published` line are broken. Then its top has a line that
+ * looks like `published: true`, outside a code block. The import stops at such an article instead
+ * of taking it off the site without a word; the editor and the merge go by `isPublished` alone.
+ */
+export function hasLostPublished(text: string): boolean {
+  if (readArticle(text) !== null || isPublished(text)) return false;
+  let fence: string | null = null;
+  for (const line of text.split(/\r\n?|\n/, HEAD_LINES)) {
+    const [, marks, rest] = FENCE.exec(line) ?? [];
+    if (fence !== null) {
+      if (marks?.startsWith(fence) && rest.trim() === "") fence = null;
+    } else if (marks !== undefined) {
+      fence = marks;
+    } else if (PUBLISHED_TRUE_LOOSE.test(line)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**

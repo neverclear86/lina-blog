@@ -64,6 +64,14 @@ function putArticle(slug: string, fields: string, body: string) {
 const FIELDS =
   "title: 猫カメラ\ntags: [制作記]\ndate: 2026-12-25T21:00:00+09:00\n";
 
+/** Writes a value as JSON, which YAML reads as the same value, with every character escaped. */
+function yamlJson(value: unknown): string {
+  return JSON.stringify(value).replace(
+    /[^\x20-\x7e]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+}
+
 async function run(...args: string[]) {
   const lines: string[] = [];
   const { output, exitCode } = await importCommand(
@@ -143,12 +151,43 @@ describe("importCommand", () => {
     });
   });
 
+  it.each([
+    ["日付だけの題名", { title: "2026-12-25" }],
+    ["時刻まである題名", { title: "2026-12-25 21:00:00" }],
+    ["数と真偽値と空の書き方の説明", { description: "null" }],
+    ["改行のある長い説明", { description: `${"あ".repeat(50)}\n---\n: b` }],
+    [
+      "日付のトピックと提供",
+      { topics: ["2026-12-25"], sponsor: { name: "1" } },
+    ],
+    ["制御文字と行の区切り", { title: "a\u0085b\u2028c\u007f\ufeffd" }],
+    ["<< という題名", { title: "<<" }],
+  ])("%s を、文字のまま渡す", async (_name, values) => {
+    const fields = Object.entries({
+      title: "a",
+      tags: ["日記"],
+      date: "2026-12-25",
+      ...values,
+    }).map(([name, value]) => `${name}: ${yamlJson(value)}\n`);
+    putArticle(A, fields.join(""), "本文\n");
+
+    expect(await run()).toMatchObject({ ok: true });
+
+    expect(blogSchema.parse(readPost(A).values)).toMatchObject(values);
+  });
+
   it("下書きは、壊れていても無視する", async () => {
     putArticle(A, FIELDS, "本文\n");
     put(`lina-articles/articles/${B}/index.md`, "---\ntitle: [\n---\n<br>\n");
     put("lina-articles/articles/20261225-cccccc/memo.txt", "x");
 
-    expect((await run()).ok).toBe(true);
+    const report = await run();
+
+    expect(report.ok).toBe(true);
+    expect(report.log).toContain(
+      `${B}: 先頭の設定を読めないので、下書きとして扱いました。`,
+    );
+    expect(report.log).not.toContain("cccccc");
     expect(list(join(to, "src/content/blog"))).toEqual([`${A}.md`]);
   });
 
@@ -226,6 +265,37 @@ describe("importCommand", () => {
       expect(report.description).toContain(`${A}: `);
       expect(report.description).toContain(reason);
     });
+
+    it("ビルドが読めない形になる値がある", async () => {
+      // In UTC it is in the year 10000, which has no ISO 8601 form of four digits.
+      const date = "date: 9999-12-31T23:59:59-09:00\n";
+      putArticle(A, `title: a\ntags: [日記]\n${date}`, "本文\n");
+
+      const report = await run();
+
+      expect(report.ok).toBe(false);
+      expect(report.description).toContain(
+        `${A}: 先頭の設定を、サイトが読める形に書けません。`,
+      );
+    });
+
+    it.each([
+      ["--- の前に空行がある", `\n---\npublished: true\n${FIELDS}---\n`],
+      ["---- と書いてある", `----\npublished: true\n${FIELDS}----\n`],
+      ["名前の後ろに空白がある", `---\npublished : true\n${FIELDS}---\n`],
+    ])(
+      "先頭が崩れていて、公開中かどうか分からない: %s",
+      async (_name, text) => {
+        put(`lina-articles/articles/${A}/index.md`, `${text}本文\n`);
+
+        const report = await run();
+
+        expect(report.ok).toBe(false);
+        expect(report.description).toContain(
+          `${A}: 先頭の --- の書き方が崩れています。`,
+        );
+      },
+    );
 
     it("画像が途中で切れている", async () => {
       putArticle(A, FIELDS, "![](cat.png)\n");

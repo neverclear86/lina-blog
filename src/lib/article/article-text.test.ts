@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type FieldValue,
   getField,
+  hasLostPublished,
   isPublished,
   joinArticle,
   normalizeArticleText,
@@ -267,6 +268,62 @@ describe("isPublished", () => {
     ["frontmatter が無い", "published: true\n", false],
   ])("%s", (_, text, expected) => {
     expect(isPublished(text)).toBe(expected);
+  });
+});
+
+describe("hasLostPublished", () => {
+  const fields = "title: a\npublished: true\ntags: [日記]\n";
+
+  it.each([
+    ["--- の前に空行がある", `\n---\n${fields}---\n本文\n`],
+    ["--- の前に空白がある", ` ---\n${fields}---\n本文\n`],
+    ["--- の前に文字がある", `あ---\n${fields}---\n本文\n`],
+    ["--- と同じ行にある", "--- published: true\ntitle: a\n---\n"],
+    ["---- と書いてある", `----\n${fields}----\n本文\n`],
+    ["名前の後ろに空白がある", article("title: a\npublished : true\n")],
+    ["名前を引用符で囲んである", article('title: a\n"published": true\n')],
+    ["名前を ' で囲んである", article("title: a\n'published': true\n")],
+    ["コロンが全角である", article("title: a\npublished： true\n")],
+    ["全体が字下げしてある", article("  title: a\n  published: true\n")],
+    ["全角の空白で字下げしてある", article("title: a\n　published: true\n")],
+    ["{} で書いてある", article("{ title: a, published: true }\n")],
+    [
+      "複数行の {} で書いてある",
+      article('{\n  "title": "a",\n  "published": true,\n}\n'),
+    ],
+    [
+      "{} の行の途中にある",
+      article("{title: a,\ntags: [b], published: true}\n"),
+    ],
+    [
+      "終わりの --- が無く、published の前に空行がある",
+      "---\ntitle: a\n\npublished: true\n\n本文\n",
+    ],
+    ["frontmatter の --- が無い", `${fields}\n本文\n`],
+    ["値が引用符で囲んである", '----\npublished: "true"\n----\n'],
+    ["値が True である", "----\npublished: True\n----\n"],
+    ["値が TRUE で、コメントがある", "----\npublished: TRUE # 出す\n----\n"],
+    ["CRLF である", "----\r\npublished: true\r\n----\r\n"],
+    ["コードブロックの後ろにある", "```\nx\n```\npublished: true\n"],
+  ])("%s", (_, text) => {
+    expect(isPublished(text)).toBe(false);
+    expect(hasLostPublished(text)).toBe(true);
+  });
+
+  it.each([
+    ["読める下書き", article("title: a\n", "published: true\n")],
+    ["公開中", article(fields)],
+    ["壊れているが公開中と分かる", article(`x: [\n${fields}`)],
+    ["壊れた下書き", article("title: [\npublished: false\n")],
+    ["``` の中", "メモ\n\n```yaml\n---\npublished: true\n---\n```\n"],
+    ["~~~ の中の ``` の後ろ", "~~~\n```\npublished: true\n~~~\n"],
+    ["長い ```` の中の ``` の後ろ", "````\n```\npublished: true\n````\n"],
+    ["文の途中", "`published: true` を書くと公開される\n"],
+    ["41 行目", `${"メモ\n".repeat(40)}published: true\n`],
+    ["別の名前", "unpublished: true\n"],
+    ["別の値", "published: trueish\n"],
+  ])("%s は対象にしない", (_, text) => {
+    expect(hasLostPublished(text)).toBe(false);
   });
 });
 
