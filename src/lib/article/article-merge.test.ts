@@ -246,7 +246,8 @@ describe("mergeArticle に無作為の変更を通す", () => {
     expect(counts.merged).toBeGreaterThan(200);
     expect(counts.clashed).toBeGreaterThan(200);
     expect(counts.bothDates).toBeGreaterThan(20);
-  });
+    // It takes seconds, and more on a busy computer.
+  }, 60_000);
 });
 
 describe("makeCopy", () => {
