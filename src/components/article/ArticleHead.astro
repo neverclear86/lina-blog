@@ -1,8 +1,9 @@
 ---
 /**
- * The head of the page of a blog post: `PageHead` with the tags, which lead to the pages that list
- * their posts, the title, and a row of facts: the date, the reading time and a link to the article
- * of the post on Nostr (`nostrUrl`), which opens in a new tab.
+ * The head of the page of a blog post: `PageHead` with the way back to the list of posts
+ * (`BackToList`) beside the tags, which lead to the pages that list their posts, the title, and a row
+ * of facts: the date, the reading time and a link to the article of the post on Nostr (`nostrUrl`),
+ * which opens in a new tab.
  *
  * A title with more characters than `LONG` is set smaller, so that it stays within a few lines. A
  * browser that can find the ends of Japanese phrases breaks the title there.
@@ -10,6 +11,7 @@
 import { translate } from "../../i18n/ui";
 import { type BlogTag, tagPath, tagUiKeys } from "../../lib/blog/latest-posts";
 import { externalLinkAttrs } from "../../lib/external-link";
+import BackToList from "../blog/BackToList.astro";
 import PostDate from "../blog/PostDate.astro";
 import ExternalNote from "../site/ExternalNote.astro";
 import PageHead from "../site/PageHead.astro";
@@ -35,15 +37,18 @@ const { title, date, tags, minutes, nostrUrl, site } = Astro.props;
 ---
 
 <PageHead>
-  <ul>
-    {tags.map((tag) => (
-      <li>
-        <a class="slant-chip" href={tagPath(tag)}>
-          {translate("ja", tagUiKeys(tag).label)}
-        </a>
-      </li>
-    ))}
-  </ul>
+  <div class="ways">
+    <BackToList />
+    <ul>
+      {tags.map((tag) => (
+        <li>
+          <a class="slant-chip" href={tagPath(tag)}>
+            {translate("ja", tagUiKeys(tag).label)}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
   <h1 class:list={{ long: title.length > LONG }}>{title}</h1>
   <p class="facts">
     <PostDate date={date} large />
@@ -61,6 +66,13 @@ const { title, date, tags, minutes, nostrUrl, site } = Astro.props;
 </PageHead>
 
 <style>
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+
 ul {
   display: flex;
   flex-wrap: wrap;

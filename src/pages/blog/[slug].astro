@@ -2,8 +2,8 @@
 /**
  * The page of a blog post, `/blog/<slug>/`, in Japanese only: the head (`ArticleHead`), the body in a
  * column of at most 720px, and after it the topics of the post (`ArticleTopics`), the buttons that share
- * it (`ArticleShare`) and the links to the posts one step older and newer (`PostNav`), which
- * `getStaticPaths` gives as props. Before the body, a post with `sponsor` has its PR notice
+ * it (`ArticleShare`), the links to the posts one step older and newer (`PostNav`), which
+ * `getStaticPaths` gives as props, and the button back to the list of posts. Before the body, a post with `sponsor` has its PR notice
  * (`SponsorNotice`) and a post with `series` the list of the parts (`ArticleSeries`). `emoji` is not
  * shown.
  *
@@ -34,8 +34,10 @@ import { blogPostUrl } from "../../components/article/article-share";
 import PostNav from "../../components/article/PostNav.astro";
 import SponsorNotice from "../../components/article/SponsorNotice.astro";
 import { sponsorNotice } from "../../components/article/sponsor-notice";
+import { translate } from "../../i18n/ui";
 import Layout from "../../layouts/Layout.astro";
 import {
+  BLOG_INDEX_PATH,
   blogPostPaths,
   blogPostToc,
   readingMinutes,
@@ -105,6 +107,9 @@ const nostrUrl = nostrArticleUrl({ npub: NOSTR_NPUB, slug });
         <ArticleTopics topics={topicsOf(post.data)} />
         <ArticleShare title={title} url={url} />
         <PostNav prev={prev} next={next} />
+        <a class="slant-button" href={BLOG_INDEX_PATH}>
+          {translate("ja", "blog.index.subtitle")}
+        </a>
       </div>
     </div>
   </main>
