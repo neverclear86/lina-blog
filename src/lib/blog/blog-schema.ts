@@ -6,7 +6,19 @@ import { z } from "astro/zod";
  * `\p{RGI_Emoji}` needs the `v` flag. It rejects a text-presentation character without
  * `U+FE0F`, such as `❤`.
  */
-const SINGLE_EMOJI = /^\p{RGI_Emoji}$/v;
+const SINGLE_EMOJI = singleEmoji();
+
+/**
+ * Safari before 17 cannot read the flag `v`, which would keep the whole writing page from starting
+ * on an old iPad. There, several emoji pass too; the import refuses them with the exact pattern.
+ */
+function singleEmoji(): RegExp {
+  try {
+    return /^\p{RGI_Emoji}$/v;
+  } catch {
+    return /^(?!\d+$)[\p{Emoji}\p{Emoji_Component}]+$/u;
+  }
+}
 
 /**
  * Frontmatter of a blog post in `src/content/blog/`.

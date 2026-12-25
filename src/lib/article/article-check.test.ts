@@ -285,6 +285,16 @@ describe("checkArticle の Zenn", () => {
     expect(notes).toEqual([]);
   });
 
+  it("行き先の無いリンクと、効かない太字は、行を添えて知らせるだけにする", () => {
+    const body = "[語]()\n\n**「猫」**が\n\n[](https://a.example/)";
+
+    const { problems, notes } = check(article(body));
+
+    expect(problems).toEqual([]);
+    expect(notes.map(({ code }) => code)).toEqual(["dead_link", "dead_bold"]);
+    expect(notes[0].message).toContain("本文の 1、5 行目");
+  });
+
   it("「技術」でなければ、知らせるだけにする", () => {
     const { problems, notes } = check(
       article(NESTED, { title: long, zenn: "true", tags: "[日記]" }),

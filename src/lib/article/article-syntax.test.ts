@@ -1,10 +1,34 @@
 import { describe, expect, it } from "vitest";
 import {
   htmlTokens,
+  listDeadMarks,
   listImageNames,
   listLinkedSlugs,
   replaceImages,
 } from "./article-syntax";
+
+describe("listDeadMarks", () => {
+  it.each([
+    ["行き先が無い", "[語]()", ["link"]],
+    ["行き先が https:// だけ", "[語](https://)", ["link"]],
+    ["文字が無い", "[](https://example.com/)", ["link"]],
+    ["括弧の外の文字に付いた印", "**「猫」**が好き", ["bold", "bold"]],
+    ["閉じていない印", "**猫が好き", ["bold"]],
+  ])("効いていない印: %s", (_name, body, kinds) => {
+    expect(listDeadMarks(body).map(({ kind }) => kind)).toEqual(kinds);
+  });
+
+  it.each([
+    ["ふつうのリンクと太字", "[語](https://example.com/) と「**猫**」が好き"],
+    ["定義のあるリンク", "[語][a]\n\n[a]: https://example.com/"],
+    ["脚注とチェック", "x[^1]\n\n- [ ] y\n\n[^1]: z"],
+    ["コードの中", "`a ** b`\n\n```\n2 ** 3 []()\n```"],
+    ["打ち消した印", "2 \\*\\* 3"],
+    ["区切り線", "a\n\n***\n\n* * *"],
+  ])("ほかは見つけない: %s", (_name, body) => {
+    expect(listDeadMarks(body)).toEqual([]);
+  });
+});
 
 describe("listImageNames", () => {
   it.each([
