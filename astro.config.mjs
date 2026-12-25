@@ -324,8 +324,9 @@ export default defineConfig({
   security: {
     csp: {
       directives: [
-        // This site, article images and YouTube thumbnails.
-        "img-src 'self' https://img.ikili.pro https://i.ytimg.com",
+        // This site, article images and YouTube thumbnails. The images of an article have absolute
+        // URLs, so they need the host itself where the build is served from another one.
+        "img-src 'self' https://ikili.pro https://i.ytimg.com",
         // The players of article videos.
         "frame-src https://www.youtube-nocookie.com",
       ],

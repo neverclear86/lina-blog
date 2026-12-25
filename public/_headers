@@ -18,3 +18,8 @@
   Cache-Control: public, max-age=604800, stale-while-revalidate=31536000
 /stage/type.bin
   Cache-Control: public, max-age=604800, stale-while-revalidate=31536000
+
+# The images of the articles (scripts/import/). The name is the hash of the original, not of the file
+# served, so that the URL stays when the conversion changes. That is why they are not immutable either.
+/img/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=31536000
