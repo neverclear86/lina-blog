@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { verifyEvent } from "nostr-tools/pure";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ArticleEventTemplate } from "./article-event";
+import type { ArticleEventTemplate } from "../../../src/lib/article/article-event";
 import {
   AUTHOR_PUBKEY,
   BUNKER_RELAY,
@@ -11,9 +11,8 @@ import {
   nostr,
   SIGNER_PUBKEY,
   WRITE_RELAYS,
-} from "./fake-nostr";
+} from "../../../src/lib/nostr/fake-nostr";
 import {
-  fitsBunkerRequest,
   NOSTR_MAX_RELAYS,
   type NostrConfig,
   publishToNostr,
@@ -225,20 +224,5 @@ describe("publishToNostr", () => {
       ok: false,
       message: `No relay accepted the event. ${WRITE_RELAYS[0]}: blocked: not allowed; ${WRITE_RELAYS[1]}: ${"x".repeat(100)}`,
     });
-  });
-});
-
-describe("fitsBunkerRequest", () => {
-  it("1 つの NIP-46 要求に収まる記事は真を返す", () => {
-    expect(
-      fitsBunkerRequest({ ...TEMPLATE, content: "x".repeat(60_000) }),
-    ).toBe(true);
-  });
-
-  it('本文の " が 2 重に逃がされて 65535 バイトを超える記事は偽を返す', () => {
-    const content = '"'.repeat(20_000);
-
-    expect(content.length).toBeLessThan(65_535);
-    expect(fitsBunkerRequest({ ...TEMPLATE, content })).toBe(false);
   });
 });

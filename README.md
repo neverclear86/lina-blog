@@ -17,7 +17,10 @@ Articles are published by a separate Worker (`workers/publish/`, also Hono).
 ├── scripts/            # Scripts that run outside the site build
 │   ├── a11y/           # `bun run a11y`: axe and a screenshot contrast check
 │   ├── audit/          # Audit scripts run by hand: what still moves under `prefers-reduced-motion: reduce`, and the links that leave the site
+│   ├── articles-repo/  # Prepares the private repository of the articles (`setup.sh`), with the workflow and the README it puts there
 │   ├── avatars/        # Makes the avatar images in `src/assets/` from the v2.1 originals (`bun run import:avatars`)
+│   ├── deliver/        # Makes Nostr and zenn-contents hold the public articles (`bun run deliver`): it reads what they hold and sends only what differs
+│   ├── import/         # Brings the published articles and their images into the site before the build (`bun run import:articles`)
 │   ├── lighthouse/     # Job summary table of the Lighthouse CI scores
 │   └── sync/           # Article sync script for the publish Worker (`bun run sync`, run by Hermes)
 ├── src/                # The site; directly in this directory are only `fetch.ts`, the Worker entry, and `content.config.ts`, which Astro reads from fixed places
@@ -31,7 +34,7 @@ Articles are published by a separate Worker (`workers/publish/`, also Hono).
 │   │   ├── icons/      # The logos of the profiles and the feed, as inline SVG in the current color
 │   │   └── site/       # What more than one kind of page uses: header, footer, skip link, page head and the note on a link that leaves the site
 │   ├── content/        # The `blog` collection and `published.json`, the record of which posts are on Nostr, written by the publishing Worker
-│   │   ├── blog/       # Posts committed by the publishing Worker
+│   │   ├── blog/       # The published articles, written by `scripts/import/` and ignored by Git
 │   │   └── blog-dev/   # Posts for checking how pages look, and published.json, their published record; loaded by astro dev (or with LINA_DEV_PAGES=1)
 │   ├── dev/            # The dev pages, added in astro dev (or with LINA_DEV_PAGES=1): /dev/components/, samples of the components, and /dev/markdown/, a sample article with every supported Markdown syntax
 │   │   └── sections/   # A section of /dev/components/ in each file, with the classes only that section uses
@@ -39,7 +42,10 @@ Articles are published by a separate Worker (`workers/publish/`, also Hono).
 │   ├── layouts/        # The layout of every page but the top page (the skip link, the site header and the site footer), the layout of the top page, and the meta tags of `<head>` that both use
 │   ├── lib/            # The site's modules that are not components or pages, each with its unit test `<name>.test.ts` beside it: dates, links, page meta, the characters of a font subset, the email address and the profile links, the sitemap, llms.txt and the text version of the site
 │   │   ├── ansi-art/   # The text art of the avatar main-visual and its source image
+│   │   ├── article/    # An article as text, before it becomes a post: its YAML, and its form on Nostr and on Zenn
 │   │   ├── blog/       # The blog: the frontmatter schema, the pages, RSS, the latest posts, the articles of the top page and which posts are on Nostr
+│   │   ├── github/     # Reading files of a repository and writing them in one commit, through the Git database API
+│   │   ├── nostr/      # Talking to Nostr relays and to the remote signer (NIP-46)
 │   │   ├── og/         # OGP images: the fonts, the drawing and the pages that have one
 │   │   ├── server/     # The routes of the Hono app on the Worker and the check for command-line clients
 │   │   └── youtube/    # The YouTube feed and the videos of the top page
@@ -60,16 +66,16 @@ Articles are published by a separate Worker (`workers/publish/`, also Hono).
 │   └── types/          # Type declarations of modules that no package declares: `cloudflare:workers` and the virtual modules of `astro.config.mjs`
 └── workers/            # Workers that are not part of the site
     └── publish/        # Publish Worker, separate from the site and deployed on its own
-        └── src/        # The Hono app and Worker entry (every route needs the shared secret) and what its routes call: checking an article, writing files to GitHub, images in R2, posting to Nostr through the bunker (NIP-46), Zenn and withdrawal; each module has its unit test beside it
+        └── src/        # The Hono app and Worker entry (every route needs the shared secret) and what its routes call: checking an article, images in R2, posting to Nostr through the bunker (NIP-46), Zenn and withdrawal; each module has its unit test beside it
 ```
 
-The tree names directories only, so that it does not repeat the comment at the top of each file. `src/test/readme-tree.test.ts` fails when the tree names a directory that does not exist or leaves out one that holds files; `src/content/blog/`, where the publishing Worker commits posts, is listed even while it is empty, and below `src/pages/<name>/` a directory is a part of a URL and is not listed.
+The tree names directories only, so that it does not repeat the comment at the top of each file. `src/test/readme-tree.test.ts` fails when the tree names a directory that does not exist or leaves out one that holds files; `src/content/blog/`, which Git ignores, is listed all the same, and below `src/pages/<name>/` a directory is a part of a URL and is not listed.
 
 Pages are prerendered unless they export `prerender = false`. The Worker runs first only for `/` and `/api/*` (`assets.runWorkerFirst` in `cloudflare.config.ts`); other static files are served from Workers Static Assets, and a `GET` for a path with no file gets `/404.html` (`src/pages/404.astro`) with status 404 without starting the Worker (`assets.not_found_handling`), so a page that exports `prerender = false` must also be added to `assets.run_worker_first`. `/` has no page: the route in `src/lib/server/api.ts` answers command-line clients such as curl (`src/lib/server/user-agent.ts`) with `text/plain`, and redirects other clients to `/en/` when `Accept-Language` prefers English over Japanese and to `/ja/` otherwise. The text is the text art `/ansi/color.txt`, a blank line and the text version `/text/en.txt` or `/text/ja.txt`, chosen by `Accept-Language` in the same way, which the Worker fetches through the `ASSETS` binding (`ASSETS` in `cloudflare.config.ts`). Without the text art it is the text version alone; without the text version it is a short notice with the top page's URL and status 503. All three responses carry `Vary: User-Agent, Accept-Language`. Every response of `/` and `/api/*` also carries the security headers of Hono's `secureHeaders()`, added by middleware in `src/lib/server/api.ts`, because a `_headers` file applies to static assets only and not to responses from the Worker. `Content-Security-Policy` (`frame-ancestors 'none'` only), `X-Frame-Options`, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy` and `Strict-Transport-Security` take the values of the `/*` rule in `public/_headers`, and `src/lib/server/api.test.ts` checks that both agree; the other headers, such as `Cross-Origin-Opener-Policy`, keep Hono's defaults. Do not add `src/pages/index.astro`, because the adapter serves a prerendered page before the Hono app sees the request. Requests to `/` and `/api/*` go to the Hono app in `src/fetch.ts`, which serves the routes in `src/lib/server/api.ts`; a request that no route matches, such as `/api/nope` or a `POST` to `/`, gets the same 404 page from Astro's handlers. Astro calls that app with the request only, so `src/fetch.ts` passes the Worker's bindings and secrets (`env` from `cloudflare:workers`) to it.
 
 Pages that exist in every language go in `src/pages/[lang]/` and are generated once for each locale in `src/i18n/locales.ts` (`/ja/`, `/en/`); their UI strings come from `src/i18n/ui.ts`. Pages outside `[lang]/`, such as the Japanese-only blog under `/blog/`, have no language prefix. Astro's `i18n()` handler in `src/fetch.ts` is never reached, so `astro build` warns that the project does not call it; running it would answer 404 for those unprefixed paths. The layout links every page to the same path in the other locales (`src/i18n/paths.ts`); a page without a language prefix links to the other locale's top page. Every page also has a canonical link and hreflang alternates, as absolute URLs under `site` in `astro.config.mjs` (`canonicalUrl` and `alternateLinks` in `src/i18n/paths.ts`): a page under `[lang]/` lists itself in each locale and `x-default` pointing to `/`, and a page without a language prefix lists only itself, in Japanese.
 
-Blog posts are Markdown files in `src/content/blog/`, committed by the publishing Worker. Posts for checking how pages look go in `src/content/blog-dev/`: `astro dev` loads them into the same `blog` collection and checks them with the same schema. `astro build` leaves them out unless `LINA_DEV_PAGES=1` is set (see “CSS”); with it they reach the build output like other posts, in `/blog/`, the tag pages, their own pages `/blog/<slug>/`, the latest posts on the home page, `/rss.xml`, the text version and the OGP images `/og/blog/<slug>.png`, so that build is only for screenshots and is never deployed.
+Blog posts are Markdown files in `src/content/blog/`, which `bun run import:articles --from <clone of the articles repository>` writes and Git ignores. Posts for checking how pages look go in `src/content/blog-dev/`: `astro dev` loads them into the same `blog` collection and checks them with the same schema. `astro build` leaves them out unless `LINA_DEV_PAGES=1` is set (see “CSS”); with it they reach the build output like other posts, in `/blog/`, the tag pages, their own pages `/blog/<slug>/`, the latest posts on the home page, `/rss.xml`, the text version and the OGP images `/og/blog/<slug>.png`, so that build is only for screenshots and is never deployed.
 
 Whether a post is on Nostr is decided at build time from `src/content/published.json`, the published record that the publishing Worker writes (`docs/publish-api.md`): a post is on Nostr when the record has an entry for its slug whose `hash` is not `null`. `astro.config.mjs` reads the record in Node and exports the slugs as the virtual module `virtual:lina-published-slugs`, which pages can import; `isNostrPublished` in `src/lib/blog/published-articles.ts` looks a slug up. The page of a post that is on Nostr has the link `nostr ↗` (`mirror`) in the row of the date and the author, to its article on njump, `https://njump.me/<naddr>` (`nostrArticleUrl` in `src/lib/blog/nostr-address.ts`, with the npub of `src/lib/profile-links.ts`), which opens in a new tab. A missing file means that no post is on Nostr, and a record in another form fails the build. The sample posts have their own record, `src/content/blog-dev/published.json`, read only when the sample posts are: `dev-preview-sample` is on Nostr, `dev-preview-newer` has an entry with `hash: null`, and the other sample posts have no entry. A change to a record is picked up by restarting `astro dev`.
 
@@ -264,9 +270,9 @@ them has changed. They are not `immutable`, because a visitor who comes while a 
 can get the old file, or a 404, at the new URL. The OGP images of the top page have no version, so they keep
 the default, like the favicons.
 
-Article images are not build output. The publish Worker stores them in the R2 bucket
-`lina-blog-images` under a content-hash name with `public, max-age=31536000, immutable`, and
-they are served from `https://img.ikili.pro` (`docs/publish-api.md`).
+The images of the articles are in `/img/`, with the same `Cache-Control`. `scripts/import/` writes them
+to `public/img/<hash>.webp` before the build. The hash is that of the image as the author put it in
+the article, so the URL stays when the conversion changes; Nostr and Zenn show the same URLs.
 
 ## 🔎 Sitemap and robots.txt
 
@@ -293,7 +299,7 @@ Policy into a `<meta http-equiv="content-security-policy">` at the end of `<head
 
 | Directive    | Value set in `astro.config.mjs`                                         | For                                  |
 | :----------- | :---------------------------------------------------------------------- | :----------------------------------- |
-| `img-src`    | `'self' https://img.ikili.pro https://i.ytimg.com`                      | Article images and YouTube thumbnails |
+| `img-src`    | `'self' https://ikili.pro https://i.ytimg.com`                          | Article images and YouTube thumbnails |
 | `script-src` | The hash of the boot script of the stage                                | The script that starts the top page  |
 | `frame-src`  | `https://www.youtube-nocookie.com`                                      | Article videos |
 
@@ -340,6 +346,8 @@ All commands are run from the root of the project, from a terminal:
 | `bun run typecheck`   | Checks the types of `.ts` and `.astro` files with TypeScript 7 |
 | `bun run test`        | Runs unit tests with Vitest                         |
 | `bun run sync -- --vault <path>` | Syncs the Vault's articles to the publish Worker (`PUBLISH_URL`, `PUBLISH_TOKEN`); `--dry-run` only compares |
+| `bun run deliver check --history <clone> --known <file>` | Before the build: writes the slugs in the history of the article repository to `<file>`, and fails when Nostr or Zenn would withdraw an article that was never in it. Sends nothing |
+| `bun run deliver run --known <file>` | Makes Nostr and zenn-contents hold the articles of `src/content/blog/` (`NOSTR_BUNKER_URL`, `NOSTR_CLIENT_KEY`, `NOSTR_INDEX_RELAYS`, `ZENN_GITHUB_TOKEN`; a place that is not set is left out). The result is JSON on stdout |
 | `bun run a11y [path...]` | Audits the build with axe and a contrast check (build with `LINA_DEV_PAGES=1` first) |
 | `bun run lighthouse`  | Measures four pages of the build with Lighthouse CI (see "CI and deployment") |
 | `bun run import:avatars <dir>` | Makes the four avatar images in `src/assets/` from the v2.1 originals in `<dir>` |

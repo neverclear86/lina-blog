@@ -41,3 +41,7 @@ pnpm-debug.log*
 
 # direnv
 .direnv/
+
+# Published articles and their images, written by scripts/import/ before the build
+/src/content/blog/
+/public/img/

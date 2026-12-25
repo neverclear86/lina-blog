@@ -1,9 +1,5 @@
 import { bindings } from "cf/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import config from "../cloudflare.config";
-import app from "./app";
-import { DATE_LINE_MESSAGE } from "./article-markdown";
-import { contentHash } from "./content-hash";
 import {
   AUTHOR_PUBKEY,
   BUNKER_RELAY,
@@ -13,7 +9,11 @@ import {
   nostr,
   SIGNER_PUBKEY,
   WRITE_RELAYS,
-} from "./fake-nostr";
+} from "../../../src/lib/nostr/fake-nostr";
+import config from "../cloudflare.config";
+import app from "./app";
+import { DATE_LINE_MESSAGE } from "./article-markdown";
+import { contentHash } from "./content-hash";
 import type { ImageBucket, StoredImage } from "./images";
 
 const env = { PUBLISH_TOKEN: "test-token" };
@@ -1390,6 +1390,7 @@ describe("PUT /articles/{slug} の Nostr への投稿", () => {
       ["published_at", seconds(OLD_DATE)],
       ["summary", "記事の説明"],
       ["t", "技術"],
+      ["r", "https://ikili.pro/blog/hello-ikili-pro/"],
     ]);
     expect(event.created_at).toBe(
       Math.floor(Date.parse("2026-09-28T12:34:56.789Z") / 1000),

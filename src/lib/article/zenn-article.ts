@@ -1,4 +1,4 @@
-import type { SubmittedFrontmatter } from "./article-markdown";
+import type { BlogFrontmatter } from "../blog/blog-schema.ts";
 
 // The tag that sends an article to Zenn.
 const ZENN_TAG = "技術";
@@ -26,7 +26,7 @@ export function zennArticlePath(slug: string): string {
 /** Input of {@link buildZennArticle}. */
 export type ZennArticleInput = {
   /** The article's frontmatter, as `blogSchema` checked it. */
-  frontmatter: Pick<SubmittedFrontmatter, "title" | "emoji" | "topics">;
+  frontmatter: Pick<BlogFrontmatter, "title" | "emoji" | "topics">;
   /** The text after the frontmatter, in the notation that Zenn renders. */
   body: string;
   /** The public URL of the article on ikili.pro, which the link to the original points to. */
@@ -35,10 +35,13 @@ export type ZennArticleInput = {
   published: boolean;
 };
 
-// A JSON string is a YAML double-quoted scalar, which a YAML parser reads back as the same text.
-// JSON leaves C1 controls and the line and paragraph separators as they are, so they are
-// escaped here: a YAML parser may reject them or take them for line breaks.
-function yamlString(text: string): string {
+/**
+ * Writes `text` as a YAML double-quoted scalar, which a YAML parser reads back as the same text.
+ *
+ * It is a JSON string. JSON leaves C1 controls and the line and paragraph separators as they are,
+ * so they are escaped here: a YAML parser may reject them or take them for line breaks.
+ */
+export function yamlString(text: string): string {
   return JSON.stringify(text).replace(
     /[\p{Cc}\p{Zl}\p{Zp}]/gu,
     (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,

@@ -8,10 +8,10 @@ const ROOT = new URL("../../", import.meta.url);
 const COVERED = ["docs", "public", "scripts", "src", "workers"];
 
 /**
- * The directories that the publishing Worker writes posts to. They hold files on `main` once a
- * post is published, so the tree names them even where they are empty.
+ * The directories that the import of the published articles writes to (`scripts/import/`). Git ignores
+ * them, so the tree names them even where they are missing.
  */
-const WRITTEN_BY_THE_WORKER = ["src/content/blog"];
+const WRITTEN_BY_THE_IMPORT = ["src/content/blog"];
 
 /**
  * Returns the lines of the tree under "Project Structure" in `README.md`, without the first line
@@ -68,7 +68,7 @@ function directoriesWithFiles(): Set<string> {
           ),
         ),
     );
-  const directories = new Set<string>(WRITTEN_BY_THE_WORKER);
+  const directories = new Set<string>(WRITTEN_BY_THE_IMPORT);
   for (const file of files) {
     const parts = file.split("/").slice(0, -1);
     if (!COVERED.includes(parts[0] ?? "")) continue;

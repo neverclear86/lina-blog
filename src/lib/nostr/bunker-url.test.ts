@@ -108,7 +108,7 @@ describe("parseBunkerUrl", () => {
 
   it(".dev.vars.example の NOSTR_BUNKER_URL を解析できる", () => {
     const example = readFileSync(
-      new URL("../.dev.vars.example", import.meta.url),
+      new URL("../../../workers/publish/.dev.vars.example", import.meta.url),
       "utf8",
     );
     const value = /^NOSTR_BUNKER_URL=(.*)$/m.exec(example)?.[1];

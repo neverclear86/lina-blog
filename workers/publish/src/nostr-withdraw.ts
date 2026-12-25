@@ -3,8 +3,11 @@
  * event. The request is signed by the bunker and sent like the article itself. No function
  * here throws.
  */
-import { buildDeletionEvent } from "./article-event";
-import { getBunkerPublicKey, signEventWithBunker } from "./nip46-signer";
+import { buildDeletionEvent } from "../../../src/lib/article/article-event";
+import {
+  getBunkerPublicKey,
+  signEventWithBunker,
+} from "../../../src/lib/nostr/nip46-signer";
 import {
   NOSTR_SIGN_PERMISSIONS,
   type NostrConfig,

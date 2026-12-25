@@ -1,5 +1,18 @@
 import { Hono } from "hono";
-import { buildArticleEvent } from "./article-event";
+import {
+  buildArticleEvent,
+  fitsBunkerRequest,
+} from "../../../src/lib/article/article-event";
+import {
+  buildZennArticle,
+  isZennTarget,
+  zennArticlePath,
+} from "../../../src/lib/article/zenn-article";
+import { convertToZennSyntax } from "../../../src/lib/article/zenn-syntax";
+import {
+  commitFiles,
+  getMainHead,
+} from "../../../src/lib/github/github-commit";
 import {
   articleBody,
   DATE_LINE_MESSAGE,
@@ -10,7 +23,6 @@ import { requireBearerToken } from "./auth";
 import { contentHash } from "./content-hash";
 import type { PublishEnv } from "./env";
 import { errorBody } from "./errors";
-import { commitFiles, getMainHead } from "./github-commit";
 import { rewriteImageRefs } from "./image-refs";
 import {
   deleteImages,
@@ -19,11 +31,7 @@ import {
   parseImageName,
   putImage,
 } from "./images";
-import {
-  fitsBunkerRequest,
-  publishToNostr,
-  readNostrConfig,
-} from "./nostr-publish";
+import { publishToNostr, readNostrConfig } from "./nostr-publish";
 import { requestNostrDeletion } from "./nostr-withdraw";
 import {
   exclusiveImages,
@@ -33,12 +41,6 @@ import {
   withoutPublishedEntry,
   withPublishedEntry,
 } from "./published-record";
-import {
-  buildZennArticle,
-  isZennTarget,
-  zennArticlePath,
-} from "./zenn-article";
-import { convertToZennSyntax } from "./zenn-syntax";
 import { unpublishZennArticle } from "./zenn-unpublish";
 
 /**
