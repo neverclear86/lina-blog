@@ -11,8 +11,10 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:write": "cd workers/write && cf build",
     "preview": "astro preview",
     "preview:worker": "astro build && astro preview",
+    "dev:write": "cd workers/write && cf dev --port 8788",
     "astro": "astro",
     "format": "biome format --write",
     "lint": "biome lint",

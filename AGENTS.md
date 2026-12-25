@@ -1,6 +1,6 @@
 # lina-blog
 
-創好リナ（バーチャルイキリプログラマ）の個人サイト兼ブログ ikili.pro のリポジトリ。Astro 7 でほぼ全ページを静的に生成し、Cloudflare Workers（Static Assets と、`src/fetch.ts` の Hono）で配信する。記事は非公開の別のリポジトリに置き、そこのワークフローが、このリポジトリの `.github/workflows/deploy.yml` を呼び出して、サイト、Nostr、Zenn に出す。計画は GitHub の issue にあり、公開までの残りは #60 にまとめてある。
+創好リナ（バーチャルイキリプログラマ）の個人サイト兼ブログ ikili.pro のリポジトリ。Astro 7 でほぼ全ページを静的に生成し、Cloudflare Workers（Static Assets と、`src/fetch.ts` の Hono）で配信する。記事は、書く画面（`workers/write/`、https://write.ikili.pro）か普通のエディターで書いて、非公開の別のリポジトリに置き、そこのワークフローが、このリポジトリの `.github/workflows/deploy.yml` を呼び出して、サイト、Nostr、Zenn に出す。計画は GitHub の issue にあり、公開までの残りは #60 にまとめてある。
 
 ## 開発
 
@@ -20,6 +20,8 @@ astro dev --background
 
 記事の原稿は、非公開の別のリポジトリ（`lina-articles`）にあり、`src/content/blog/` と `public/img/` は取り込みが書く（git は無視する）。記事のある状態を手元で確かめるときは、`bun run import:articles --from <lina-articles の clone> --local` の後に `bun run build` を実行する。`bun run deliver run` は Nostr と Zenn に実際に送るので、頼まれたときだけ実行する。
 
+書く画面は `bun run dev:write`（`cf dev`）で立てる。`cf dev` は背景に回らないので、エージェントが立てるときは `timeout` を付ける。つなぐ先は試験用のリポジトリにし、`lina-articles` では試さない。
+
 ## ドキュメント
 
 Astro のドキュメント: https://docs.astro.build
@@ -35,10 +37,12 @@ Astro のドキュメント: https://docs.astro.build
 
 記事の取り込み（`scripts/import/`）、配信（`scripts/deliver/`）、記事の検査と変換（`src/lib/article/`）、公開のワークフローの作業の前に、[記事の原稿と公開](docs/articles.md)を読む。frontmatter の項目、検査、結果の説明、鍵を変える作業では、この文書も合わせて直す。
 
+書く画面の作業の前に、README の「The writing page」を読む。保存と同期の決まり（`workers/write/src/sync/`）を変えたら、無作為のテストに、その決まりが守られているかの確かめも足す。
+
 記事の本文の書き方（Markdown と、記事に生の HTML で書くメッセージボックスとアコーディオン）の作業の前に、[記事の本文の書き方](docs/markdown.md)を読む。
 
 トップページ（`src/components/home/`、`src/stage/`）の作業の前に、README の「The stage」と「Fonts」を読む。文言は `src/i18n/ui.ts`、リナとミアのセリフは `src/stage/lines-ja.ts` と `src/stage/lines-en.ts` で直す。人物の絵と映像、帯の文字（`public/stage/`）、静止画（`src/stage/stills/`）、大きな見出しの書体（`src/stage/fonts/`）は、このリポジトリの外の道具の出力なので、手で書き換えず、作り直しを作者に頼む。3D モデルは、このリポジトリに入れない。
 
 ## PR を作る前の検査
 
-CI（`.github/workflows/ci.yml`）と同じ検査を、手元で通す: `bunx biome ci`、`bun run typecheck`、`bun run test`、`bun run build`。
+CI（`.github/workflows/ci.yml`）と同じ検査を、手元で通す: `bunx biome ci`、`bun run typecheck`、`bun run test`、`bun run build`、`bun run build:write`。
