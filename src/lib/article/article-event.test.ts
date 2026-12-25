@@ -155,6 +155,16 @@ describe("buildDeletionEvent", () => {
     ]);
   });
 
+  it("投稿の id を渡すと、a の後ろに e として並べる", () => {
+    const ids = ["1".repeat(64), "2".repeat(64)];
+    expect(buildDeletionEvent({ ...DELETION, ids }).tags).toEqual([
+      ["a", `30023:${AUTHOR_PUBKEY}:hello-ikili-pro`],
+      ["e", ids[0]],
+      ["e", ids[1]],
+      ["k", "30023"],
+    ]);
+  });
+
   it("content は空で、pubkey、id、sig を持たない", () => {
     expect(buildDeletionEvent(DELETION)).toEqual({
       kind: 5,

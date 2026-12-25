@@ -9,9 +9,11 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { npubEncode } from "nostr-tools/nip19";
-import { verifyEvent } from "nostr-tools/pure";
+import { finalizeEvent, verifyEvent } from "nostr-tools/pure";
+import { hexToBytes } from "nostr-tools/utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  AUTHOR_KEY,
   AUTHOR_PUBKEY,
   BUNKER_URL,
   CLIENT_KEY,
@@ -153,6 +155,36 @@ describe("run", () => {
     expect((await run()).exitCode).toBe(0);
     expect(contents(y)).toEqual([A, B]);
     expect(zenn.files[`articles/${A}.md`]).toContain("published: true");
+  });
+
+  it("e タグだけを見るリレーからも消える", async () => {
+    y.options.idsOnly = true;
+    publish(A);
+    publish(B);
+    await run();
+    withdraw(A);
+    expect((await run()).nostr.ok).toBe(true);
+    expect(contents(x)).toEqual([B]);
+    expect(contents(y)).toEqual([B]);
+  });
+
+  it("ほかの道具で編集された投稿があっても、ほかのリレーからは消し、残ることを知らせる", async () => {
+    publish(A);
+    await run();
+    const edited = finalizeEvent(
+      { kind: 30023, created_at: clock + 1, tags: [["d", A]], content: "" },
+      hexToBytes(AUTHOR_KEY),
+    );
+    expect(y.take(edited)).toBeNull();
+    withdraw(A);
+    const { nostr: report } = await run();
+    expect(report).toEqual({
+      ok: true,
+      description: `取り下げた後も、ほかの道具の投稿が残る記事: ${A}。1 件を送りました`,
+    });
+    expect(x.posts).toEqual([]);
+    expect(y.posts).toEqual([edited]);
+    expect(y.deletions).toEqual([]);
   });
 
   it("書き込み先が 5 つより多くても、全部に送る", async () => {

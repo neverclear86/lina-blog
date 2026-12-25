@@ -185,6 +185,22 @@ describe("planNostr の消す決まり", () => {
     expect(result.withdrawn).toEqual([A]);
   });
 
+  it("読めたどのリレーの、どの版の投稿の id も、1 度ずつ e に入れる", () => {
+    const [old, current] = [post(A, 90, "古い"), post(A, 100)];
+    const edited = foreign(A, 80);
+    const states = [
+      state("x", [current, old]),
+      state("y", [current]),
+      state("z", [edited, post(B, 100)]),
+    ];
+    const [send] = plan([desired(B)], states).sends;
+    expect("template" in send && send.template.tags).toEqual([
+      ["a", `30023:${PUBKEY}:${A}`],
+      ...[old.id, current.id].sort().map((id) => ["e", id]),
+      ["k", "30023"],
+    ]);
+  });
+
   it("その投稿より新しい kind 5 を持つリレーには送らず、消さないリレーとして返す", () => {
     const states = [state("x", [post(A, 100)], [deletion(A, 100)])];
     const result = plan([], states);
@@ -210,17 +226,34 @@ describe("ほかの道具の投稿", () => {
     expect(result.foreign).toEqual([]);
   });
 
-  it("どれかのリレーで d が重なったら、その記事を送りも消しもせずに知らせる", () => {
-    const states = [
-      state("x", [foreign(A, 100)]),
-      state("y", [post(A, 90)]),
-      state("z"),
-    ];
-    for (const posts of [[], [desired(A)]]) {
-      const result = plan(posts, states);
-      expect(result.sends).toEqual([]);
-      expect(result.foreign).toEqual([A]);
-    }
+  const edited = [
+    state("x", [foreign(A, 100)]),
+    state("y", [post(A, 90)]),
+    state("z"),
+  ];
+
+  it("公開中の記事と d が重なったら、その記事を送りも消しもせずに知らせる", () => {
+    const result = plan([desired(A)], edited);
+    expect(result.sends).toEqual([]);
+    expect(result.foreign).toEqual([A]);
+    expect(result.leftBehind).toEqual([]);
+  });
+
+  it("取り下げた記事は、このサイトの投稿があるリレーだけから消し、残ることを知らせる", () => {
+    const result = plan([], edited);
+    expect(brief(result)).toEqual([["deletion", A, "y", NOW]]);
+    expect(result.withdrawn).toEqual([A]);
+    expect(result.foreign).toEqual([]);
+    expect(result.leftBehind).toEqual([A]);
+    expect(result.keepers).toEqual([]);
+    expect(judgeNostr(result, () => true).remaining).toEqual([]);
+    expect(judgeNostr(result, () => false).remaining).toEqual([A]);
+  });
+
+  it("Nostr の形にできない公開中の記事は、重なっていても消さない", () => {
+    const result = plan([], edited, [A]);
+    expect(result.sends).toEqual([]);
+    expect(result.foreign).toEqual([A]);
   });
 });
 
@@ -252,6 +285,8 @@ function random(seed: number): () => number {
   };
 }
 
+const isOf = (event: NostrEvent, slug: string) => event.tags[0][1] === slug;
+
 /**
  * One history of publishing, withdrawing and deliveries that fail in parts, then two quiet
  * deliveries. Returns what is wrong after that.
@@ -262,11 +297,16 @@ function simulate(seed: number): string[] {
   const stores = {
     good1: new FakeStore(),
     good2: new FakeStore(),
+    idsOnly: new FakeStore({ idsOnly: true }),
     refuses: new FakeStore({ refuses: true }),
     keeps: new FakeStore({ keeps: true }),
   };
   const theirs = foreign("theirs", 1, [["r", "https://ikili.pro/blog/"]]);
   stores.good1.take(theirs);
+  // In some histories another tool edits an article on one relay, which then keeps that post.
+  const editedStore = chance(0.5) ? stores.good2 : stores.idsOnly;
+  let edited: NostrEvent | undefined;
+  let edits = chance(0.3);
   let clock = 1000;
   const site = new Map<string, DesiredPost>();
   const ever = new Set<string>();
@@ -322,17 +362,29 @@ function simulate(seed: number): string[] {
       site.delete(slug);
     }
     if (chance(0.7)) deliver(false);
+    if (edits && editedStore.posts.some((event) => isOf(event, slug))) {
+      clock += 1;
+      const event = foreign(slug, clock, [["title", "直した題"]]);
+      if (editedStore.take(event) === null) {
+        edited = event;
+        edits = false;
+      }
+    }
   }
+  const editedSlug = edited?.tags[0][1];
+  // A public article is not sent while a post of another tool has its `d`.
+  const stuck = editedSlug !== undefined && site.has(editedSlug);
   deliver(true);
   const settled = deliver(true);
   const again = deliver(true);
 
   const problems: string[] = [];
-  if (!settled.ok || !again.ok) problems.push("揃っているのに失敗");
+  if (!stuck && (!settled.ok || !again.ok)) problems.push("揃っているのに失敗");
   if (again.sent > 0) problems.push("変わりが無いのに送る");
-  for (const store of [stores.good1, stores.good2]) {
+  for (const store of [stores.good1, stores.good2, stores.idsOnly]) {
     for (const slug of [A, B]) {
-      const held = store.posts.find((event) => event.tags[0][1] === slug);
+      if (slug === editedSlug && (stuck || store === editedStore)) continue;
+      const held = store.posts.find((event) => isOf(event, slug));
       if (held?.content !== site.get(slug)?.content) {
         problems.push("公開中の記事と違う");
       }
@@ -345,7 +397,10 @@ function simulate(seed: number): string[] {
   if (JSON.stringify(Object.values(stores)) !== before) {
     problems.push("履歴が空なのに消す");
   }
-  if (!stores.good1.posts.includes(theirs)) {
+  if (
+    !stores.good1.posts.includes(theirs) ||
+    (edited !== undefined && !editedStore.posts.includes(edited))
+  ) {
     problems.push("ほかの道具の投稿を消す");
   }
   return problems;

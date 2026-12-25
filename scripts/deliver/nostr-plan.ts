@@ -45,8 +45,13 @@ export type NostrPlan = {
   withdrawn: string[];
   /** Relays that return a post although they have a newer deletion request for it. */
   keepers: string[];
-  /** Slugs that are not touched, because a post of another tool has the same `d`. */
+  /** Public articles that are not touched, because a post of another tool has the same `d`. */
   foreign: string[];
+  /**
+   * Withdrawn articles that some relays still return as a post of another tool, which is not
+   * deleted, while others have the post of this site.
+   */
+  leftBehind: string[];
 };
 
 /** The state of a relay by slug. */
@@ -149,11 +154,13 @@ export function desiredPosts(articles: readonly Article[]): {
  *   when it is newer than the post that the relay has and than every deletion request read for
  *   the article; otherwise the relay would refuse it. If there is none, a new one is made.
  * - A relay that has a post of an article that is not public is sent a deletion request, unless
- *   it has one that is as new as the post.
+ *   it has one that is as new as the post. The request names the article and the IDs of all its
+ *   posts of this site that were read, because some relays look only at the IDs.
  * - A new event is newer than every post and request read for its article, and no two new events
  *   have the same second, because many of one second could not be read again in parts.
- * - Only posts of this site are touched. When any relay has a post of another tool under the
- *   same `d`, nothing is sent for that `d`.
+ * - Only posts of this site are touched. When any relay has a post of another tool under the `d`
+ *   of a public article, nothing is sent for it. An article that is not public is still withdrawn
+ *   from the relays that have the post of this site, and the relays with the other post get nothing.
  *
  * @param options.pubkey The author's public key in lowercase hex.
  * @param options.posts From {@link desiredPosts}.
@@ -180,6 +187,7 @@ export function planNostr(options: {
     withdrawn: [],
     keepers: [],
     foreign: [],
+    leftBehind: [],
   };
   const keepers = new Set<string>();
 
@@ -198,16 +206,15 @@ export function planNostr(options: {
       post !== undefined && here.some((shelf) => matches(shelf.post, post));
     if (post !== undefined) plan.published.push({ slug, held });
 
-    const theirs = here.filter(
-      (shelf) => shelf.post !== undefined && !isOurs(shelf.post),
-    );
-    if (theirs.length > 0) {
-      if (post !== undefined || theirs.length < holders(here)) {
-        plan.foreign.push(slug);
+    const ours = here.filter((shelf) => shelf.post && isOurs(shelf.post));
+    if (ours.length < holders(here)) {
+      if (post !== undefined || failed.has(slug)) {
+        if (post !== undefined || ours.length > 0) plan.foreign.push(slug);
+        continue;
       }
-      continue;
+      if (ours.length > 0) plan.leftBehind.push(slug);
     }
-    for (const shelf of here) {
+    for (const shelf of ours) {
       if (shelf.post && shelf.deletedAt >= shelf.post.created_at) {
         keepers.add(shelf.relay);
       }
@@ -227,7 +234,7 @@ export function planNostr(options: {
     };
 
     if (post === undefined) {
-      const relays = here
+      const relays = ours
         .filter(
           (shelf) => shelf.post && shelf.deletedAt < shelf.post.created_at,
         )
@@ -236,6 +243,7 @@ export function planNostr(options: {
       const template = buildDeletionEvent({
         pubkey,
         slug,
+        ids: postIds(states, slug),
         now: new Date(freshTime() * 1000),
       });
       plan.withdrawn.push(slug);
@@ -270,6 +278,15 @@ export function planNostr(options: {
   }
   plan.keepers = [...keepers];
   return plan;
+}
+
+/** The IDs of every version of this site's post of a slug that any relay returned. */
+function postIds(states: readonly RelayState[], slug: string): string[] {
+  const ids = states
+    .flatMap((state) => state.posts)
+    .filter((event) => tagValue(event, "d") === slug && isOurs(event))
+    .map((event) => event.id);
+  return [...new Set(ids)].sort();
 }
 
 /** How many relays have a post of the slug. */

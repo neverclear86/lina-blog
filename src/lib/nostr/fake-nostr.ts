@@ -58,12 +58,14 @@ export type FakeStoreOptions = {
   refuses?: boolean;
   /** Keeps the posts that it was asked to delete. */
   keeps?: boolean;
+  /** Reads only the `e` tags of a deletion request, as nostr-rs-relay does. */
+  idsOnly?: boolean;
 };
 
 /**
  * The events of a fake relay. It takes them by the rules of a real one: a post replaces the one
  * with the same `d` only when it is newer, a post that a deletion request covers is refused, and
- * a deletion request removes the posts up to its time.
+ * a deletion request removes the posts that it names by ID and those of its `a` up to its time.
  */
 export class FakeStore {
   posts: NostrEvent[] = [];
@@ -79,9 +81,7 @@ export class FakeStore {
     if (event.kind === 5) {
       this.deletions.push(event);
       if (!this.options.keeps) {
-        this.posts = this.posts.filter(
-          (post) => !(this.deletedAt(post) >= post.created_at),
-        );
+        this.posts = this.posts.filter((post) => !this.isDeleted(post));
       }
       return null;
     }
@@ -90,7 +90,7 @@ export class FakeStore {
     if (other && compareEvents(other, event) <= 0) {
       return "replaced: have newer event";
     }
-    if (this.deletedAt(event) >= event.created_at) {
+    if (this.isDeleted(event)) {
       return "deleted: user requested deletion";
     }
     this.posts = [...this.posts.filter((post) => post !== other), event];
@@ -107,13 +107,17 @@ export class FakeStore {
       .slice(0, this.options.pageSize);
   }
 
-  private deletedAt(post: NostrEvent): number {
+  private isDeleted(post: NostrEvent): boolean {
     const address = `30023:${post.pubkey}:${dTag(post)}`;
-    return Math.max(
-      0,
-      ...this.deletions
-        .filter((event) => event.tags.some((tag) => tag[1] === address))
-        .map((event) => event.created_at),
+    return this.deletions.some(({ created_at, tags }) =>
+      tags.some(
+        ([name, value]) =>
+          (name === "e" && value === post.id) ||
+          (name === "a" &&
+            !this.options.idsOnly &&
+            value === address &&
+            created_at >= post.created_at),
+      ),
     );
   }
 }

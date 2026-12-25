@@ -246,6 +246,10 @@ export async function deliverNostr(options: {
       { label: "どのリレーにも出せていない記事", items: missing },
       { label: "消す依頼が届いていない記事", items: remaining },
       { label: "ほかの道具の投稿と重なった記事", items: plan.foreign },
+      {
+        label: "取り下げた後も、ほかの道具の投稿が残る記事",
+        items: plan.leftBehind,
+      },
       { label: "読めなかったリレー", items: names(unread) },
       { label: "断ったリレー", items: names(refusing) },
       { label: "消さないリレー", items: names(plan.keepers) },

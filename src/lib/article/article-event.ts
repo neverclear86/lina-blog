@@ -83,13 +83,16 @@ export type DeletionEventTemplate = {
  * Builds the kind 5 (NIP-09 deletion request) event that asks to delete the kind 30023 event
  * of an article, before signing.
  *
- * The tags are, in this order: `a` with `30023:<pubkey>:<slug>`, and `k` with `30023`.
- * `content` is empty. Relays that follow NIP-09 delete every version of the article up to
- * `created_at`.
+ * The tags are, in this order: `a` with `30023:<pubkey>:<slug>`, one `e` for each of `ids`, and
+ * `k` with `30023`. `content` is empty. Relays that follow NIP-09 delete every version of the
+ * article up to `created_at`. Some, such as nostr-rs-relay, read only the `e` tags, so the IDs of
+ * the events are needed too where they are known.
  *
  * @param options.pubkey The author's public key in lowercase hex, the `pubkey` of the article's
  *   event. It is used as is, without checking.
  * @param options.slug The slug of the article, the `d` tag of the article's event.
+ * @param options.ids The IDs of the article's events to delete, in lowercase hex. None when not
+ *   given.
  * @param options.now The time the event is created. `created_at` is its UNIX time in seconds,
  *   rounded down.
  * @returns The event without `pubkey`, `id` and `sig`.
@@ -97,14 +100,16 @@ export type DeletionEventTemplate = {
 export function buildDeletionEvent(options: {
   pubkey: string;
   slug: string;
+  ids?: readonly string[];
   now: Date;
 }): DeletionEventTemplate {
-  const { pubkey, slug, now } = options;
+  const { pubkey, slug, ids = [], now } = options;
   return {
     kind: 5,
     created_at: Math.floor(now.getTime() / 1000),
     tags: [
       ["a", `30023:${pubkey}:${slug}`],
+      ...ids.map((id) => ["e", id]),
       ["k", "30023"],
     ],
     content: "",
