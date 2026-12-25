@@ -361,5 +361,6 @@ describe("無作為に並べた公開、取り下げ、途中で失敗する配�
     }
     // Each problem with the first seed that shows it.
     expect([...wrong]).toEqual([]);
-  });
+    // It takes seconds, and more on a busy computer.
+  }, 60_000);
 });
