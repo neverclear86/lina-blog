@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 const SRC = new URL("../", import.meta.url);
 
 /** The custom properties that the Fonts API defines (`cssVariable` in `astro.config.mjs`). */
-const FONT_VARIABLES = ["--font-body", "--font-mono-latin", "--font-stage"];
+const FONT_VARIABLES = ["--font-heading", "--font-mono-latin", "--font-stage"];
 
 /**
  * Reads the `.astro`, `.css` and `.ts` files under `src/` except the tests, without CSS comments.

@@ -5,30 +5,28 @@
 import type { Locale } from "./locales";
 
 const ja = {
-  // End window of an article (src/components/article/ArticleEnd.astro).
-  "articleEnd.heading": "読んでくれてありがと！",
-  "articleEnd.nostr": "Nostr",
-  "articleEnd.shareSuffix": "で共有",
-  "articleEnd.copyPrefix": "リンクを",
-  "articleEnd.copy": "コピー",
-  "articleEnd.copyDone": "コピーしました！",
-  "articleEnd.copyFail":
+  // Buttons at the end of an article, shown as icons (src/components/article/ArticleShare.astro):
+  // their names and the two messages after a copy.
+  "articleShare.twitter": "Twitter(自称X)で共有",
+  "articleShare.nostr": "Nostrで共有",
+  "articleShare.copy": "リンクをコピー",
+  "articleShare.copyDone": "コピーしました！",
+  "articleShare.copyFail":
     "コピーできませんでした。アドレスバーから URL をコピーしてください",
-  // Alt text of the picture in the end window of an article.
-  "avatar.thumbsUpAlt": "サムズアップする創好リナ",
-  // Name of the author in the head of a post, and of the name logo in the first section of the top
-  // page.
+  // Name of the name logo in the first section of the top page.
   "blog.author": "創好リナ",
   // Labels of the post tags. The Japanese labels are the tag names in the frontmatter.
   "blog.tag.devlog": "制作記",
   "blog.tag.diary": "日記",
   "blog.tag.tech": "技術",
-  // Pages of the blog posts, /blog/ and /blog/tags/<slug>/: the heading, the tag filter and the
-  // text shown when there are no posts.
+  // Pages of the blog posts, /blog/ and /blog/tags/<slug>/: the tag filter, the name of the page and
+  // the text shown when there are no posts. Under a post: the names of the links to the two next to it.
   "blog.filter.all": "すべて",
   "blog.filter.label": "タグで絞り込む",
   "blog.index.subtitle": "記事一覧",
   "blog.postNav.label": "前後の記事",
+  "blog.postNav.next": "次の記事: ",
+  "blog.postNav.prev": "前の記事: ",
   "blog.tagPage.devlog.noPosts": "制作記の記事はまだありません。",
   "blog.tagPage.devlog.subtitle": "制作記の記事",
   "blog.tagPage.diary.noPosts": "日記の記事はまだありません。",
@@ -38,15 +36,11 @@ const ja = {
   // Table of contents of a post (src/components/article/ArticleToc.astro): the name of its `<nav>`
   // and the `<summary>` of the closed one below 1024px.
   "blog.toc.label": "目次",
-  "blog.toc.summary": "toc — 目次",
-  // Copy button of a code block (src/components/article/code-copy.ts): its name, its three texts
+  // Copy button of a code block, shown as an icon (src/components/article/ArticleBody.astro): its name
   // and two messages.
   "code.copy.name": "コードをコピー",
-  "code.copy.idle": "copy",
-  "code.copy.done": "copied",
-  "code.copy.fail": "failed",
-  "code.copy.doneMessage": "コードをコピーしました",
-  "code.copy.failMessage":
+  "code.copy.done": "コードをコピーしました",
+  "code.copy.fail":
     "コピーできませんでした。コードを選んであるので、手でコピーしてください",
   // The contact section of the top page. Every "contact.*" key is shown there (`SHOWN` in
   // src/stage/glyphs.ts).
@@ -58,9 +52,8 @@ const ja = {
   "contact.dm.after": " の DM でも受け付けています。",
   // Name after "© <year>" in the site footer and at the end of the top page.
   "footer.copyrightHolder": "創好リナ",
-  // Names of the two <nav> of the site footer: the pages of the site and the links to profiles.
+  // Name of the list of links in the site footer.
   "footer.linksLabel": "リンク",
-  "footer.siteLabel": "サイト",
   // Name of the link from the logo to the start of the top page, in the site header and in the bar
   // of the top page.
   "header.homeLabel": "ikili.pro トップ",
@@ -69,8 +62,6 @@ const ja = {
   "hero.headingLead": "IT技術で",
   "hero.headingMark": "遊び尽くす。",
   "hero.links": "リンク",
-  // Hidden text after "JA" of the language switch on a page only in Japanese.
-  "lang.jaOnly": "このページは日本語のみ",
   // Link from the top page to the list of posts, and the line that the list shows without posts.
   "latest.blog.all": "記事一覧",
   "latest.blog.noPosts": "まだ記事はありません。",
@@ -80,33 +71,24 @@ const ja = {
   // text between the name and it: none in Japanese.
   "link.external": "（外部サイト・新しいタブで開く）",
   "link.externalSeparator": "",
-  // Name of the menu button of the site header; whether the menu is open is its expanded state.
-  "menu.label": "メニュー",
   // "nav.label" names the <nav> of the site header and of the bar of the top page. Their items are
   // written in English in every locale (`src/components/site/site-nav.ts` and
-  // `src/components/home/TopBar.astro`) and do not use the "nav.*" keys. "nav.breadcrumb" names the
-  // <nav> of the breadcrumb at the top of a page, and "nav.skip" is the text of the skip link at the
-  // top of every page. The others are names of pages and sections, such as in the site footer.
+  // `src/components/home/TopBar.astro`) and do not use the "nav.*" keys. "nav.skip" is the text of the
+  // skip link at the top of every page, "nav.about" the title of a section of the top page, and
+  // "nav.blog" the title of the page that lists the posts.
   "nav.about": "プロフィール",
   "nav.blog": "ブログ",
-  "nav.breadcrumb": "パンくず",
-  "nav.contact": "お問い合わせ",
   "nav.label": "メイン",
   "nav.skip": "本文へ移動",
-  "nav.top": "トップ",
-  // The 404 page, which is in Japanese and shows the English message and link under the heading.
+  // The 404 page, which is in Japanese and shows the English message and link under the Japanese ones.
   "notFound.back": "トップへもどる",
-  "notFound.message": "このページは存在しないよ。",
-  "notFound.subtitle": "ページが見つからないよ",
-  "notFound.topLink": "日本語のトップページへ",
+  "notFound.message": "ページが見つからないよ",
   // Label in front of the name of the sponsor in the OGP image of a sponsored post.
   "og.sponsor.label": "スポンサー",
   // Description of the site: the meta description and og:description of the pages that do not
   // pass their own, such as the top page, and the summary in /llms.txt.
   "site.description":
     "創好リナ（Tsukusu Lina）の個人サイト兼ブログ。創好リナはフリーランスエンジニア兼個人勢プログラマVTuberで、プログラミングとエンジニアの面白さを、動画と配信で伝えている。",
-  // Label of a link to Twitter, which is never "X" alone.
-  "social.twitter": "Twitter(自称X)",
   // The stage of the top page: the parts around the sections. "stage.pause" (which becomes "stage.resume") and "stage.turn"
   // name two buttons, which show only an icon, and "stage.next" stands beside the sign that the page goes on, for a finger (for a mouse there is only the sign). "stage.poke" names the button over
   // the face until the script gives it a name for each section.
@@ -172,9 +154,6 @@ const ja = {
   "top.contact.lead": "コラボのお誘い、お仕事の依頼はこちらから。",
   // The start of the line about a DM, which goes on with the link and "contact.dm.after": none in Japanese.
   "top.contact.dmBefore": "",
-  // Name of the theme button: the theme that a click switches to.
-  "theme.toDark": "ダークテーマに切り替え",
-  "theme.toLight": "ライトテーマに切り替え",
 } as const;
 
 /** Key of a UI string. */
@@ -184,14 +163,12 @@ export type UiKey = keyof typeof ja;
 export const ui: Record<Locale, Record<UiKey, string>> = {
   ja,
   en: {
-    "articleEnd.heading": "Thanks for reading!",
-    "articleEnd.nostr": "Nostr",
-    "articleEnd.shareSuffix": " (share)",
-    "articleEnd.copyPrefix": "",
-    "articleEnd.copy": "Copy link",
-    "articleEnd.copyDone": "Copied the link.",
-    "articleEnd.copyFail": "Couldn't copy. Copy the URL from the address bar.",
-    "avatar.thumbsUpAlt": "Tsukusu Lina giving a thumbs-up",
+    "articleShare.twitter": "Share on Twitter (self-proclaimed X)",
+    "articleShare.nostr": "Share on Nostr",
+    "articleShare.copy": "Copy link",
+    "articleShare.copyDone": "Copied the link.",
+    "articleShare.copyFail":
+      "Couldn't copy. Copy the URL from the address bar.",
     "blog.author": "Tsukusu Lina",
     "blog.tag.devlog": "Devlog",
     "blog.tag.diary": "Diary",
@@ -200,6 +177,8 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     "blog.filter.label": "Filter by tag",
     "blog.index.subtitle": "All posts",
     "blog.postNav.label": "Previous and next posts",
+    "blog.postNav.next": "Next post: ",
+    "blog.postNav.prev": "Previous post: ",
     "blog.tagPage.devlog.noPosts": "No Devlog posts yet.",
     "blog.tagPage.devlog.subtitle": "Devlog posts",
     "blog.tagPage.diary.noPosts": "No Diary posts yet.",
@@ -207,13 +186,9 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     "blog.tagPage.tech.noPosts": "No Tech posts yet.",
     "blog.tagPage.tech.subtitle": "Tech posts",
     "blog.toc.label": "Table of contents",
-    "blog.toc.summary": "toc — Contents",
     "code.copy.name": "Copy code",
-    "code.copy.idle": "copy",
-    "code.copy.done": "copied",
-    "code.copy.fail": "failed",
-    "code.copy.doneMessage": "Copied the code.",
-    "code.copy.failMessage":
+    "code.copy.done": "Copied the code.",
+    "code.copy.fail":
       "Couldn't copy. The code is selected, so copy it by hand.",
     "contact.title": "Contact",
     "contact.copy": "Copy",
@@ -223,33 +198,24 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     "contact.dm.after": ".",
     "footer.copyrightHolder": "Tsukusu Lina",
     "footer.linksLabel": "Links",
-    "footer.siteLabel": "Site",
     "header.homeLabel": "ikili.pro home",
     "hero.headingLead": "Playing with tech",
     "hero.headingMark": "to the fullest.",
     "hero.links": "Links",
-    "lang.jaOnly": "This page is only in Japanese",
     "latest.blog.all": "All posts",
     "latest.blog.noPosts": "No posts yet.",
     "latest.videos.channel": "YouTube",
     "link.external": "(external site, opens in a new tab)",
     "link.externalSeparator": " ",
-    "menu.label": "Menu",
     "nav.about": "About",
     "nav.blog": "Blog",
-    "nav.breadcrumb": "Breadcrumb",
-    "nav.contact": "Contact",
     "nav.label": "Main",
     "nav.skip": "Skip to main content",
-    "nav.top": "Top",
-    "notFound.back": "Back to top",
-    "notFound.message": "This page doesn't exist.",
-    "notFound.subtitle": "Page not found",
-    "notFound.topLink": "Go to the English top page",
+    "notFound.back": "Back to home",
+    "notFound.message": "Page not found.",
     "og.sponsor.label": "Sponsored by",
     "site.description":
       "Personal site and blog of Tsukusu Lina (創好リナ), a freelance engineer and indie programmer VTuber who makes videos and streams about how fun programming and engineers are.",
-    "social.twitter": "Twitter (self-proclaimed X)",
     "stage.title": "Tsukusu Lina (創好リナ) official site",
     "stage.loading": "Loading",
     "stage.pause": "Pause the movement",
@@ -307,8 +273,6 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     "top.mia.ask": "Ask Mia",
     "top.contact.lead": "For collaborations and work, right here.",
     "top.contact.dmBefore": "You can also send me a DM on ",
-    "theme.toDark": "Switch to dark theme",
-    "theme.toLight": "Switch to light theme",
   },
 };
 

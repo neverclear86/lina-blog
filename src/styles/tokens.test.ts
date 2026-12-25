@@ -1,142 +1,42 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseCss, rulesFor, valueIn } from "../test/css-source";
+import {
+  type CssRule,
+  cssOfAstro,
+  parseCss,
+  valueIn,
+} from "../test/css-source";
+import { isStage } from "../test/stage";
 
-/**
- * The `.lx` (dark) and `.lx.light` rules of `Main.dc.html` with `--code` of `AArticle.dc.html` added
- * and without the variables that no part of the site uses. The design copies are kept outside the
- * repository, so the rules are written here.
- */
-const designA = `
-.lx {
-  --bg:#17181B;--panel:#202227;--hdr:rgba(23,24,27,.86);--line:rgba(236,234,229,.12);
-  --line2:rgba(236,234,229,.26);--grid:rgba(236,234,229,.045);--text:#ECEAE5;--muted:#A3A3A0;
-  --acc-text:#E8731A;--shade:rgba(23,24,27,.82);--av-hard:rgba(0,0,0,.38);--av-soft:rgba(0,0,0,.5);
-  --lg-n:#ECEAE5;--lg-c:#A3A3A0;--code:#121316;
-}
-.lx.light {
-  --bg:#ECEAE5;--panel:#F6F5F1;--hdr:rgba(236,234,229,.88);--line:rgba(35,36,39,.14);
-  --line2:rgba(35,36,39,.3);--grid:rgba(35,36,39,.06);--text:#232427;--muted:#5A5B5F;
-  --acc-text:#232427;--shade:rgba(236,234,229,.86);--av-hard:rgba(35,36,39,.16);
-  --av-soft:rgba(35,36,39,.22);--lg-n:#232427;--lg-c:#5A5B5F;--code:#17181B;
-}
-`;
-const tokens = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
-const highlightCss = readFileSync(
-  new URL("../markdown/highlight.css", import.meta.url),
-  "utf8",
+const SRC = new URL("../", import.meta.url);
+
+/** Returns a file under `src/` as text. */
+const read = (path: string) => readFileSync(new URL(path, SRC), "utf8");
+
+/** Returns the rules of a file under `src/`: its `<style>` elements for `.astro`, else all of it. */
+const rulesOf = (path: string) =>
+  parseCss(path.endsWith(".astro") ? cssOfAstro(read(path)) : read(path));
+
+const TOKEN_RULES = rulesOf("styles/tokens.css");
+
+/** The custom properties of `tokens.css`, as written there. */
+const TOKENS: Record<string, string> = Object.fromEntries(
+  TOKEN_RULES.flatMap((rule) => rule.declarations)
+    .filter((d) => d.property.startsWith("--"))
+    .map((d) => [d.property, d.value]),
 );
-const highlightRules = parseCss(highlightCss);
 
 /**
- * Returns the declarations of the one rule of `css` that has `selector` among its selectors, as an
- * object of property names to values.
- *
- * Property names are kept as written and values are lowercased, with the spaces around commas and
- * the zero before a decimal point removed, so `#E8731A` in the design and `#e8731a` in
- * `tokens.css` compare equal, and so do `rgba(23,24,27,.86)` and `rgba(23, 24, 27, 0.86)`.
- * Fails when there is not exactly one such rule.
+ * A foreground and what is behind it. A background with several layers lists them from the top one
+ * down. Each is a token.
  */
-function valuesOf(css: string, selector: string): Record<string, string> {
-  const found = rulesFor(parseCss(css), selector);
-  if (found.length !== 1) {
-    throw new Error(`${found.length} rules for ${selector}, expected 1`);
-  }
-  return Object.fromEntries(
-    found[0].declarations.map((d) => [
-      d.property,
-      d.value
-        .toLowerCase()
-        .replace(/\s*,\s*/g, ",")
-        .replace(/\b0\./g, "."),
-    ]),
-  );
-}
-
-/** Returns only the custom properties (`--*`) of `valuesOf`. */
-function tokensOf(css: string, selector: string): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(valuesOf(css, selector)).filter(([name]) =>
-      name.startsWith("--"),
-    ),
-  );
-}
-
-const FOCUS_RING = { light: "#232427", dark: "#e8731a" };
-
-const THEME_INDEPENDENT = {
-  "--keyword": "#e8731a",
-  "--keyword-hover": "#f08534",
-  "--ink": "#17181b",
-  "--ivory": "#eceae5",
-  "--comment": "#a3a3a0",
-};
-
-describe("tokens.css", () => {
-  const light = valuesOf(tokens, ":root");
-  const dark = valuesOf(tokens, ':root[data-theme="dark"]');
-
-  it("ライトのトークンはデザインの A案 の .lx.light の変数を --hdr のほかは同じ値で持ち、--hdr は .88 でなく .9 にする", () => {
-    const expected = tokensOf(designA, ".lx.light");
-    expect(Object.keys(expected)).toHaveLength(15);
-    expect(expected["--hdr"]).toBe("rgba(236,234,229,.88)");
-    expect(light).toMatchObject({
-      ...expected,
-      "--hdr": "rgba(236,234,229,.9)",
-    });
-  });
-
-  it("ダークのトークンはデザインの A案 の .lx の変数をすべて同じ値で持つ", () => {
-    const expected = tokensOf(designA, ".lx");
-    expect(Object.keys(expected)).toHaveLength(15);
-    expect(dark).toMatchObject(expected);
-  });
-
-  it("ダークのトークンはライトに無い名前の変数を持たない", () => {
-    const missing = Object.keys(dark).filter(
-      (name) => name.startsWith("--") && !(name in light),
-    );
-    expect(missing).toEqual([]);
-  });
-
-  it("フォーカスの輪の色はライトで文字色、ダークでオレンジになる", () => {
-    expect(light["--focus-ring"]).toBe(FOCUS_RING.light);
-    expect(light["--focus-ring"]).toBe(light["--text"]);
-    expect(dark["--focus-ring"]).toBe(FOCUS_RING.dark);
-    expect(dark["--focus-ring"]).toBe(THEME_INDEPENDENT["--keyword"]);
-  });
-
-  it("テーマに依らない色はテーマに依らないトークンとして :root にだけある", () => {
-    expect(light).toMatchObject(THEME_INDEPENDENT);
-    for (const name of Object.keys(THEME_INDEPENDENT)) {
-      expect(dark).not.toHaveProperty(name);
-    }
-  });
-
-  it("コードブロックの文字色は A案 の文字・コメント・オレンジと同じ値を軸にする", () => {
-    expect(light).toMatchObject({
-      "--code-fg": light["--ivory"],
-      "--code-comment": light["--comment"],
-      "--code-keyword": light["--keyword"],
-    });
-  });
-
-  it("コードブロックの文字色と diff の色はダークの規則で変えず、地は --code-bg でなく --code を使う", () => {
-    expect(
-      Object.keys(dark).filter((name) => name.startsWith("--code-")),
-    ).toEqual([]);
-    expect(light).not.toHaveProperty("--code-bg");
-  });
-
-  it("color-scheme はライトで light、ダークで dark になる", () => {
-    expect(light["color-scheme"]).toBe("light");
-    expect(dark["color-scheme"]).toBe("dark");
-  });
-});
+type Pair = readonly [
+  foreground: string,
+  background: string | readonly string[],
+];
 
 /**
- * Text colors of code blocks. `src/markdown/highlight.css` sets `color` only to these tokens, and
- * each must reach 4.5:1 on every one of `CODE_BACKGROUNDS` in both themes.
+ * Text colors of code blocks. Each must reach 4.5:1 on every one of `CODE_BACKGROUNDS`.
  */
 const CODE_FOREGROUNDS = [
   "--code-fg",
@@ -149,84 +49,78 @@ const CODE_FOREGROUNDS = [
   "--code-punctuation",
 ] as const;
 
-/**
- * Fills under code block text: the block itself, which changes with the theme, and an added and a
- * deleted line of a diff. `src/markdown/highlight.css` sets `background` or `background-color`
- * only to these tokens.
- */
-const CODE_BACKGROUNDS = ["--code", "--code-add-bg", "--code-del-bg"] as const;
-
-/** Each text color of a code block on each fill a code line can have. */
-const CODE_TEXT_PAIRS: readonly (readonly [
-  foreground: string,
-  background: string,
-])[] = CODE_FOREGROUNDS.flatMap((foreground) =>
-  CODE_BACKGROUNDS.map((background) => [foreground, background] as const),
-);
+/** Fills under code block text: the block itself, and an added and a deleted line of a diff. */
+const CODE_BACKGROUNDS = ["--panel", "--code-add-bg", "--code-del-bg"] as const;
 
 /**
- * The bar at the left edge of a diff line on the fill of that line. A diff line is told apart by
- * its bar and its `+` or `-`, not by its fill, so a bar is a graphical object that must reach 3:1
- * (WCAG 2.2 SC 1.4.11).
+ * Text of the pages outside the top page, on every ground that the components and the articles put
+ * it on. Every pair must reach 4.5:1.
+ *
+ * Not checked: the contour lines, 1px wide, that cross the text in the head of a page. The ground of
+ * that text is `--bg`; `bun run a11y` measures the pixels around it.
  */
-const CODE_BAR_PAIRS: readonly (readonly [
-  foreground: string,
-  background: string,
-])[] = [
+const PAGE_TEXT_PAIRS: readonly Pair[] = [
+  // The page and inline code in a message box, a message box, and inline code elsewhere, where a
+  // quotation is `--muted` and a hovered link is `--keyword`.
+  ...["--text", "--muted", "--keyword"].flatMap((foreground): Pair[] => [
+    [foreground, "--bg"],
+    [foreground, "--note"],
+    [foreground, "--inline-code"],
+  ]),
+  // A hovered item of the site header and of the tag filter.
+  ["--text", ["--rail", "--bg"]],
+  // The name of the file of a code block.
+  ["--muted", "--panel"],
+  // A tag, `PR` and the current item of the tag filter.
+  ["--ink", "--ivory"],
+  // The current item of the site header, a hovered post and tag, the skip link and the label of a
+  // warning.
+  ["--ink", "--keyword"],
+];
+
+/**
+ * Icons, marks and focus rings of the pages outside the top page. Every pair must reach 3:1 (WCAG 2.2 SC 1.4.11).
+ *
+ * Not checked: the lines that only separate (`--line` and `--line-strong`), which nothing depends on,
+ * the contour lines, and the scrollbar.
+ */
+const UI_PAIRS: readonly Pair[] = [
+  // The focus ring, a checked box, and the marks of a list, an accordion, the table of contents and
+  // the reading line.
+  ["--keyword", "--bg"],
+  ["--keyword", "--note"],
+  ["--keyword", "--panel"],
+  // The focus ring of the site header: an item, and the current one. The latter is also the ring of
+  // a post in a list and the check mark in a checked box.
+  ["--text", ["--rail", "--bg"]],
+  ["--ink", "--keyword"],
+  // A share button: its ground, its icon at rest and with the focus, and its focus ring.
+  ["--ivory", "--bg"],
+  ["--logo-black", "--ivory"],
+  ["--logo-black", "--logo-white"],
+  ["--keyword", "--logo-white"],
+  // An icon of the site footer, at rest and hovered.
+  ["--logo-white", "--bg"],
+  ["--logo-white", ["--rail", "--bg"]],
+  // The border of an empty box of a task list.
+  ["--muted", "--bg"],
+  ["--muted", "--note"],
+  // The copy button of a code block: at rest, hovered, and with its result.
+  ["--muted", "--panel"],
+  ["--text", "--panel"],
+  ["--code-string", "--panel"],
+  ["--code-constant", "--panel"],
+  // The bar at the left edge of a diff line, which with `+` or `-` tells the line apart.
   ["--code-add-bar", "--code-add-bg"],
   ["--code-del-bar", "--code-del-bg"],
 ];
 
 /**
- * Foreground and background tokens of every text color of the plan A tokens (the code blocks have
- * `CODE_TEXT_PAIRS`), checked in both themes. A background is a token, or the translucent tokens
- * from the top one down (`--hdr`, `--shade`, `--line`) and the fill that can come under them.
- * Every pair must reach 4.5:1.
- *
- * `--text` on `--line` over `--hdr` is a hovered item of the navigation of the site header.
- *
- * Not checked: lines, shadows and the logo (a logotype is exempt from WCAG 1.4.3), and
- * `--keyword` as a text color on `--bg` (2.53:1 in the light theme), which is why `--acc-text`
- * and `--focus-ring` are the text color there.
- */
-const A_FILLS = ["--bg", "--panel"] as const;
-const A_TRANSLUCENT = ["--hdr", "--shade"] as const;
-const A_UNDER = [...A_FILLS, "--keyword"] as const;
-const A_TEXT_PAIRS: readonly (readonly [
-  foreground: string,
-  background: string | readonly string[],
-])[] = [
-  ...["--text", "--muted", "--acc-text"].flatMap((foreground) => [
-    ...A_FILLS.map((fill) => [foreground, fill] as const),
-    ...A_TRANSLUCENT.flatMap((translucent) =>
-      A_UNDER.map((under) => [foreground, [translucent, under]] as const),
-    ),
-  ]),
-  ...["--text", "--muted", "--acc-text"].map(
-    (foreground) => [foreground, ["--hdr", "--code"]] as const,
-  ),
-  ...[...A_UNDER, "--code"].map(
-    (under) => ["--text", ["--line", "--hdr", under]] as const,
-  ),
-  ["--ivory", "--code"],
-  ["--comment", "--code"],
-  ["--keyword", "--code"],
-  ["--ink", "--keyword"],
-  ["--ink", "--keyword-hover"],
-  ["--ivory", "--ink"],
-  ["--keyword", "--ink"],
-];
-
-/**
- * Foreground and background tokens of the text of the stage (`src/stage/stage.css`), which has the
- * same colors in both themes. Text on the moving picture lies on the dark wall (`--stage-bg`) or on
+ * Foreground and background tokens of the text of the stage (`src/stage/stage.css`). Text on the moving picture lies on the dark wall (`--stage-bg`) or on
  * a translucent plate, under which the orange or the blue band can come. Every pair must reach
  * 4.5:1.
  */
-const STAGE_TEXT_PAIRS: readonly (readonly [
-  foreground: string,
-  background: string | readonly string[],
-])[] = [
+const STAGE_TEXT_PAIRS: readonly Pair[] = [
   ...[
     "--ivory",
     "--keyword",
@@ -262,12 +156,6 @@ const STAGE_TEXT_PAIRS: readonly (readonly [
   ["--stage-print-comment", "--stage-white"],
 ];
 
-/** The 3:1 pairs of `--focus-ring`: the backgrounds of the page. */
-const FOCUS_PAIRS: readonly (readonly [
-  foreground: string,
-  background: string,
-])[] = A_FILLS.map((fill) => ["--focus-ring", fill]);
-
 /**
  * Returns the WCAG 2.2 contrast ratio of two `#rrggbb` colors, from 1 to 21.
  *
@@ -292,15 +180,28 @@ function luminance(color: string): number {
 }
 
 /**
- * Returns `top`, a `#rrggbb` or `rgba(r,g,b,a)` color as `valuesOf` writes it, laid over the
- * opaque `#rrggbb` color `under`, as the `#rrggbb` color that the viewer sees. Each channel is
- * rounded to an integer, as a browser does.
+ * Returns the color that `value` stands for, `#rrggbb` or `rgba(r, g, b, a)`: a token is looked up in
+ * `colors` until it is not a `var()`.
+ */
+function resolve(value: string, colors: Record<string, string>): string {
+  const name = /^(?:var\()?(--[\w-]+)\)?$/.exec(value)?.[1];
+  if (name !== undefined) {
+    if (colors[name] === undefined) throw new Error(`no token ${name}`);
+    return resolve(colors[name], colors);
+  }
+  return value;
+}
+
+/**
+ * Returns `top`, a `#rrggbb` or `rgba(r, g, b, a)` color, laid over the opaque `#rrggbb` color
+ * `under`, as the `#rrggbb` color that the viewer sees. Each channel is rounded to an integer, as a
+ * browser does.
  */
 function flatten(top: string, under: string): string {
-  if (top.startsWith("#")) {
+  if (/^#[0-9a-f]{6}$/.test(top)) {
     return top;
   }
-  const match = /^rgba\((\d+),(\d+),(\d+),(\.?\d+(?:\.\d+)?)\)$/.exec(top);
+  const match = /^rgba\((\d+), (\d+), (\d+), (\d+(?:\.\d+)?)\)$/.exec(top);
   const base = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(under);
   if (!match || !base) {
     throw new Error(`cannot lay ${top} over ${under}`);
@@ -315,46 +216,109 @@ function flatten(top: string, under: string): string {
   return `#${channels.join("")}`;
 }
 
-/**
- * Returns the tokens that `css` assigns with `var()` to any of `properties`, sorted and without
- * duplicates. Comments are ignored, and a property name only counts as a whole name, so `color`
- * does not match `outline-color` or `--code-color`.
- */
-function tokensUsedFor(css: string, properties: readonly string[]): string[] {
-  const tokens = parseCss(css)
-    .flatMap((rule) => rule.declarations)
-    .filter((d) => properties.includes(d.property))
-    .flatMap((d) => /^var\((--[\w-]+)\)/.exec(d.value)?.slice(1) ?? []);
-  return [...new Set(tokens)].sort();
-}
-
-/** Returns the labels of the pairs of `pairs` that are under 4.5:1 in `colors`. */
-function failingTextPairs(
-  colors: Record<string, string>,
-  pairs: typeof A_TEXT_PAIRS = A_TEXT_PAIRS,
+/** Returns the pairs of `pairs` that are under `least`:1 in `colors`, with their ratios. */
+function failingPairs(
+  pairs: readonly Pair[],
+  least: number,
+  colors: Record<string, string> = TOKENS,
 ): string[] {
   return pairs.flatMap(([foreground, background]) => {
     const layers = [background].flat();
     const fill = layers
-      .map((name) => colors[name])
+      .map((layer) => resolve(layer, colors))
       .reduceRight((under, top) => flatten(top, under));
-    return contrastRatio(flatten(colors[foreground], fill), fill) < 4.5
-      ? [`${foreground} on ${layers.join(" over ")}`]
+    const ratio = contrastRatio(
+      flatten(resolve(foreground, colors), fill),
+      fill,
+    );
+    return ratio < least
+      ? [`${foreground} on ${layers.join(" over ")}: ${ratio.toFixed(2)}`]
       : [];
   });
 }
 
-describe("tokens.css のコントラスト", () => {
-  const light = tokensOf(tokens, ":root");
-  const themes = {
-    light,
-    dark: {
-      ...light,
-      ...tokensOf(tokens, ':root[data-theme="dark"]'),
-    },
-  };
+/**
+ * Returns the tokens that `rules` read first in the value of any of `properties`, sorted and without
+ * duplicates. A property name only counts as a whole name, so `color` does not match
+ * `outline-color` or `--code-color`.
+ */
+function tokensUsedFor(
+  rules: readonly CssRule[],
+  properties: readonly string[],
+): string[] {
+  const tokens = rules
+    .flatMap((rule) => rule.declarations)
+    .filter((d) => properties.includes(d.property))
+    .flatMap((d) => /var\((--[\w-]+)/.exec(d.value)?.slice(1) ?? []);
+  return [...new Set(tokens)].sort();
+}
 
-  it("contrastRatio は白と黒で 21、同じ色で 1、ダークの --muted と --bg で 7.02 を返し、#rrggbb でない値で投げる", () => {
+/** The rules of the pages outside the top page, without `tokens.css` and the sample pages. */
+const PAGE_RULES = readdirSync(SRC, { recursive: true, encoding: "utf8" })
+  .filter(
+    (path) =>
+      /\.(astro|css)$/.test(path) &&
+      !isStage(path) &&
+      !path.startsWith("dev/") &&
+      path !== "styles/tokens.css",
+  )
+  .flatMap(rulesOf);
+
+describe("tokens.css", () => {
+  it("トークンは :root の 1 組だけで、color-scheme は dark になる", () => {
+    expect(TOKEN_RULES).toHaveLength(1);
+    expect(TOKEN_RULES[0].selectors).toEqual([":root"]);
+    expect(TOKEN_RULES[0].conditions).toEqual([]);
+    expect(valueIn(TOKEN_RULES[0], "color-scheme")).toBe("dark");
+  });
+
+  it("ブランドの色を持つ", () => {
+    expect(TOKENS).toMatchObject({
+      "--keyword": "#e8731a",
+      "--ink": "#17181b",
+      "--ivory": "#eceae5",
+      "--comment": "#a3a3a0",
+    });
+  });
+
+  it("トップのほかのページの地と文字と線は、舞台のトークンの別名にする", () => {
+    expect(TOKENS).toMatchObject({
+      "--bg": "var(--stage-bg)",
+      "--text": "var(--ivory)",
+      "--muted": "var(--stage-note)",
+      "--line": "var(--stage-line)",
+      "--line-strong": "var(--stage-line-strong)",
+      "--rail": "var(--stage-rail)",
+    });
+  });
+
+  it("別名はすべて色の値に行き着く", () => {
+    for (const name of Object.keys(TOKENS)) {
+      expect(resolve(name, TOKENS), name).toMatch(
+        /^(?:#[0-9a-f]{6}|rgba\(\d+, \d+, \d+, \d+(?:\.\d+)?\))$/,
+      );
+    }
+  });
+
+  it("コードブロックの文字色はブランドの文字・コメント・オレンジと同じ値を軸にする", () => {
+    expect(TOKENS).toMatchObject({
+      "--code-fg": TOKENS["--ivory"],
+      "--code-comment": TOKENS["--comment"],
+      "--code-keyword": TOKENS["--keyword"],
+    });
+  });
+
+  it("Layout の theme-color と color-scheme はページの地と同じにする", () => {
+    const layout = read("layouts/Layout.astro");
+    expect(layout).toContain(
+      `<meta name="theme-color" content="${resolve("--bg", TOKENS)}">`,
+    );
+    expect(layout).toContain('<meta name="color-scheme" content="dark">');
+  });
+});
+
+describe("tokens.css のコントラスト", () => {
+  it("contrastRatio は白と黒で 21、同じ色で 1、--comment と --ink で 7.02 を返し、#rrggbb でない値で投げる", () => {
     expect(contrastRatio("#ffffff", "#000000")).toBeCloseTo(21, 5);
     expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 5);
     expect(contrastRatio("#232427", "#232427")).toBe(1);
@@ -364,134 +328,121 @@ describe("tokens.css のコントラスト", () => {
     );
   });
 
-  it.each(Object.entries(themes))(
-    "%s のコードブロックの文字の色の対はすべて 4.5:1 以上になる",
-    (_theme, colors) => {
-      const failures = CODE_TEXT_PAIRS.flatMap(([foreground, background]) => {
-        const ratio = contrastRatio(colors[foreground], colors[background]);
-        return ratio < 4.5 ? [`${foreground} / ${background}: ${ratio}`] : [];
-      });
-      expect(failures).toEqual([]);
-    },
-  );
+  it("resolve は別名をたどり、無いトークンで投げる", () => {
+    const colors = { "--a": "var(--b)", "--b": "#ff8000" };
+    expect(resolve("--a", colors)).toBe("#ff8000");
+    expect(resolve("var(--a)", colors)).toBe("#ff8000");
+    expect(() => resolve("--c", colors)).toThrow("no token --c");
+  });
 
   it("flatten は半透明の色を地に重ねた色を返し、不透明な色はそのまま返す", () => {
-    expect(flatten("rgba(0,0,0,.5)", "#ffffff")).toBe("#808080");
-    expect(flatten("rgba(23,24,27,.86)", "#eceae5")).toBe("#353537");
-    expect(flatten("rgba(255,255,255,0)", "#123456")).toBe("#123456");
+    expect(flatten("rgba(0, 0, 0, 0.5)", "#ffffff")).toBe("#808080");
+    expect(flatten("rgba(23, 24, 27, 0.86)", "#eceae5")).toBe("#353537");
+    expect(flatten("rgba(255, 255, 255, 0)", "#123456")).toBe("#123456");
     expect(flatten("#17181b", "#ffffff")).toBe("#17181b");
-    expect(() => flatten("var(--hdr)", "#ffffff")).toThrow("cannot lay");
+    expect(() => flatten("var(--rail)", "#ffffff")).toThrow("cannot lay");
   });
 
-  it.each(Object.entries(themes))(
-    "%s の A案 のテキストの色の対はすべて 4.5:1 以上になる",
-    (_theme, colors) => {
-      expect(failingTextPairs(colors)).toEqual([]);
+  it.each(PAGE_TEXT_PAIRS)(
+    "ページの文字の %s は %s の上で 4.5:1 以上になる",
+    (...pair) => {
+      expect(failingPairs([pair], 4.5)).toEqual([]);
     },
   );
+
+  it.each(UI_PAIRS)(
+    "ページの UI の %s は %s の上で 3:1 以上になる",
+    (...pair) => {
+      expect(failingPairs([pair], 3)).toEqual([]);
+    },
+  );
+
+  it("コードブロックの文字の色の対はすべて 4.5:1 以上になる", () => {
+    const pairs = CODE_FOREGROUNDS.flatMap((foreground) =>
+      CODE_BACKGROUNDS.map((background): Pair => [foreground, background]),
+    );
+    expect(failingPairs(pairs, 4.5)).toEqual([]);
+  });
 
   it("舞台のテキストの色の対はすべて 4.5:1 以上になる", () => {
-    expect(failingTextPairs(light, STAGE_TEXT_PAIRS)).toEqual([]);
+    expect(failingPairs(STAGE_TEXT_PAIRS, 4.5)).toEqual([]);
   });
 
-  it("文字の色が地に近いと、その対を名前で挙げる", () => {
-    const failures = failingTextPairs({
-      ...themes.light,
-      "--text": "#c0c0c0",
-    });
-    expect(failures).toContain("--text on --bg");
-    expect(failures).toContain("--text on --line over --hdr over --bg");
-    expect(failures).not.toContain("--muted on --bg");
+  it("文字の色が地に近いと、その対を名前と比で挙げる", () => {
+    const colors = { ...TOKENS, "--ivory": "#303030" };
+    expect(
+      failingPairs(
+        [
+          ["--text", "--bg"],
+          ["--text", ["--rail", "--bg"]],
+          ["--muted", "--bg"],
+        ],
+        4.5,
+        colors,
+      ),
+    ).toEqual([
+      expect.stringMatching(/^--text on --bg: 1\.\d\d$/),
+      expect.stringMatching(/^--text on --rail over --bg: 1\.\d\d$/),
+    ]);
   });
+});
 
-  it.each(Object.entries(themes))(
-    "%s のフォーカスの輪の色はページの地の上で 3:1 以上になる",
-    (_theme, colors) => {
-      const failures = FOCUS_PAIRS.flatMap(([foreground, background]) => {
-        const ratio = contrastRatio(colors[foreground], colors[background]);
-        return ratio < 3 ? [`${foreground} / ${background}: ${ratio}`] : [];
-      });
-      expect(failures).toEqual([]);
-    },
-  );
-
-  it.each(Object.entries(themes))(
-    "%s のコードブロックの diff の帯は行の地の上で 3:1 以上になる",
-    (_theme, colors) => {
-      const failures = CODE_BAR_PAIRS.flatMap(([foreground, background]) => {
-        const ratio = contrastRatio(colors[foreground], colors[background]);
-        return ratio < 3 ? [`${foreground} / ${background}: ${ratio}`] : [];
-      });
-      expect(failures).toEqual([]);
-    },
-  );
-
-  it("tokensUsedFor は color と background に var() で渡したトークンだけを整列して重複なく返す", () => {
-    const css = `
+describe("コントラストを確かめる一覧", () => {
+  it("tokensUsedFor は、渡した名前のプロパティで読むトークンだけを整列して重複なく返す", () => {
+    const rules = parseCss(`
       /* color: var(--in-comment); */
       .a { color: var(--b); outline-color: var(--outline); --code-color: var(--custom); }
-      .b { color: var(--a); background: var(--c); background-color: var(--d); }
-      .c { color: var(--b); box-shadow: inset 3px 0 0 var(--edge); color: red; }
-    `;
-    expect(tokensUsedFor(css, ["color"])).toEqual(["--a", "--b"]);
-    expect(tokensUsedFor(css, ["background", "background-color"])).toEqual([
+      .b { color: var(--a, var(--fallback)); outline: 2px solid var(--c); }
+      .c { color: var(--b); color: red; }
+    `);
+    expect(tokensUsedFor(rules, ["color"])).toEqual(["--a", "--b"]);
+    expect(tokensUsedFor(rules, ["outline", "outline-color"])).toEqual([
       "--c",
-      "--d",
+      "--outline",
     ]);
   });
 
-  it("コードブロックの CSS が文字色と地に使うトークンは、コントラストを確かめる一覧と一致する", () => {
-    expect(tokensUsedFor(highlightCss, ["color"])).toEqual(
-      [...CODE_FOREGROUNDS].sort(),
+  /** The foregrounds of `pairs`. */
+  const foregrounds = (pairs: readonly Pair[]) => pairs.map(([name]) => name);
+
+  it("ページの CSS が color に使うトークンは、どれも一覧にある", () => {
+    const listed = new Set<string>([
+      ...foregrounds([...PAGE_TEXT_PAIRS, ...UI_PAIRS]),
+      ...CODE_FOREGROUNDS,
+      // The color of the large date, which is `--keyword`, or `--ink` on a hovered post.
+      "--keyword-text",
+    ]);
+    const used = tokensUsedFor(PAGE_RULES, ["color"]);
+    expect(used).toContain("--muted");
+    expect(used.filter((name) => !listed.has(name))).toEqual([]);
+  });
+
+  it("ページの CSS がフォーカスの輪に使うトークンは、どれも UI の一覧にある", () => {
+    const listed = new Set(foregrounds(UI_PAIRS));
+    const used = tokensUsedFor(PAGE_RULES, ["outline", "outline-color"]);
+    expect(used).toContain("--keyword");
+    expect(used.filter((name) => !listed.has(name))).toEqual([]);
+  });
+
+  it("ページの CSS が地に使うトークンは、どれも一覧の地か、文字の無い印の色である", () => {
+    const listed = new Set<string>([
+      ...[...PAGE_TEXT_PAIRS, ...UI_PAIRS].flatMap(([, ground]) => ground),
+      ...CODE_BACKGROUNDS,
+      // A mark drawn with a background is a foreground of `UI_PAIRS`.
+      ...foregrounds(UI_PAIRS),
+    ]);
+    const used = tokensUsedFor(PAGE_RULES, ["background", "background-color"]);
+    expect(used).toContain("--bg");
+    expect(used.filter((name) => !listed.has(name))).toEqual([]);
+  });
+
+  it("コードブロックの CSS が使う文字色と地は、コードの一覧と、コピーのボタンと題の色だけである", () => {
+    const highlight = rulesOf("markdown/highlight.css");
+    expect(tokensUsedFor(highlight, ["color"])).toEqual(
+      [...CODE_FOREGROUNDS, "--muted", "--text"].sort(),
     );
     expect(
-      tokensUsedFor(highlightCss, ["background", "background-color"]),
+      tokensUsedFor(highlight, ["background", "background-color"]),
     ).toEqual([...CODE_BACKGROUNDS].sort());
   });
-
-  it("コードブロックの題の帯の下線 --code-line と枠 --code-line2 は、ダークの --line と --line2 と同じ値で、両テーマで変えない", () => {
-    const darkOnly = valuesOf(tokens, ':root[data-theme="dark"]');
-    expect(light["--code-line"]).toBe("rgba(236,234,229,.12)");
-    expect(light["--code-line"]).toBe(darkOnly["--line"]);
-    expect(light["--code-line2"]).toBe(darkOnly["--line2"]);
-    expect(darkOnly).not.toHaveProperty("--code-line");
-    expect(darkOnly).not.toHaveProperty("--code-line2");
-  });
-
-  it("コードブロックの題の帯の下線はダークの規則が値を変えないトークンで描き、窓の枠もトークンで描く", () => {
-    const valuesFor = (selector: string, property: string) =>
-      rulesFor(highlightRules, selector).flatMap(
-        (rule) => valueIn(rule, property) ?? [],
-      );
-    const darkOnly = valuesOf(tokens, ':root[data-theme="dark"]');
-    const bars = valuesFor("figure.code-window > figcaption", "border-bottom");
-    expect(bars).toHaveLength(1);
-    const name = /var\((--[\w-]+)\)$/.exec(bars[0])?.[1] ?? "";
-    expect(name).not.toBe("");
-    expect(Object.keys(darkOnly)).not.toContain(name);
-    expect(valuesFor("figure.code-window", "border")).toEqual([
-      expect.stringMatching(/var\(--[\w-]+\)$/),
-    ]);
-  });
-
-  it.each(Object.entries(themes))(
-    "%s のコードブロックとコピーのボタンのフォーカスの輪は、--code の上で 3:1 以上の色のトークンで描く",
-    (_theme, colors) => {
-      for (const selector of [
-        "pre.shiki:focus-visible",
-        ".code-copy:focus-visible",
-      ]) {
-        const rings = rulesFor(highlightRules, selector).flatMap(
-          (rule) => valueIn(rule, "outline") ?? [],
-        );
-        expect(rings, selector).toHaveLength(1);
-        const name = /var\((--[\w-]+)\)/.exec(rings[0])?.[1] ?? "";
-        expect(colors[name], selector).toMatch(/^#[0-9a-f]{6}$/);
-        expect(
-          contrastRatio(colors[name], colors["--code"]),
-          selector,
-        ).toBeGreaterThanOrEqual(3);
-      }
-    },
-  );
 });

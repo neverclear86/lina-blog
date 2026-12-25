@@ -3,17 +3,13 @@ import { describe, expect, it } from "vitest";
 import { translate } from "../../i18n/ui";
 import {
   adjacentPosts,
-  blogCrumbs,
   blogListText,
-  blogPostBreadcrumb,
-  blogPostDate,
   blogPostPaths,
   blogPostToc,
   blogTagPagePaths,
   readingMinutes,
   tagFilterLinks,
 } from "./blog-pages";
-import type { BlogTag } from "./latest-posts";
 
 /** A post as `adjacentPosts` needs it: a slug and a date in `YYYY-MM-DD`. */
 function post(slug: string, date: string) {
@@ -31,9 +27,8 @@ describe("blogTagPagePaths", () => {
 });
 
 describe("blogListText", () => {
-  it("/blog/ は見出しの上に ~/blog を、題に「ブログ」、副題に「記事一覧」を出す", () => {
+  it("/blog/ は題に「ブログ」、副題に「記事一覧」を出す", () => {
     const text = blogListText(undefined);
-    expect(text.label).toBe("~/blog");
     expect(translate("ja", text.title)).toBe("ブログ");
     expect(translate("ja", text.subtitle)).toBe("記事一覧");
     expect(translate("ja", text.noPosts)).toBe("まだ記事はありません。");
@@ -41,7 +36,6 @@ describe("blogListText", () => {
 
   it("タグのページは副題を題にも使い、0 件の文にタグの名前を入れる", () => {
     const text = blogListText("技術");
-    expect(text.label).toBe("~/blog/tags/tech");
     expect(translate("ja", text.title)).toBe("技術の記事");
     expect(translate("ja", text.subtitle)).toBe("技術の記事");
     expect(translate("ja", text.noPosts)).toBe("技術の記事はまだありません。");
@@ -90,35 +84,6 @@ describe("tagFilterLinks", () => {
         .filter((link) => link.current)
         .map((link) => link.href),
     ).toEqual(["/blog/tags/diary/"]);
-  });
-});
-
-describe("blogCrumbs", () => {
-  it("/blog/ は ~ から日本語のトップへ進め、現在地の blog はリンクにしない", () => {
-    expect(blogCrumbs(undefined)).toEqual([
-      { text: "~", href: "/ja/", label: "トップ" },
-      { text: "blog" },
-    ]);
-  });
-
-  it("タグのページは ~ と blog にリンクし、tags はリンクにせず、最後にタグのスラッグを出す", () => {
-    expect(blogCrumbs("技術")).toEqual([
-      { text: "~", href: "/ja/", label: "トップ" },
-      { text: "blog", href: "/blog/" },
-      { text: "tags" },
-      { text: "tech" },
-    ]);
-  });
-
-  it("どのページも最後の要素が現在地で、href を持たない", () => {
-    const tags: (BlogTag | undefined)[] = [undefined, "制作記", "技術", "日記"];
-    const lasts = tags.map((tag) => blogCrumbs(tag).at(-1));
-    expect(lasts).toEqual([
-      { text: "blog" },
-      { text: "devlog" },
-      { text: "tech" },
-      { text: "diary" },
-    ]);
   });
 });
 
@@ -213,54 +178,6 @@ describe("adjacentPosts", () => {
     const posts = [middle, oldest, newest];
     adjacentPosts(posts, "middle");
     expect(posts).toEqual([middle, oldest, newest]);
-  });
-});
-
-describe("blogPostBreadcrumb", () => {
-  it("~ と blog にリンクし、年とファイル名はリンクにせず、~ には日本語の名前を付ける", () => {
-    expect(
-      blogPostBreadcrumb("my-first-article", new Date("2026-05-01T00:00:00Z")),
-    ).toEqual([
-      { text: "~", href: "/ja/", label: "トップ" },
-      { text: "blog", href: "/blog/" },
-      { text: "2026" },
-      { text: "my-first-article.md" },
-    ]);
-  });
-
-  it("年は日本時間の日付の年にする（UTC では前の年の 12/31 でも、日本では元日になる）", () => {
-    expect(
-      blogPostBreadcrumb("new-year-post", new Date("2025-12-31T15:00:00Z")).at(
-        2,
-      ),
-    ).toEqual({ text: "2026" });
-  });
-
-  it("日本時間の大晦日の夜は前の年にする", () => {
-    expect(
-      blogPostBreadcrumb("late-post", new Date("2025-12-31T14:59:59Z")).at(2),
-    ).toEqual({ text: "2025" });
-  });
-
-  it("末尾は slug に .md を付けたファイル名にする", () => {
-    expect(
-      blogPostBreadcrumb(
-        "my-first-article",
-        new Date("2026-05-01T00:00:00Z"),
-      ).at(-1),
-    ).toEqual({ text: "my-first-article.md" });
-  });
-});
-
-describe("blogPostDate", () => {
-  const date = new Date("2025-12-31T15:00:00Z");
-
-  it("表示は日本時間の YYYY.MM.DD にする", () => {
-    expect(blogPostDate(date).text).toBe("2026.01.01");
-  });
-
-  it("datetime は UTC の ISO 8601 にする", () => {
-    expect(blogPostDate(date).dateTime).toBe("2025-12-31T15:00:00.000Z");
   });
 });
 

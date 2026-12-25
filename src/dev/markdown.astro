@@ -8,7 +8,7 @@ import Layout from "../layouts/Layout.astro";
 import { Content } from "../markdown/sample.md";
 ---
 
-<Layout lang="ja" footer="compact">
+<Layout lang="ja">
   <main id="main" tabindex="-1">
     <ArticleBody lang="ja"><Content /></ArticleBody>
   </main>
@@ -16,14 +16,8 @@ import { Content } from "../markdown/sample.md";
 
 <style>
 main {
-  max-width: 760px;
+  max-width: 720px;
   margin-inline: auto;
-  padding: 24px 16px 40px;
-}
-
-@media (min-width: 768px) {
-  main {
-    padding: 48px 20px;
-  }
+  padding: 48px var(--page-gutter);
 }
 </style>

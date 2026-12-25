@@ -23,43 +23,61 @@ const REDUCE = "@media (prefers-reduced-motion: reduce)";
 /** A color written as one token, such as `var(--text)`. */
 const TOKEN = /^var\(--[\w-]+\)$/;
 
-/** The markup of the header, that is, the file without the frontmatter, `<style>` and `<script>`. */
+/** The markup of the header, that is, the file without the frontmatter and `<style>`. */
 const markup = header.slice(
   header.indexOf("<header"),
   header.indexOf("</header>"),
 );
 
-/** The `<script>` of the header. */
-const script = header.slice(header.indexOf("<script>"));
-
 describe("SiteHeader のナビ", () => {
-  it("ヘッダーとメニューは、どちらも navLinks の項目を aria-current つきで並べ、お問い合わせのボタンを別に持たない", () => {
-    expect(markup.match(/\{nav\.map\(\(item\) => \(/g)).toHaveLength(2);
+  it("navLinks の項目を aria-current つきで、名前の付いた nav に 1 度だけ並べる", () => {
+    expect(markup).toContain(
+      '<nav class="site-nav" aria-label={translate(lang, "nav.label")}>',
+    );
+    expect(
+      markup.match(/\{navLinks\(lang, Astro\.url\.pathname\)/g),
+    ).toHaveLength(1);
     expect(
       markup.match(/<a href=\{item\.href\} aria-current=\{item\.current\}>/g),
-    ).toHaveLength(2);
-    expect(markup).not.toMatch(/class="btn\b|mailto:|nav\.contact/);
+    ).toHaveLength(1);
   });
 
-  it("ロゴは言語のトップのページを指す", () => {
+  it("ナビはどの幅でも隠さず、開くためのボタンと script を持たない", () => {
+    for (const rule of RULES) {
+      if (!rule.selectors.some((selector) => selector.includes(".site-nav")))
+        continue;
+      expect(valueIn(rule, "display"), rule.selectors.join()).not.toBe("none");
+    }
+    expect(markup).not.toMatch(/<button\b|\spopover\b/);
+    expect(header).not.toContain("<script");
+  });
+
+  it("ロゴは言語のトップのページを指し、絵でなく隠した文を名前にする", () => {
     expect(markup).toMatch(
-      /<a\s+class="brand blink-on"\s+href=\{topPagePath\(lang\)\}/,
+      /<a class="brand" href=\{topPagePath\(lang\)\}>\s*<span class="sr-only">/,
     );
+    expect(markup).toMatch(/<img\b[^>]*\salt=""/);
   });
 
   it("印は文字の後ろの斜めの面で、傾きはトップのページのバーと同じにし、ホバーとフォーカスと現在地で同じ形になる", () => {
     const stage = parseCss(source("stage/stage.css"));
-    const [slant] = rulesFor(stage, ":root").flatMap(
-      (rule) => valueIn(rule, "--slant") ?? [],
-    );
+    const slantOf = (rules: typeof RULES, selector: string) =>
+      rulesFor(rules, selector).flatMap(
+        (rule) => valueIn(rule, "--slant") ?? [],
+      );
+    // The stage writes the angle without its sign and turns it over where it is used.
+    const [slant] = slantOf(stage, ":root");
+    expect(slantOf(parseCss(source("styles/global.css")), "html")).toEqual([
+      `-${slant}`,
+    ]);
     const [block] = rulesFor(RULES, ".site-nav a::before");
     expect(valueIn(block, "z-index")).toBe("-1");
-    expect(valueIn(block, "transform")).toBe(`skewX(-${slant}) scaleX(0)`);
+    expect(valueIn(block, "transform")).toBe("skewX(var(--slant)) scaleX(0)");
     const [shown] = rulesFor(
       RULES,
       ".site-nav a:is(:hover, :focus-visible, [aria-current])::before",
     );
-    expect(valueIn(shown, "transform")).toBe(`skewX(-${slant}) scaleX(1)`);
+    expect(valueIn(shown, "transform")).toBe("skewX(var(--slant)) scaleX(1)");
   });
 
   it("現在地の項目は面を --keyword、文字を --ink にし、ホバーとフォーカスでも色を変えない", () => {
@@ -92,7 +110,7 @@ describe("SiteHeader のナビ", () => {
     const [link] = rulesFor(RULES, ".site-nav a:focus-visible");
     expect(valueIn(link, "outline")).toBe("none");
     const [ring] = rulesFor(RULES, ".site-nav a:focus-visible::before");
-    expect(valueIn(ring, "outline")).toContain("var(--focus-ring)");
+    expect(valueIn(ring, "outline")).toMatch(/^2px solid var\(--[\w-]+\)$/);
     const [current] = rulesFor(
       RULES,
       ".site-nav a[aria-current]:focus-visible::before",
@@ -101,105 +119,34 @@ describe("SiteHeader のナビ", () => {
   });
 });
 
-describe("SiteHeader の地", () => {
-  it("backdrop-filter は接頭辞なしの 1 行だけで、CSS の出力で消されない", () => {
-    const properties = RULES.flatMap((rule) =>
-      rule.declarations.map((d) => d.property),
+describe("SiteHeader の読んだ量の線", () => {
+  it("readingProgress のときだけ置き、script が動くまで hidden で、読み上げない", () => {
+    expect(markup).toMatch(
+      /\{readingProgress && \(\s*<div class="reading-line"/,
     );
-    expect(properties.filter((p) => p === "backdrop-filter")).toHaveLength(1);
-    expect(properties).not.toContain("-webkit-backdrop-filter");
-  });
-});
-
-describe("SiteHeader の全幅", () => {
-  it("メニューのボタンは menu.label を名前に持ち、押すと popover の site-menu を開く", () => {
-    expect(markup).toContain('aria-label={translate(lang, "menu.label")}');
-    expect(markup).toContain('popovertarget="site-menu"');
-    expect(markup).toMatch(/<div\s+id="site-menu"[^>]*\spopover[\s>]/);
-  });
-
-  it("閉じた popover は UA の display で隠れ、幅の条件の無い .menu-panel の規則は display を持たない", () => {
-    const base = rulesFor(RULES, ".menu-panel").filter(
-      (rule) => rule.conditions.length === 0,
-    );
-    expect(base.length).toBeGreaterThan(0);
-    for (const rule of base) {
+    const [line] = markup.match(/<div class="reading-line"[^>]*>/) ?? [];
+    expect(line).toMatch(/\sdata-reading-progress\s/);
+    expect(line).toMatch(/\shidden\s/);
+    expect(line).toContain('aria-hidden="true"');
+    // A `display` of its own would win over the one that the browser gives to `hidden`.
+    for (const rule of rulesFor(RULES, ".reading-line")) {
       expect(valueIn(rule, "display")).toBeUndefined();
     }
   });
 
-  it("メニューの行のフォーカスの輪は、行の内側に描く", () => {
-    const [focus] = rulesFor(RULES, ".menu-nav a:focus-visible");
-    expect(valueIn(focus, "outline-offset")).toMatch(/^-/);
-  });
-
-  it("ヘッダーは ThemeToggle を言語の切り替えとメニューのボタンの間に 1 つだけ置く", () => {
-    expect(markup.match(/<ThemeToggle/g)).toHaveLength(1);
-    const toggle = markup.indexOf("<ThemeToggle");
-    expect(toggle).toBeGreaterThan(markup.indexOf('class="languages"'));
-    expect(toggle).toBeLessThan(
-      markup.indexOf('class="iconbtn iconbtn-acc menu-toggle"'),
+  it("長さは --reading-progress から決め、値が無い間は 0 にし、押す邪魔をしない", () => {
+    const [line] = rulesFor(RULES, ".reading-line");
+    expect(valueIn(line, "transform")).toBe(
+      "scaleX(var(--reading-progress, 0))",
     );
+    expect(valueIn(line, "pointer-events")).toBe("none");
   });
 
-  it("日本語だけのページの JA に lang.jaOnly を添える", () => {
-    const menu = markup.slice(markup.indexOf('class="menu-languages"'));
-    expect(menu).toContain('translate(lang, "lang.jaOnly")');
-    expect(menu).toContain("languages.length === 1");
-  });
-
-  it("ヘッダーの style は要素名だけの a の規則を持たない", () => {
-    expect(RULES.filter((rule) => rule.selectors.includes("a"))).toEqual([]);
-  });
-
-  it("メニューを閉じる script は、リンクを押したときと、フォーカスがヘッダーの外の要素に入ったときに閉じる", () => {
-    expect(script).toContain('link.addEventListener("click"');
-    expect(script).toContain('document.addEventListener("focusin"');
-    expect(script).toContain("!header?.contains(event.target)");
-    expect(script).not.toContain("focusout");
-    expect(script.match(/hidePopover\(\)/g)).toHaveLength(2);
-  });
-
-  it("メニューのボタンの aria-expanded は、script が読み込み時と popover の toggle で更新する", () => {
-    expect(markup).not.toContain("aria-expanded");
-    expect(script).toMatch(/menu\?\.addEventListener\(\s*"toggle"/);
-    expect(script).toMatch(/setAttribute\(\s*"aria-expanded"/);
-    expect(script).toContain('menu?.matches(":popover-open")');
-    expect(script).toMatch(/^syncExpanded\(\);$/m);
-  });
-});
-
-describe("ThemeToggle", () => {
-  const toggle = source("components/site/ThemeToggle.astro");
-  const rules = parseCss(cssOfAstro(toggle));
-  const dark = ':global(:root[data-theme="dark"])';
-
-  /** Returns the `display` that the first rule with `selector` declares, if any. */
-  const displayOf = (selector: string) => {
-    const [rule] = rulesFor(rules, selector);
-    return rule && valueIn(rule, "display");
-  };
-
-  it("名前は切り替え先を言い、ライトでは to-dark、ダークでは to-light だけを出す", () => {
-    expect(toggle).toContain(
-      '<span class="to-dark">{translate(lang, "theme.toDark")}</span>',
-    );
-    expect(toggle).toContain(
-      '<span class="to-light">{translate(lang, "theme.toLight")}</span>',
-    );
-    expect(displayOf(".to-light")).toBe("none");
-    expect(displayOf(".to-dark")).toBeUndefined();
-    expect(displayOf(`${dark} .to-dark`)).toBe("none");
-    expect(displayOf(`${dark} .to-light`)).toBeDefined();
-    expect(displayOf(`${dark} .to-light`)).not.toBe("none");
-  });
-
-  it("アイコンは、ライトでは太陽、ダークでは月だけを出す", () => {
-    expect(displayOf(".moon")).toBe("none");
-    expect(displayOf(".sun")).toBeUndefined();
-    expect(displayOf(`${dark} .sun`)).toBe("none");
-    expect(displayOf(`${dark} .moon`)).toBeDefined();
-    expect(displayOf(`${dark} .moon`)).not.toBe("none");
+  it("記事のページの script は、同じ属性の線を出し、同じ変数に書く", () => {
+    const script = source("components/article/article-reading.ts");
+    expect(script).toContain('"[data-reading-progress]"');
+    expect(script).toContain('"--reading-progress"');
+    expect(source("pages/blog/[slug].astro")).toMatch(/^ {2}readingProgress$/m);
   });
 });
 
@@ -225,6 +172,12 @@ describe("global.css の scroll-padding", () => {
 });
 
 describe("SiteHeader の動き", () => {
+  it("点滅するロゴは、reduce のときに動かない絵に替える", () => {
+    expect(markup).toMatch(
+      /<source media="\(prefers-reduced-motion: reduce\)" srcset=\{logo\.src\}>/,
+    );
+  });
+
   it("transition のある規則のセレクタは、それより後ろの reduce の中でそれぞれ transition: none になる", () => {
     const moving = RULES.filter(
       (rule) =>

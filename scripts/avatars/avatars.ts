@@ -21,15 +21,12 @@ export type AvatarSpec = {
 };
 
 /**
- * The avatars of v2.1 that the site uses: `lgtm-fullbody` in the sample article, `main-visual` for
- * the text art, `lgtm-bastup` at the end of an article and `hate` in its message boxes. The first
- * two show the whole figure and are centred in frames of the same ratio, 851:1500.
+ * The avatars of v2.1 that the site uses: `lgtm-fullbody` in the sample article and `main-visual` for
+ * the text art. Both show the whole figure and are centred in frames of the same ratio, 851:1500.
  */
 export const AVATARS: readonly AvatarSpec[] = [
   { name: "lgtm-fullbody", width: 1356, height: 2390, fit: "contain" },
   { name: "main-visual", width: 1356, height: 2390, fit: "contain" },
-  { name: "lgtm-bastup", width: 748, height: 600, fit: "fill" },
-  { name: "hate", width: 145, height: 192, fit: "fill" },
 ];
 
 /**

@@ -1,0 +1,136 @@
+---
+/**
+ * The buttons at the end of an article that share it, as icons without text, in Japanese only: two
+ * links to the post forms of Twitter (self-proclaimed X) and Nostr, which open in a new tab, and a
+ * button that copies `url`. The name of each is hidden from the eyes and is also its tooltip.
+ *
+ * The result of the copy is said beside the buttons for a moment (`./copy-button`). The copy button is
+ * `hidden` in the HTML, and the script shows it only when the browser can write to the clipboard, so
+ * that it does not appear without JavaScript or outside a secure context.
+ */
+import { translate } from "../../i18n/ui";
+import { externalLinkAttrs, requireSite } from "../../lib/external-link";
+import NostrIcon from "../icons/NostrIcon.astro";
+import XIcon from "../icons/XIcon.astro";
+import ExternalNote from "../site/ExternalNote.astro";
+import { nostrShareUrl, twitterShareUrl } from "./article-share";
+import CopyIcons from "./CopyIcons.astro";
+
+interface Props {
+  /** Title of the post, put in the text of the shared post. */
+  title: string;
+  /** Address of the post, shared and copied. */
+  url: string;
+}
+
+const { title, url } = Astro.props;
+const site = requireSite(Astro.site);
+const links = [
+  {
+    href: twitterShareUrl(title, url),
+    name: translate("ja", "articleShare.twitter"),
+    Icon: XIcon,
+  },
+  {
+    href: nostrShareUrl(title, url),
+    name: translate("ja", "articleShare.nostr"),
+    Icon: NostrIcon,
+  },
+];
+const copyName = translate("ja", "articleShare.copy");
+---
+
+<div class="share" data-article-share>
+  {links.map(({ href, name, Icon }) => (
+    <a
+      class="button"
+      href={href}
+      title={name}
+      {...externalLinkAttrs(href, site, "noopener noreferrer")}
+    >
+      <Icon />
+      <span class="sr-only">{name}</span>
+      <ExternalNote lang="ja" />
+    </a>
+  ))}
+  <button
+    class="button"
+    type="button"
+    title={copyName}
+    aria-label={copyName}
+    data-url={url}
+    data-done={translate("ja", "articleShare.copyDone")}
+    data-fail={translate("ja", "articleShare.copyFail")}
+    hidden
+  >
+    <CopyIcons>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          d="M10 14l4-4M8.5 11.5l-3 3a3.5 3.5 0 0 0 5 5l3-3M15.5 12.5l3-3a3.5 3.5 0 0 0-5-5l-3 3"
+        ></path>
+      </svg>
+    </CopyIcons>
+  </button>
+  <p role="status"></p>
+</div>
+
+<script>
+import { canCopy } from "./code-copy";
+import { wireCopyButton } from "./copy-button";
+
+for (const root of document.querySelectorAll("[data-article-share]")) {
+  const button = root.querySelector("button");
+  const status = root.querySelector<HTMLElement>("[role=status]");
+  const { url = "", done = "", fail = "" } = button?.dataset ?? {};
+  if (button && status && canCopy(navigator.clipboard?.writeText, url)) {
+    button.hidden = false;
+    wireCopyButton({ button, status, text: url, done, fail });
+  }
+}
+</script>
+
+<style>
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+.button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: var(--ivory);
+  clip-path: var(--cut-s);
+  color: var(--logo-black);
+  cursor: pointer;
+}
+.button[hidden] {
+  display: none;
+}
+.button:is(:hover, :focus-visible) {
+  background: var(--logo-white);
+  color: var(--logo-black);
+}
+/* The notched corners cut an outline off, so the focus is drawn inside the button. */
+.button:focus-visible {
+  outline: 3px solid var(--keyword);
+  outline-offset: -5px;
+}
+.button :global(svg) {
+  width: 20px;
+  height: 20px;
+}
+p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+</style>

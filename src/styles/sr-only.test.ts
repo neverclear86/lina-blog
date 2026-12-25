@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   type CssRule,
   cssOfAstro,
-  hasCondition,
   parseCss,
   rulesFor,
 } from "../test/css-source";
@@ -48,13 +47,6 @@ describe("視覚的に隠す CSS", () => {
     expect(declared(rules[0])).toEqual(HIDDEN);
   });
 
-  it(".sr-only-narrow は 767px までだけ同じ箱にし、768px からは何も宣言しない", () => {
-    const rules = rulesFor(SR_ONLY, ".sr-only-narrow");
-    expect(rules).toHaveLength(1);
-    expect(hasCondition(rules[0], "@media (max-width: 767px)")).toBe(true);
-    expect(declared(rules[0])).toEqual(HIDDEN);
-  });
-
   it("sr-only.css 以外の CSS と <style> は、切り抜いて隠す宣言（clip-path: inset(50%)）を持たない", () => {
     const files = readdirSync(new URL("../", import.meta.url), {
       recursive: true,
@@ -87,19 +79,28 @@ describe("視覚的に隠す CSS", () => {
     );
   });
 
-  it("記事の頭の dt と ArticleEnd の続きの文は .sr-only-narrow で、部品に隠す規則は無い", () => {
-    const head = source("components/article/ArticleHead.astro");
-    const dts = head.match(/<dt\b[^>]*>/g) ?? [];
-    expect(dts.length).toBeGreaterThan(0);
-    for (const tag of dts) {
-      expect(tag).toContain("sr-only-narrow");
+  it("アイコンだけのリンクとボタンは、読み上げ用の名前を持つ", () => {
+    const header = source("components/site/SiteHeader.astro");
+    expect(header).toContain(
+      '<span class="sr-only">{translate(lang, "header.homeLabel")}</span>',
+    );
+    const footer = source("components/site/SiteFooter.astro");
+    expect(footer).toContain('<span class="sr-only">{label}</span>');
+    const share = source("components/article/ArticleShare.astro");
+    expect(share).toContain('<span class="sr-only">{name}</span>');
+    for (const text of [
+      share,
+      source("components/article/ArticleBody.astro"),
+    ]) {
+      const buttons = text.match(/<button\b[^>]*>/g) ?? [];
+      expect(buttons).toHaveLength(1);
+      expect(buttons[0]).toContain("aria-label={copyName}");
     }
-    expect(
-      source("components/article/ArticleEnd.astro").match(
-        /<span class="sr-only-narrow"/g,
-      ),
-    ).toHaveLength(3);
-    const [dt] = rulesFor(parseCss(cssOfAstro(head)), ".meta dt");
-    expect(declared(dt)).toEqual({ "white-space": "nowrap" });
+  });
+
+  it("前後の記事の矢印は読み上げず、向きを隠した文で言う", () => {
+    const nav = source("components/article/PostNav.astro");
+    expect(nav).toContain('<span class="arrow" aria-hidden="true">');
+    expect(nav).toContain('<span class="sr-only">{label}</span>');
   });
 });

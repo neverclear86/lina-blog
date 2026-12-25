@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 const DIR = new URL("./", import.meta.url);
 
 /** The directories of the components by section. */
-const SECTIONS = ["article", "blog", "home", "site"];
+const SECTIONS = ["article", "blog", "home", "icons", "site"];
 
 /**
  * Returns a file name without the extension (`.astro`, `.ts`, `.test.ts`) and the hyphens, in
@@ -35,12 +35,13 @@ describe("src/components/ の置き場所", () => {
   });
 
   it.each(SECTIONS)(
-    "%s/ の試験は、同じディレクトリの部品か補助の名前で始まる",
+    "%s/ の試験は、同じディレクトリの部品か補助の名前か、区画の名前で始まる",
     (section) => {
       const names = readdirSync(new URL(`${section}/`, DIR));
       const sources = names
         .filter((name) => !name.endsWith(".test.ts"))
-        .map(stem);
+        .map(stem)
+        .concat(section);
       const orphans = names
         .filter((name) => name.endsWith(".test.ts"))
         .filter(

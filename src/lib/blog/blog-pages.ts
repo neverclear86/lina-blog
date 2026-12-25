@@ -1,13 +1,10 @@
 /**
- * Paths, texts, breadcrumbs and tag filter links of the pages of blog posts: `/blog/`, which
- * lists every post, `/blog/tags/<slug>/`, which lists the posts of one tag, and `/blog/<slug>/`,
- * a post. For a post's page it also gives the posts next to it and the elements of its breadcrumb,
- * its date, its reading time and the items of its table of contents.
+ * Paths, texts and tag filter links of the pages of blog posts: `/blog/`, which lists every post,
+ * `/blog/tags/<slug>/`, which lists the posts of one tag, and `/blog/<slug>/`, a post. For a post's
+ * page it also gives the posts next to it, its reading time and the items of its table of contents.
  */
 import type { MarkdownHeading } from "astro";
-import { topPagePath } from "../../components/site/site-nav";
-import { translate, type UiKey } from "../../i18n/ui";
-import { formatJstDate } from "../jst-date";
+import type { UiKey } from "../../i18n/ui";
 import { type BlogFrontmatter, blogSchema } from "./blog-schema";
 import {
   type BlogTag,
@@ -36,11 +33,9 @@ export function blogTagPagePaths() {
 
 /** Texts of a page of blog posts. */
 export interface BlogListText {
-  /** Path of the page after `~`, such as `~/blog` or `~/blog/tags/tech`. */
-  label: string;
   /** Key of the name of the page in `<title>`. */
   title: UiKey;
-  /** Key of the heading (`h1`) of the page. */
+  /** Key of the name of the page in its heading, hidden from the eyes. */
   subtitle: UiKey;
   /** Key of the text shown when the page has no posts. */
   noPosts: UiKey;
@@ -53,7 +48,6 @@ export interface BlogListText {
 export function blogListText(tag: BlogTag | undefined): BlogListText {
   if (tag === undefined) {
     return {
-      label: "~/blog",
       title: "nav.blog",
       subtitle: "blog.index.subtitle",
       noPosts: "latest.blog.noPosts",
@@ -61,7 +55,6 @@ export function blogListText(tag: BlogTag | undefined): BlogListText {
   }
   const { subtitle, noPosts } = tagUiKeys(tag);
   return {
-    label: `~/blog/tags/${tagSlug(tag)}`,
     title: subtitle,
     subtitle,
     noPosts,
@@ -93,43 +86,6 @@ export function tagFilterLinks(current: BlogTag | undefined): TagFilterLink[] {
       href: tagPath(tag),
       current: tag === current,
     })),
-  ];
-}
-
-/** One element of the breadcrumb of a page of blog posts. */
-export interface BlogCrumb {
-  /** Text of the element, such as `~` or `blog`. */
-  text: string;
-  /** Link target; undefined for the current page and for `tags` and a year, which have no page. */
-  href?: string;
-  /** Name of the link, when its text does not name it: the name of `~` in Japanese. */
-  label?: string;
-}
-
-/** The element `~`, a link to the top page of `ja` that is named "トップ". */
-function homeCrumb(): BlogCrumb {
-  return {
-    text: "~",
-    href: topPagePath("ja"),
-    label: translate("ja", "nav.top"),
-  };
-}
-
-/**
- * Returns the elements of the breadcrumb of the page of `tag`'s posts, or of `/blog/` when `tag`
- * is undefined: `~` (the top page of `ja`) and `blog` (a link to `/blog/` on a tag's page, the
- * current page on `/blog/`), and on a tag's page `tags` (no link) and the tag's slug as the
- * current page. The last element is always the current page and has no `href`.
- */
-export function blogCrumbs(tag: BlogTag | undefined): BlogCrumb[] {
-  if (tag === undefined) {
-    return [homeCrumb(), { text: "blog" }];
-  }
-  return [
-    homeCrumb(),
-    { text: "blog", href: BLOG_INDEX_PATH },
-    { text: "tags" },
-    { text: tagSlug(tag) },
   ];
 }
 
@@ -175,35 +131,6 @@ export function blogPostPaths<
     params: { slug: post.data.slug },
     props: { post, ...adjacentPosts(posts, post.data.slug) },
   }));
-}
-
-/**
- * Returns the elements of the breadcrumb `~ / blog / <year> / <file>` of the page of the post
- * with `slug` and `date`: `~` (the top page of `ja`), `blog` (a link to `/blog/`), the year
- * (no link, because no page lists a year) and the file name, the slug and `.md`, as the current
- * page. The year is the year of `blogPostDate(date).text`, the date in Japan time, so it matches
- * the date shown on the page even when the year in UTC is a different one.
- */
-export function blogPostBreadcrumb(slug: string, date: Date): BlogCrumb[] {
-  return [
-    homeCrumb(),
-    { text: "blog", href: BLOG_INDEX_PATH },
-    { text: formatJstDate(date).slice(0, 4) },
-    { text: `${slug}.md` },
-  ];
-}
-
-/** A post's date for its page: the text shown and the value of `<time datetime>`. */
-export interface BlogPostDate {
-  /** `date` in Japan time as `YYYY.MM.DD`, the same as the post cards. */
-  text: string;
-  /** `date` in UTC as an ISO 8601 string, such as `2026-01-01T00:00:00.000Z`. */
-  dateTime: string;
-}
-
-/** Returns the text and the `datetime` value of `date` for the page of a post. */
-export function blogPostDate(date: Date): BlogPostDate {
-  return { text: formatJstDate(date), dateTime: date.toISOString() };
 }
 
 /** Characters of Japanese text that are read in a minute. */

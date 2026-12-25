@@ -1,11 +1,10 @@
 /**
- * Accessibility audit of the built site: `bun run a11y [--port N] [--widths 1440,390]
- * [--themes light,dark] [path...]`. Run `bun run build` first (`LINA_DEV_PAGES=1` also builds the
- * posts and the dev pages).
+ * Accessibility audit of the built site: `bun run a11y [--port N] [--widths 1440,390] [path...]`. Run
+ * `bun run build` first (`LINA_DEV_PAGES=1` also builds the posts and the dev pages).
  *
  * It serves the build with `astro preview` and opens every page of it, or the given paths, at each
- * width and in each theme, with reduced motion. For each case it prints one JSON line:
- * `{path, width, theme, status, violations, undecided, checked, low}`.
+ * width, with reduced motion. For each case it prints one JSON line:
+ * `{path, width, status, violations, undecided, checked, low}`.
  * - `violations` are the axe results that fail the audit (`isFailing`), with up to 5 targets each.
  * - `undecided` is how many nodes axe's `color-contrast` rule could not decide, for example
  *   because a gradient, an image, a pseudo-element or another element is behind the text.
@@ -24,7 +23,6 @@ import { parseArgs } from "node:util";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium, type Page } from "playwright";
 import sharp from "sharp";
-import { THEME_STORAGE_KEY } from "../../src/lib/theme.ts";
 import {
   expectedStatus,
   isFailing,
@@ -59,11 +57,9 @@ const { values, positionals } = parseArgs({
   options: {
     port: { type: "string" },
     widths: { type: "string", default: "1440,390" },
-    themes: { type: "string", default: "light,dark" },
   },
 });
 const widths = values.widths.split(",").map(Number);
-const themes = values.themes.split(",");
 
 /** Returns a port nothing listens on. */
 function freePort(): Promise<number> {
@@ -203,31 +199,20 @@ function textBoxes(page: Page, selectors: string[]): Promise<TextBox[]> {
   }, selectors);
 }
 
-/** Audits one page at one width in one theme and returns the result line. */
+/** Audits one page at one width and returns the result line. */
 async function auditCase(
   browser: Awaited<ReturnType<typeof chromium.launch>>,
   base: string,
   path: string,
   width: number,
-  theme: string,
 ) {
   const context = await browser.newContext({
     viewport: { width, height: VIEWPORT_HEIGHT },
-    colorScheme: theme === "light" ? "light" : "dark",
     reducedMotion: "reduce",
     // The pages send a CSP, which blocks the style tag that hides the text for the pixel check.
     bypassCSP: true,
   });
   try {
-    // The pages take the theme from localStorage and ignore prefers-color-scheme.
-    await context.addInitScript(
-      ([key, saved]) => {
-        try {
-          localStorage.setItem(key, saved);
-        } catch {}
-      },
-      [THEME_STORAGE_KEY, theme],
-    );
     const page = await context.newPage();
     const response = await page.goto(`${base}${path}`, {
       waitUntil: "networkidle",
@@ -261,7 +246,7 @@ async function auditCase(
     const boxes = await textBoxes(page, selectors);
     await page.addStyleTag({
       content:
-        "*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; transition: none !important; animation: none !important; }",
+        "*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; text-shadow: none !important; transition: none !important; animation: none !important; }",
     });
     const shot = await page.screenshot({ fullPage: true });
     const { data, info } = await sharp(shot)
@@ -285,7 +270,6 @@ async function auditCase(
     return {
       path,
       width,
-      theme,
       status,
       violations,
       undecided: undecidedNodes.length,
@@ -327,16 +311,14 @@ try {
   browser = await chromium.launch({ headless: true });
   for (const path of paths) {
     for (const width of widths) {
-      for (const theme of themes) {
-        const result = await auditCase(browser, base, path, width, theme);
-        console.log(JSON.stringify(result));
-        if (
-          result.status !== expectedStatus(path) ||
-          result.violations.length > 0 ||
-          result.low.length > 0
-        )
-          exitCode = 1;
-      }
+      const result = await auditCase(browser, base, path, width);
+      console.log(JSON.stringify(result));
+      if (
+        result.status !== expectedStatus(path) ||
+        result.violations.length > 0 ||
+        result.low.length > 0
+      )
+        exitCode = 1;
     }
   }
   console.log(exitCode === 0 ? "a11y: ok" : "a11y: FAILED");

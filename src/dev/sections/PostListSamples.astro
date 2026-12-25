@@ -8,12 +8,10 @@ import { sampleListPosts } from "../samples";
   <h2>記事の一覧</h2>
   <div class="dev-stack">
     <PostRows
-      path="~/blog"
       posts={sampleListPosts}
       emptyText={translate("ja", "latest.blog.noPosts")}
     />
     <PostRows
-      path="~/blog/tags/tech"
       posts={[]}
       emptyText={translate("ja", "blog.tagPage.tech.noPosts")}
     />

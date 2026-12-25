@@ -175,18 +175,43 @@ describe("ページの枠", () => {
 
   it.each([
     ["html", "margin", "0"],
-    ["html", "width", "100%"],
     ["body", "margin", "0"],
-    ["body", "width", "100%"],
     ["html", "height", "100%"],
     ["body", "display", "flex"],
     ["body", "flex-direction", "column"],
     ["body", "min-height", "100%"],
     [".site-content", "flex-grow", "1"],
-    ["html", "--font-mono", "var(--font-mono-latin), var(--font-body)"],
-    ["html", "font-family", "var(--font-body)"],
-    ["html", "font-synthesis-weight", "none"],
+    ["html", "--font-mono", "var(--font-mono-latin), var(--font-sans)"],
+    ["html", "font-family", "var(--font-sans)"],
   ])("global.css は %s の %s を %s にする", (selector, property, value) => {
     expect(finalValue(GLOBAL, selector, property)).toBe(value);
+  });
+});
+
+describe("リンクとフォーカス", () => {
+  it("リンクの規則はすべて :where() の中にあり、部品の規則が常に勝つ", () => {
+    const links = GLOBAL.flatMap((rule) => rule.selectors).filter((selector) =>
+      /(?<![\w-])a(?![\w-])|\.link/.test(selector),
+    );
+    expect(links.length).toBeGreaterThan(0);
+    for (const selector of links) expect(selector).toMatch(/^:where\(.*\)$/);
+  });
+
+  it("リンクのホバーの色は、キーボードのフォーカスでも同じ規則で付く", () => {
+    const [state] = rulesFor(GLOBAL, ":where(a:hover, a:focus-visible)");
+    expect(valueIn(state, "color")).toMatch(/^var\(--[\w-]+\)$/);
+  });
+
+  it("文の中のリンクは、色だけに頼らず下線を引く", () => {
+    const [link] = rulesFor(GLOBAL, ":where(.link)");
+    expect(valueIn(link, "text-decoration")).toContain("underline");
+    const article = parseCss(read("markdown/article.css"));
+    const [body] = rulesFor(article, ".article-body a");
+    expect(valueIn(body, "text-decoration")).toContain("underline");
+  });
+
+  it("フォーカスの輪は :focus-visible に 2px のトークンの色で描く", () => {
+    const [ring] = rulesFor(GLOBAL, ":focus-visible");
+    expect(valueIn(ring, "outline")).toMatch(/^2px solid var\(--[\w-]+\)$/);
   });
 });

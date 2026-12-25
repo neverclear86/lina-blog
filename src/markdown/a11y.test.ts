@@ -1,11 +1,11 @@
 import { markdownToHtml } from "satteri";
 import { describe, expect, it } from "vitest";
-import { tableFocusable, taskItemLabel } from "./a11y.ts";
+import { tableScroll, taskItemLabel } from "./a11y.ts";
 
 async function render(markdown: string): Promise<string> {
   return (
     await markdownToHtml(markdown, {
-      hastPlugins: [taskItemLabel, tableFocusable],
+      hastPlugins: [taskItemLabel, tableScroll],
     })
   ).html;
 }
@@ -52,11 +52,14 @@ describe("taskItemLabel", () => {
   });
 });
 
-describe("tableFocusable", () => {
-  it("すべての table に tabindex=0 を付ける", async () => {
+describe("tableScroll", () => {
+  it("すべての table を、キーボードで横に送れるよう tabindex=0 の div で包む", async () => {
     const html = await render(
       "| a |\n| --- |\n| 1 |\n\n| b |\n| --- |\n| 2 |\n",
     );
-    expect(html.match(/<table tabindex="0">/g)).toHaveLength(2);
+    expect(
+      html.match(/<div class="table-scroll" tabindex="0"><table>/g),
+    ).toHaveLength(2);
+    expect(html.match(/<table\b/g)).toHaveLength(2);
   });
 });

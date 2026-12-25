@@ -19,8 +19,6 @@ import {
 const CROPS: Record<string, { width: number; height: number }> = {
   "lgtm-fullbody": { width: 1238, height: 3617 },
   "main-visual": { width: 1383, height: 3586 },
-  "lgtm-bastup": { width: 2566, height: 2059 },
-  hate: { width: 1470, height: 1947 },
 };
 
 const POSE_RATIO = 851 / 1500;
@@ -72,9 +70,9 @@ describe("alphaBounds", () => {
 });
 
 describe("AVATARS", () => {
-  it("4 枚で、名前が重ならない", () => {
-    expect(AVATARS).toHaveLength(4);
-    expect(new Set(AVATARS.map((avatar) => avatar.name)).size).toBe(4);
+  it("2 枚で、名前が重ならない", () => {
+    expect(AVATARS).toHaveLength(2);
+    expect(new Set(AVATARS.map((avatar) => avatar.name)).size).toBe(2);
     expect(AVATARS.map((avatar) => avatar.name).sort()).toEqual(
       Object.keys(CROPS).sort(),
     );
@@ -91,18 +89,6 @@ describe("AVATARS", () => {
       expect(pose.height).toBeLessThanOrEqual(2390);
       const crop = CROPS[pose.name];
       expect(crop.width / crop.height).toBeLessThan(POSE_RATIO);
-    }
-  });
-
-  it("fill の縦横比が切り抜きと 0.2% 以内で一致する", () => {
-    const fills = AVATARS.filter((avatar) => avatar.fit === "fill");
-    expect(fills).toHaveLength(2);
-    for (const avatar of fills) {
-      const crop = CROPS[avatar.name];
-      const ratio = avatar.width / avatar.height;
-      expect(Math.abs(ratio / (crop.width / crop.height) - 1)).toBeLessThan(
-        0.002,
-      );
     }
   });
 });
@@ -177,17 +163,19 @@ describe("buildAvatar", () => {
   });
 
   it("出力は可逆の WebP（最初のチャンクが VP8L）", async () => {
-    expect(firstChunk(await buildAvatar(source, spec("hate")))).toBe("VP8L");
+    expect(firstChunk(await buildAvatar(source, spec("lgtm-fullbody")))).toBe(
+      "VP8L",
+    );
   });
 
   it("全部透明な原本は例外にする", async () => {
-    await expect(buildAvatar(empty, spec("hate"))).rejects.toThrow(
+    await expect(buildAvatar(empty, spec("lgtm-fullbody"))).rejects.toThrow(
       "fully transparent",
     );
   });
 });
 
-describe("src/assets の 4 枚", () => {
+describe("src/assets の 2 枚", () => {
   for (const avatar of AVATARS) {
     const file = fileURLToPath(
       new URL(`../../src/assets/${avatar.name}.webp`, import.meta.url),

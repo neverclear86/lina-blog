@@ -4,7 +4,7 @@
 
 ## 見出しと段落
 
-段落の間は空行で区切る。本文の中の[リンク](https://ikili.pro/)には下線が付き、`inline code` は地と枠で区別し、**太字**にはマーカーが引かれる。
+段落の間は空行で区切る。本文の中の[リンク](https://ikili.pro/)には下線が付き、`inline code` は地の色で区別し、**太字**は太さだけで区別する。
 
 長い URL も本文の幅で折り返す: https://example.com/?token=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 
@@ -16,7 +16,7 @@ h3 は節の中の区切りに使う。
 
 #### さらに小さい見出し（h4）
 
-h4 は本文と同じ大きさで、太さで区別する。
+h4 は本文より少しだけ大きく、書体と太さで区別する。
 
 ## リスト
 
@@ -63,7 +63,7 @@ h4 は本文と同じ大きさで、太さで区別する。
 
 ## アコーディオン
 
-`<details>` と `<summary>` を書くと、開閉できる窓になる。
+`<details>` と `<summary>` を書くと、開閉できる行になる。
 
 <details>
 <summary>閉じた例（<code>code</code> と <strong>太字</strong> を含む要約）</summary>
@@ -101,7 +101,7 @@ bun run build
 
 注記は、本文から少し離れた一言に使う。
 
-長い URL も窓の幅で折り返す: https://example.com/?token=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+長い URL も箱の幅で折り返す: https://example.com/?token=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 
 </aside>
 
@@ -112,20 +112,6 @@ bun run build
 2 つ目の段落は、上に少し間が空く。
 
 - 箇条書きも書ける
-
-</aside>
-
-`face` を足すと、窓の左に考えこむ顔が出る。
-
-<aside class="note face">
-
-ここ、だれも読まないと思うけど一応書いておく。
-
-</aside>
-
-<aside class="warning face">
-
-警告にも顔を付けられる。文が長いときは、窓が文の高さに合わせて伸びる。長い文の例として、本文の幅で 2 行以上に折り返す長さの文をここに置く。
 
 </aside>
 
@@ -146,9 +132,16 @@ bun run build
 | --- | --- | --- | --- | :-: | --: | --- |
 | `processor` | Markdown の処理系 | Sätteri | `MarkdownProcessor` | いいえ | 7.0 | 長い説明の文をここに置いて、列の幅が広がることを確かめる |
 
-## コードブロックの題の帯
+長い URL や名前は、セルの中で折り返す。
 
-言語の後ろに `:` とファイル名を書くと、コードブロックの題の帯にファイル名が出る。
+| 名前 | 説明 |
+| --- | --- |
+| `A_VERY_LONG_ENVIRONMENT_VARIABLE_NAME_WITHOUT_ANY_BREAK` | 隣の列に重ならない |
+| https://example.com/reference/cli/docker/compose/up/very-long-path/ | 同じく重ならない |
+
+## コードブロックのファイル名
+
+言語の後ろに `:` とファイル名を書くと、コードの上にファイル名が出る。
 
 ```ts:src/hello.ts
 export function hello(name: string): string {
@@ -163,13 +156,13 @@ dist/
 node_modules/
 ```
 
-ファイル名を書かないコードブロックの題の帯には、書いた言語が出る。
+ファイル名を書かないと、コードだけが出る。言語の名前は出ない。
 
 ```sh
 bun run build
 ```
 
-ファイル名が長いときは、題の帯の中で折り返す。
+長いファイル名は折り返す。
 
 ```ts:src/components/articles/very-long-directory-name/another-long-directory-name/hello-world-example.ts
 export const hello = "world";
@@ -210,6 +203,13 @@ export function greet(name: string, times = 3): string {
 
 ```sh
 bun run build # ビルドする
+```
+
+1 行目が長いときは、横に送るとコピーのボタンの下から末尾が出る。
+
+```sh
+LINA_DEV_PAGES=1 bun run build && bun run a11y --widths 1440,390 /blog/ /dev/markdown/ /dev/components/ # 最後まで読める
+echo done
 ```
 
 言語を指定しないブロックと、一覧に無い言語のブロックは単色で出る。

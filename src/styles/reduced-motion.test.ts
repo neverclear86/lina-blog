@@ -75,7 +75,7 @@ describe("transition と prefers-reduced-motion", () => {
       (path) =>
         (path.endsWith(".astro") || path.endsWith(".css")) && !isStage(path),
     );
-    expect(files).toContain("styles/window.css");
+    expect(files).toContain("styles/global.css");
     expect(files).toContain("layouts/Layout.astro");
     const sources = files.map((path) => ({
       path,

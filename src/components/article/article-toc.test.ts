@@ -1,68 +1,53 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import {
-  cssOfAstro,
-  hasCondition,
-  parseCss,
-  rulesFor,
-  valueIn,
-} from "../../test/css-source";
+import { cssOfAstro, parseCss, rulesFor, valueIn } from "../../test/css-source";
 
-const RULES = parseCss(
-  cssOfAstro(
-    readFileSync(new URL("./ArticleToc.astro", import.meta.url), "utf8"),
-  ),
+const TOC = readFileSync(
+  new URL("./ArticleToc.astro", import.meta.url),
+  "utf8",
 );
-
-const REDUCE = "@media (prefers-reduced-motion: reduce)";
+const RULES = parseCss(cssOfAstro(TOC));
 
 /** A color written as one token, such as `var(--text)`. */
 const TOKEN = /^var\(--[\w-]+\)$/;
 
-describe("ArticleToc の窓の今の項目", () => {
-  it("文字と四角の色はトークンで指し、ホバーとフォーカスでも文字の色を保つ", () => {
-    const [text] = rulesFor(RULES, ".panel .toc a[aria-current]");
-    expect(valueIn(text, "color")).toMatch(TOKEN);
-    expect(text.selectors).toContain(
-      ".panel .toc a[aria-current]:is(:hover, :focus-visible)",
-    );
-    const [square] = rulesFor(RULES, ".panel .toc a[aria-current]::before");
-    expect(valueIn(square, "background")).toMatch(TOKEN);
+describe("ArticleToc のマークアップ", () => {
+  it("どちらの形も、名前の付いた nav に #<slug> へのリンクを並べる", () => {
+    expect(TOC.match(/<nav\b[^>]*aria-label=\{label\}/g)).toHaveLength(2);
+    expect(TOC.match(/href=\{`#\$\{item\.slug\}`\}/g)).toHaveLength(2);
+  });
 
-    // The other hover and focus colors have the same specificity, so the kept color comes last.
+  it("sheet は閉じた details で、script が無くても開ける", () => {
+    expect(TOC).toMatch(
+      /<details class="sheet">\s*<summary>\{label\}<\/summary>/,
+    );
+  });
+});
+
+describe("ArticleToc の今の項目", () => {
+  it("文字と左の棒の色はトークンで指し、ホバーとフォーカスでも文字の色を保つ", () => {
+    const [current] = rulesFor(RULES, ".side a[aria-current]");
+    expect(valueIn(current, "color")).toMatch(TOKEN);
+    expect(valueIn(current, "box-shadow")).toMatch(
+      /^inset \d+px 0 0 var\(--[\w-]+\)$/,
+    );
+
+    // The hover and focus color has the same specificity, so the kept color comes last.
     const others = RULES.filter(
       (rule) =>
-        rule !== text &&
         valueIn(rule, "color") !== undefined &&
         rule.selectors.some((selector) =>
           selector.includes(":is(:hover, :focus-visible)"),
         ),
     );
-    expect(others.length).toBeGreaterThan(0);
-    for (const other of others) {
-      expect(RULES.indexOf(other), other.selectors.join()).toBeLessThan(
-        RULES.indexOf(text),
-      );
-    }
+    expect(others.map((rule) => rule.selectors)).toEqual([
+      [".toc a:is(:hover, :focus-visible)"],
+    ]);
+    expect(RULES.indexOf(others[0])).toBeLessThan(RULES.indexOf(current));
   });
 
-  it("transition のある規則のセレクタは、それより後ろの reduce の中でそれぞれ transition: none になる", () => {
-    const moving = RULES.filter(
-      (rule) =>
-        !hasCondition(rule, REDUCE) &&
-        valueIn(rule, "transition") !== undefined,
-    );
-    expect(moving.length).toBeGreaterThan(0);
-    for (const rule of moving) {
-      for (const selector of rule.selectors) {
-        const stops = rulesFor(RULES, selector).filter(
-          (r) =>
-            hasCondition(r, REDUCE) &&
-            RULES.indexOf(r) > RULES.indexOf(rule) &&
-            valueIn(r, "transition") === "none",
-        );
-        expect(stops, selector).toHaveLength(1);
-      }
-    }
+  it("フォーカスの輪は、スクロールする列に切られないよう項目の内側に描く", () => {
+    const [focus] = rulesFor(RULES, ".toc a:focus-visible");
+    expect(valueIn(focus, "outline-offset")).toMatch(/^-/);
   });
 });

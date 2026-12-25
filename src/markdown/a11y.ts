@@ -53,19 +53,23 @@ export const taskItemLabel = defineHastPlugin({
 });
 
 /**
- * Hast plugin that makes every table reachable with the keyboard.
+ * Hast plugin that wraps every table in `<div class="table-scroll" tabindex="0">`.
  *
- * A table scrolls sideways when it is wider than the article (`display: block` and
- * `overflow-x: auto` in `src/markdown/article.css`), and a scrolling region that cannot
- * take focus cannot be scrolled with the keyboard. Every `table` gets `tabindex="0"`, whether or
- * not it scrolls at the width of the viewer.
+ * The wrapper scrolls sideways when the table is wider than the article (`src/markdown/article.css`),
+ * and a scrolling region that cannot take focus cannot be scrolled with the keyboard. It has the
+ * `tabindex` whether or not the table scrolls at the width of the viewer.
  */
-export const tableFocusable = defineHastPlugin({
-  name: "table-focusable",
+export const tableScroll = defineHastPlugin({
+  name: "table-scroll",
   element: {
     filter: ["table"],
     visit(node, ctx) {
-      ctx.setProperty(node, "tabIndex", 0);
+      ctx.wrapNode(node, {
+        type: "element",
+        tagName: "div",
+        properties: { className: ["table-scroll"], tabIndex: 0 },
+        children: [],
+      });
     },
   },
 });

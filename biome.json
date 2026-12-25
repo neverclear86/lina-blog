@@ -15,6 +15,7 @@
       "!!public/favicon",
       "!!src/assets/icon",
       "!!src/assets/name-logo",
+      "!!src/assets/topo.svg",
       "!!src/content/published.json"
     ]
   },

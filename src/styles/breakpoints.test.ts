@@ -10,7 +10,7 @@ const SRC = new URL("../", import.meta.url);
  * wide side of a width N is `min-width: N` and the narrow side is `max-width: N-1`, so the
  * viewport of exactly N px is on the wide side. The stage of the top page has its own (`isStage`).
  */
-const BREAKPOINTS = [768, 900, 1024, 1280];
+const BREAKPOINTS = [768, 1024];
 
 /** Returns the `(min-width: …)` and `(max-width: …)` features in `text`, in source order. */
 function widthFeatures(text: string): RegExpExecArray[] {
@@ -85,7 +85,7 @@ describe("ブレークポイントの境界", () => {
   it("src の sizes と matchMedia の幅も同じ書き方で、<style> の外にある", () => {
     const paths = sourcesEndingWith(".astro", ".ts");
     expect(paths).toContain("components/article/article-reading.ts");
-    expect(paths).toContain("components/article/ArticleEnd.astro");
+    expect(paths).toContain("components/site/SiteHeader.astro");
     const outside = paths.map((path) => ({
       path,
       text: readFileSync(new URL(path, SRC), "utf8").replace(
@@ -119,24 +119,24 @@ describe("ブレークポイントの境界", () => {
     expect(widths).toEqual(BREAKPOINTS);
   });
 
-  it("900px ちょうどは広い側で、901px や 767.98px や em は一覧の外になる", () => {
+  it("1024px ちょうどは広い側で、1025px や 767.98px や em は一覧の外になる", () => {
     expect(
-      offBreakpoints("(min-width: 900px) and (max-width: 1279px)"),
+      offBreakpoints("(min-width: 768px) and (max-width: 1023px)"),
     ).toEqual([]);
-    expect(offBreakpoints("( max-width:899px )")).toEqual([]);
-    expect(offBreakpoints("(min-width: 901px)")).toEqual([
-      "(min-width: 901px)",
+    expect(offBreakpoints("( max-width:1023px )")).toEqual([]);
+    expect(offBreakpoints("(min-width: 1025px)")).toEqual([
+      "(min-width: 1025px)",
     ]);
-    expect(offBreakpoints("(max-width: 900px)")).toEqual([
-      "(max-width: 900px)",
+    expect(offBreakpoints("(max-width: 1024px)")).toEqual([
+      "(max-width: 1024px)",
     ]);
     expect(offBreakpoints("(max-width: 767.98px)")).toEqual([
       "(max-width: 767.98px)",
     ]);
     expect(offBreakpoints("(min-width: 48em)")).toEqual(["(min-width: 48em)"]);
-    expect(offBreakpoints("(min-width: 899px)")).toEqual([
-      "(min-width: 899px)",
+    expect(offBreakpoints("(min-width: 1023px)")).toEqual([
+      "(min-width: 1023px)",
     ]);
-    expect(offBreakpoints("(max-width: 899px) 128px, 374px")).toEqual([]);
+    expect(offBreakpoints("(max-width: 1023px) 128px, 374px")).toEqual([]);
   });
 });
