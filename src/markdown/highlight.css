@@ -1,57 +1,52 @@
-/* Code blocks: the window that src/markdown/code-filename.ts puts around each of them
-   (`figure.code-window`, with the title in a `figcaption` above the `pre`) and the `pre.shiki`
-   that src/markdown/highlight.ts renders. Tokens carry role classes (`hl-keyword` and so on)
-   and diff lines carry `diff-add` or `diff-del`. The window is on `--code`, which follows the
-   site theme, and the text colors and the line under the title are the `--code-*` properties in
-   src/styles/tokens.css, which are the same in both themes. The type of the title and the code
-   is 11px and 12.5px, and 12px and 14px from 768px. It also styles the copy button that the
-   script of src/components/article/ArticleBody.astro puts last in a window. The live region
-   that reads out its result is hidden by `.sr-only` of src/styles/sr-only.css. */
+/*
+ * Code blocks: the `figure.code-block` that src/markdown/code-filename.ts puts around each of them,
+ * with the name of its file, if it has one, in a `figcaption` above the `pre`, and the `pre.shiki` that
+ * src/markdown/highlight.ts renders. Tokens carry role classes (`hl-keyword` and so on) and diff lines
+ * carry `diff-add` or `diff-del`. Their colors are the `--code-*` tokens. The copy button, which the
+ * script of src/components/article/ArticleBody.astro puts last in a block, is at the top right: beside
+ * the name of the file, or over the end of the first line of the code when there is none. That line has
+ * a padding of the width of the button, so its end can be scrolled out from under the button.
+ */
 
-figure.code-window {
-  margin: 0 0 1.4em;
-  overflow: hidden;
-  border: 1px solid var(--line2);
-  border-radius: 6px;
-  background: var(--code);
+figure.code-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  background: var(--panel);
+  clip-path: var(--cut);
   color: var(--code-fg);
 }
 
-figure.code-window > figcaption {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--code-line);
-  color: var(--code-comment);
+figure.code-block > figcaption {
+  align-self: center;
+  padding: 12px 0 12px 18px;
+  color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 16px;
+  font-size: 13px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
+  text-autospace: no-autospace;
+}
+
+figure.code-block > pre {
+  grid-area: 1 / 1 / 2 / -1;
+}
+
+figure.code-block > figcaption + pre {
+  grid-row: 2;
+  border-top: 1px solid var(--line);
 }
 
 pre.shiki {
   margin: 0;
-  padding: 14px 14px 14px 6px;
+  padding: 16px 18px 18px 10px;
   overflow-x: auto;
   color: var(--code-fg);
   font-family: var(--font-mono);
-  font-size: 12.5px;
-  line-height: 1.9;
+  font-size: 14px;
+  line-height: 1.8;
   tab-size: 2;
-}
-
-@media (min-width: 768px) {
-  figure.code-window {
-    margin-bottom: 1.6em;
-  }
-
-  figure.code-window > figcaption {
-    padding: 8px 14px;
-    font-size: 12px;
-  }
-
-  pre.shiki {
-    padding: 18px 20px 18px 12px;
-    font-size: 14px;
-  }
+  text-autospace: no-autospace;
 }
 
 pre.shiki:focus-visible {
@@ -70,6 +65,10 @@ pre.shiki .line {
   box-sizing: border-box;
   min-width: 100%;
   padding-inline-start: 8px;
+}
+
+figure.code-block > pre:first-child .line:first-child {
+  padding-inline-end: 44px;
 }
 
 pre.shiki .hl-comment {
@@ -110,53 +109,41 @@ pre.shiki .diff-del {
   box-shadow: inset 3px 0 0 var(--code-del-bar);
 }
 
-/* The copy button. The title spans both columns, so the line under it is unbroken. */
-figure.code-window:has(> .code-copy) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-figure.code-window:has(> .code-copy) > figcaption {
-  display: flex;
-  grid-column: 1 / -1;
-  grid-row: 1;
-  align-items: center;
-  padding-inline-end: 84px;
-}
-
-figure.code-window:has(> .code-copy) > pre {
-  grid-column: 1 / -1;
-  grid-row: 2;
-}
-
+/*
+ * The button is 44px and reaches the right edge of the block. Its ground covers the code only on the
+ * height of the first line.
+ */
 .code-copy {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: center;
+  z-index: 1;
+  grid-area: 1 / 2;
+  display: grid;
+  place-items: center;
   box-sizing: border-box;
-  width: 64px;
-  height: 32px;
-  margin: 8px 12px 8px 0;
-  padding: 0 10px;
-  border: 1px solid var(--code-line2);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--code-comment);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1;
+  width: 54px;
+  height: 44px;
+  margin: 6px 0 0;
+  padding: 0 10px 0 0;
+  border: 0;
+  background: linear-gradient(var(--panel) 0 0) center / 100% 26px no-repeat;
+  color: var(--muted);
   cursor: pointer;
 }
 
-.code-copy:hover,
-.code-copy:focus-visible {
-  border-color: var(--code-keyword);
-  color: var(--code-fg);
+figcaption ~ .code-copy {
+  margin-block: 4px;
+}
+
+.code-copy svg {
+  width: 20px;
+  height: 20px;
+}
+
+.code-copy:is(:hover, :focus-visible) {
+  color: var(--text);
 }
 
 .code-copy:focus-visible {
-  outline: 2px solid var(--keyword);
-  outline-offset: 2px;
+  outline-offset: -4px;
 }
 
 .code-copy[data-state="copied"] {
@@ -168,11 +155,16 @@ figure.code-window:has(> .code-copy) > pre {
 }
 
 @media (min-width: 768px) {
-  figure.code-window:has(> .code-copy) > figcaption {
-    padding-inline-end: 86px;
+  figure.code-block > figcaption {
+    padding-left: 20px;
   }
 
-  .code-copy {
-    margin-right: 14px;
+  pre.shiki {
+    padding: 18px 20px 20px 12px;
+    font-size: 15px;
+  }
+
+  pre:first-child ~ .code-copy {
+    margin-top: 9px;
   }
 }

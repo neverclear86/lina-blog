@@ -3,9 +3,8 @@
  * The link at the top of every page of `Layout.astro` that jumps to the page's `<main id="main">`.
  * It is the first element of `<body>`, so the first Tab reaches it. Until it has the focus it is
  * visually hidden by `.sr-only-focusable` (`src/styles/sr-only.css`), a 1px clipped box and not
- * `display: none`, so it stays focusable; with the focus it is a `.btn .btn-acc`
- * (`src/styles/controls.css`) fixed 8px from the top and 16px from the left of the viewport,
- * above the site header. It looks the same at every width and under `prefers-reduced-motion`,
+ * `display: none`, so it stays focusable; with the focus it is a `--keyword` button fixed 8px
+ * from the top and 16px from the left of the viewport, above the site header. It looks the same at every width and under `prefers-reduced-motion`,
  * because it has no motion. `.is-focus` shows that state without the keyboard, for the sample
  * in `src/dev/sections/SkipLinkSamples.astro`.
  */
@@ -22,9 +21,7 @@ interface Props {
 const { lang, class: className } = Astro.props;
 ---
 
-<a
-  class:list={["skip-link", "btn", "btn-acc", "sr-only-focusable", className]}
-  href="#main"
+<a class:list={["skip-link", "sr-only-focusable", className]} href="#main"
   >{translate(lang, "nav.skip")}</a
 >
 
@@ -34,6 +31,13 @@ const { lang, class: className } = Astro.props;
   top: 8px;
   left: 16px;
   z-index: 60;
+  padding: 12px 20px;
+  background: var(--keyword);
+  clip-path: var(--cut-s);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
   white-space: nowrap;
 }
 </style>

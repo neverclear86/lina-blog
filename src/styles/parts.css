@@ -1,0 +1,76 @@
+/*
+ * The two shapes that both the components and the articles use, imported by
+ * `src/layouts/Layout.astro` after `global.css`.
+ *
+ * `.slant-chip` is a small `--ivory` label with a slanted right end, for the tags of a post and for
+ * `PR`. As a link it turns `--keyword` while it is hovered or has the keyboard focus. Its clip-path
+ * would cut an outline off, so the outline of the focus is inside it.
+ *
+ * An accordion is a `<details>` between two lines, with a `--keyword` plus at the right end of its
+ * `<summary>`, a minus while it is open: the one that an article writes as raw HTML, and the table of
+ * contents of the narrow pages (`ArticleToc.astro`). The selectors have no specificity, so the rules
+ * of the two win whatever the order of the stylesheets.
+ */
+.slant-chip {
+  display: inline-block;
+  flex: none;
+  padding: 4px 15px 4px 10px;
+  background: var(--ivory);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+a.slant-chip:is(:hover, :focus-visible) {
+  background: var(--keyword);
+  color: var(--ink);
+}
+
+a.slant-chip:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: -4px;
+}
+
+:where(.article-body details, details.sheet) {
+  border-block: 1px solid var(--line);
+}
+
+:where(.article-body details, details.sheet) > summary {
+  position: relative;
+  padding-block: 14px;
+  padding-right: 40px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.7;
+  cursor: pointer;
+  list-style: none;
+}
+
+:where(.article-body details, details.sheet) > summary:hover {
+  color: var(--keyword);
+}
+
+:where(.article-body details, details.sheet) > summary::-webkit-details-marker {
+  display: none;
+}
+
+:where(.article-body details, details.sheet) > summary::after {
+  content: "";
+  position: absolute;
+  top: calc(14px + 0.85em - 7px);
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  background:
+    linear-gradient(var(--keyword) 0 0) center / 100% 2px no-repeat,
+    linear-gradient(var(--keyword) 0 0) center / 2px 100% no-repeat;
+}
+
+:where(.article-body details[open], details.sheet[open]) > summary::after {
+  background-size:
+    100% 2px,
+    0 0;
+}

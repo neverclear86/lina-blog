@@ -41,8 +41,8 @@ const LINKED = ["about", "blog", "watch", "mia", "contact"];
  *    the scripts and the fonts pass it. A phone shows the text before the stage, so there nothing
  *    of the stage is fetched before the first paint.
  *
- * It is a plain string, like `THEME_SCRIPT` in `src/lib/theme.ts`, so that `astro.config.mjs` can
- * compute its CSP hash from the same text that the page carries.
+ * It is a plain string, so that `astro.config.mjs` can compute its CSP hash from the same text that
+ * the page carries.
  *
  * @param version Version of the files under `public/stage/`, the query of their URLs.
  */

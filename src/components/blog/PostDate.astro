@@ -1,0 +1,59 @@
+---
+/**
+ * The date of a post in Japan time, `2026.01.01`. With `large` the month and the day come first, in
+ * large `--keyword` digits, and the year after them, as on the top page. The part around it can set
+ * `--date-size`, the size of the large digits, and `--keyword-text`, their color.
+ */
+import { formatJstDate } from "../../lib/jst-date";
+
+interface Props {
+  /** When the post was published. */
+  date: Date;
+  /** Whether the month and the day are large. */
+  large?: boolean;
+}
+
+const { date, large = false } = Astro.props;
+const text = formatJstDate(date);
+const [year, month, day] = text.split(".");
+---
+
+<time datetime={date.toISOString()}>
+  {large ? (
+    <>
+      <b>
+        {month}.{day}
+      </b>{" "}
+      {year}
+    </>
+  ) : (
+    text
+  )}
+</time>
+
+<style>
+time {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+b {
+  color: var(--keyword-text, var(--keyword));
+  font-size: var(--date-size, 34px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+@media (min-width: 768px) {
+  time {
+    font-size: 15px;
+  }
+
+  b {
+    font-size: var(--date-size, 42px);
+  }
+}
+</style>

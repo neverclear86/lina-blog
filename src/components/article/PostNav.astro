@@ -1,16 +1,10 @@
 ---
 /**
- * The links to the posts next to a post, at the end of its page: a `<nav>` of up to two
- * windows, `prev` (the post one step older) and `next` (the post one step newer). Each window
- * is a link to `/blog/<slug>/` with a label, `← prev` or `next →`, and the title of the post.
- * Nothing is rendered when neither is given. The name of the `<nav>` is in Japanese, as the posts.
- *
- * Below 768px the windows are in one column, `prev` first, with their text at the left. From
- * 768px they are in two columns: `prev` in the first and `next` in the second, with its text at
- * the right, and a window that is the only one stays in its own column. A long title wraps and
- * is never cut. In the light theme the title of the window that is hovered or has keyboard focus
- * is underlined by `.link-title` of `global.css`; in the dark theme it takes the keyword color
- * from the rule of `a:hover` there.
+ * The links to the posts next to a post, at the end of its page: a `<nav>` of up to two rows between
+ * lines, `←` for the post one step older (`prev`) and `→` for the post one step newer (`next`), each
+ * with the title of the post. Nothing is rendered when neither is given. What an arrow means is
+ * written for assistive technology. The texts are in Japanese, as the posts. A long title wraps and is
+ * never cut.
  */
 import { translate } from "../../i18n/ui";
 import type { BlogFrontmatter } from "../../lib/blog/blog-schema";
@@ -19,71 +13,56 @@ import type { BlogFrontmatter } from "../../lib/blog/blog-schema";
 type Post = { data: Pick<BlogFrontmatter, "title" | "slug"> };
 
 interface Props {
-  /** The post one step older, shown as `prev`. */
+  /** The post one step older. */
   prev?: Post | undefined;
-  /** The post one step newer, shown as `next`. */
+  /** The post one step newer. */
   next?: Post | undefined;
 }
 
 const { prev, next } = Astro.props;
+const rows = [
+  { post: prev, arrow: "←", label: translate("ja", "blog.postNav.prev") },
+  { post: next, arrow: "→", label: translate("ja", "blog.postNav.next") },
+];
 ---
 
 {(prev || next) && (
-  <nav class="post-nav" aria-label={translate("ja", "blog.postNav.label")}>
-    {prev && (
-      <a class="win item prev" href={`/blog/${prev.data.slug}/`}>
-        <span class="label" lang="en">
-          <span aria-hidden="true">←</span> prev
-        </span>
-        <strong class="title link-title">{prev.data.title}</strong>
-      </a>
-    )}
-    {next && (
-      <a class="win item next" href={`/blog/${next.data.slug}/`}>
-        <span class="label" lang="en">
-          next <span aria-hidden="true">→</span>
-        </span>
-        <strong class="title link-title">{next.data.title}</strong>
-      </a>
+  <nav aria-label={translate("ja", "blog.postNav.label")}>
+    {rows.map(
+      ({ post, arrow, label }) =>
+        post && (
+          <a href={`/blog/${post.data.slug}/`}>
+            <span class="arrow" aria-hidden="true">
+              {arrow}
+            </span>
+            <span class="sr-only">{label}</span>
+            <strong>{post.data.title}</strong>
+          </a>
+        ),
     )}
   </nav>
 )}
 
 <style>
-.post-nav {
+nav {
+  border-bottom: 1px solid var(--line);
+}
+a {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  margin-top: 12px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 17px;
+  border-top: 1px solid var(--line);
 }
-.item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  padding: 16px;
-  text-decoration: none;
+.arrow {
+  color: var(--keyword);
+  font: 800 18px / 1 var(--font-mono);
 }
-.title {
-  font-size: 15px;
-  line-height: 1.6;
+strong {
+  font-size: 16px;
+  line-height: 1.65;
   overflow-wrap: anywhere;
-}
-
-@media (min-width: 768px) {
-  .post-nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 20px;
-  }
-  .item {
-    padding: 18px 20px;
-  }
-  .prev {
-    grid-column: 1;
-  }
-  .next {
-    grid-column: 2;
-    text-align: right;
-  }
+  text-wrap: balance;
+  word-break: auto-phrase;
 }
 </style>

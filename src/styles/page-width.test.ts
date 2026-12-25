@@ -23,13 +23,10 @@ const cssOf = (path: string) =>
 /** The containers that put `page-width` on themselves: `[file under src/, class]`. */
 const CONTAINERS: [string, string][] = [
   ["components/site/SiteHeader.astro", "bar"],
-  ["components/site/SiteFooter.astro", "main"],
-  ["components/site/SiteFooter.astro", "band"],
-  ["components/site/SiteFooter.astro", "solo"],
+  ["components/site/SiteFooter.astro", "row"],
   ["components/site/PageHead.astro", "inner"],
   ["components/blog/BlogIndex.astro", "list"],
   ["pages/blog/[slug].astro", "body"],
-  ["pages/404.astro", "not-found"],
 ];
 
 /** The properties that the rule of a container must leave to `.page-width`. */
@@ -59,13 +56,9 @@ const declarationsOf = (rules: CssRule[]) =>
   );
 
 describe("ページの幅と左右の余白", () => {
-  it("--page-gutter は :root で 16px、768px から 20px、900px から 64px になる", () => {
-    const found = valuesOf(rulesFor(GLOBAL, ":root"), "--page-gutter");
-    expect(found).toEqual([
-      [[], "16px"],
-      [["@media (min-width: 768px)"], "20px"],
-      [["@media (min-width: 900px)"], "64px"],
-    ]);
+  it("--page-gutter は幅によらず 1 つの clamp() で、16px から 64px まで広がる", () => {
+    const found = valuesOf(rulesFor(GLOBAL, "html"), "--page-gutter");
+    expect(found).toEqual([[[], "clamp(16px, 4.4vw, 64px)"]]);
   });
 
   it(".page-width は余白を含めて最大 1440px にして中央に寄せ、左右の余白に --page-gutter を使う", () => {
@@ -91,28 +84,15 @@ describe("ページの幅と左右の余白", () => {
     },
   );
 
-  it.each([
-    ["components/site/SiteHeader.astro", ".menu-nav a", "0 var(--page-gutter)"],
-    [
-      "components/site/SiteHeader.astro",
-      ".menu-languages",
-      "8px calc(var(--page-gutter) - 12px)",
-    ],
-  ])(
-    "%s の %s は %s の左右に --page-gutter を使う",
-    (path, selector, padding) => {
-      const found = valuesOf(
-        rulesFor(parseCss(cssOf(path)), selector),
-        "padding",
-      ).map(([, value]) => value);
-      expect(found).toContain(padding);
-    },
-  );
-
-  it("SiteHeader.astro は --gutter を宣言も参照もしない", () => {
-    expect(source("components/site/SiteHeader.astro")).not.toMatch(
-      /--gutter\b/,
+  it("404 のページは PageHead に入れ、自分の幅と左右の余白を持たない", () => {
+    const page = source("pages/404.astro");
+    expect(page).toContain("<PageHead>");
+    const owned = declarationsOf(parseCss(cssOfAstro(page))).filter(
+      (declaration) =>
+        OWNED.includes(declaration.split(":")[0]) &&
+        declaration !== "margin: 0",
     );
+    expect(owned).toEqual([]);
   });
 
   it("舞台のほかでは、global.css だけが max-width: 1440px を宣言する", () => {

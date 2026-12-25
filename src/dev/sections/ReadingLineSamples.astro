@@ -1,0 +1,18 @@
+---
+import SiteHeader from "../../components/site/SiteHeader.astro";
+---
+
+<section id="reading-line" class="dev-section">
+  <h2>ヘッダーと、読んだ量の線</h2>
+  <div class="half"><SiteHeader lang="ja" readingProgress /></div>
+</section>
+
+<style>
+/* Half of a post, with the line shown without the script of the page of a post. */
+.half {
+  --reading-progress: 0.5;
+}
+.half :global(.reading-line) {
+  display: block;
+}
+</style>

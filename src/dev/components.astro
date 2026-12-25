@@ -1,69 +1,40 @@
 ---
 /**
- * The page at `/dev/components/`: samples of the plan A styles and the components.
- * `src/dev/sections/` has a file for each section, in the order they come here; the data they show
- * is in `src/dev/samples.ts`, and the classes that more than one section uses are in
- * `src/dev/layout.css`. `devPages()` in `src/dev/dev-pages.ts` serves it. The parts of the top page
- * (`src/components/home/`) are not here, because they work only on the stage with its own CSS
- * (`src/stage/stage.css`).
+ * The page at `/dev/components/`: samples of the components. `src/dev/sections/` has a file for each
+ * section, in the order they come here; the data they show is in `src/dev/samples.ts`, and the classes
+ * that more than one section uses are in `src/dev/layout.css`. `devPages()` in `src/dev/dev-pages.ts`
+ * serves it. The parts of the top page (`src/components/home/`) are not here, because they work only on
+ * the stage with its own CSS (`src/stage/stage.css`).
  */
 import Layout from "../layouts/Layout.astro";
-import AArticleEndSamples from "./sections/AArticleEndSamples.astro";
-import AArticleHeadSamples from "./sections/AArticleHeadSamples.astro";
-import AArticleTocSamples from "./sections/AArticleTocSamples.astro";
-import ABreadcrumbSamples from "./sections/ABreadcrumbSamples.astro";
-import AHeadingsSamples from "./sections/AHeadingsSamples.astro";
-import ALabelsSamples from "./sections/ALabelsSamples.astro";
-import APageHeadSamples from "./sections/APageHeadSamples.astro";
-import AReadingProgressSamples from "./sections/AReadingProgressSamples.astro";
-import AWindowSamples from "./sections/AWindowSamples.astro";
-import AWinTitleSamples from "./sections/AWinTitleSamples.astro";
-import EnglishSamples from "./sections/EnglishSamples.astro";
+import ArticleHeadSamples from "./sections/ArticleHeadSamples.astro";
+import ArticleShareSamples from "./sections/ArticleShareSamples.astro";
+import ArticleTocSamples from "./sections/ArticleTocSamples.astro";
 import ExternalNoteSamples from "./sections/ExternalNoteSamples.astro";
-import FaceIconSamples from "./sections/FaceIconSamples.astro";
-import NameLogoSamples from "./sections/NameLogoSamples.astro";
-import PlanAControlsSamples from "./sections/PlanAControlsSamples.astro";
+import PageHeadSamples from "./sections/PageHeadSamples.astro";
 import PostListSamples from "./sections/PostListSamples.astro";
 import PostNavSamples from "./sections/PostNavSamples.astro";
+import ReadingLineSamples from "./sections/ReadingLineSamples.astro";
 import SiteFooterSamples from "./sections/SiteFooterSamples.astro";
 import SkipLinkSamples from "./sections/SkipLinkSamples.astro";
 import SponsorNoticeSamples from "./sections/SponsorNoticeSamples.astro";
-import ThemeToggleSamples from "./sections/ThemeToggleSamples.astro";
 import "./layout.css";
 ---
 
 <Layout lang="ja">
-  <script is:inline slot="head">
-  const theme = new URLSearchParams(location.search).get("theme");
-  if (theme === "light" || theme === "dark") {
-    document.documentElement.dataset.theme = theme;
-  }
-  </script>
   <main id="main" tabindex="-1" class="page">
     <h1>部品の確認</h1>
-    <p><a href="?theme=light">ライト</a> / <a href="?theme=dark">ダーク</a></p>
-
-    <AWindowSamples />
-    <ALabelsSamples />
-    <AHeadingsSamples />
-    <APageHeadSamples />
-    <ABreadcrumbSamples />
-    <AArticleHeadSamples />
-    <AArticleTocSamples />
-    <AReadingProgressSamples />
-    <AArticleEndSamples />
-    <SkipLinkSamples />
-    <ThemeToggleSamples />
-    <ExternalNoteSamples />
-    <FaceIconSamples />
-    <NameLogoSamples />
+    <PageHeadSamples />
+    <ArticleHeadSamples />
+    <ArticleTocSamples />
+    <ReadingLineSamples />
+    <ArticleShareSamples />
     <PostListSamples />
-    <SponsorNoticeSamples />
     <PostNavSamples />
-    <PlanAControlsSamples />
-    <AWinTitleSamples />
-    <EnglishSamples />
+    <SponsorNoticeSamples />
     <SiteFooterSamples />
+    <SkipLinkSamples />
+    <ExternalNoteSamples />
   </main>
 </Layout>
 

@@ -1,56 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  type CopyLabels,
-  canCopy,
-  copyText,
-  parseCopyLabels,
-} from "./code-copy";
-
-const LABELS: CopyLabels = {
-  name: "コードをコピー",
-  idle: "copy",
-  done: "copied",
-  fail: "failed",
-  doneMessage: "コードをコピーしました",
-  failMessage: "コピーできませんでした",
-};
-
-describe("parseCopyLabels", () => {
-  it("文言の JSON を文言のオブジェクトに戻す", () => {
-    expect(parseCopyLabels(JSON.stringify(LABELS))).toEqual(LABELS);
-  });
-
-  it("値が無いときは undefined を返す", () => {
-    expect(parseCopyLabels(undefined)).toBeUndefined();
-  });
-
-  it("JSON でない文字列は undefined を返し、例外を投げない", () => {
-    expect(parseCopyLabels("{name:")).toBeUndefined();
-    expect(parseCopyLabels("")).toBeUndefined();
-  });
-
-  it.each(["null", "[]", '"copy"', "1"])(
-    "オブジェクトでない JSON %s は undefined を返す",
-    (json) => {
-      expect(parseCopyLabels(json)).toBeUndefined();
-    },
-  );
-
-  it("文言のキーが 1 つ欠けると undefined を返す", () => {
-    for (const key of Object.keys(LABELS)) {
-      const { [key as keyof CopyLabels]: _removed, ...rest } = LABELS;
-      expect(parseCopyLabels(JSON.stringify(rest))).toBeUndefined();
-    }
-  });
-
-  it("文言の値が文字列でないと undefined を返す", () => {
-    for (const key of Object.keys(LABELS)) {
-      expect(
-        parseCopyLabels(JSON.stringify({ ...LABELS, [key]: 1 })),
-      ).toBeUndefined();
-    }
-  });
-});
+import { canCopy, copyText } from "./code-copy";
 
 describe("canCopy", () => {
   it("書き込みの関数があり、コードに文字があるときは true を返す", () => {

@@ -1,13 +1,13 @@
 /**
- * Link targets of the site: the navigation and the language switch of the site header
- * (`SiteHeader.astro`), the top page and its sections, and which section of a post the reader is in.
+ * Link targets of the site: the navigation of the site header (`SiteHeader.astro`), the language
+ * switch of the top page, the top page and its sections, and which section of a post the reader is in.
  */
 import { LOCALES, type Locale } from "../../i18n/locales";
 import { localizedPath } from "../../i18n/paths";
 
 /**
- * A section of the top page that the header or the footer links to, used as the fragment of the
- * link: the `id` of a `StageSection` in `src/components/home/`.
+ * A section of the top page that the header links to, used as the fragment of the link: the `id`
+ * of a `StageSection` in `src/components/home/`.
  */
 export type HomeSection = "about" | "watch" | "mia" | "contact";
 

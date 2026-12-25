@@ -9,6 +9,7 @@
  */
 import { type UiKey, ui } from "../i18n/ui.ts";
 import { ZENN_ARTICLES } from "../lib/blog/zenn-articles.ts";
+import { glyphsOf } from "../lib/glyphs.ts";
 import { PROFILE_LINKS } from "../lib/profile-links.ts";
 import { CHOSEN_VIDEOS } from "../lib/youtube/featured-videos.ts";
 import { en } from "./lines-en.ts";
@@ -21,22 +22,6 @@ const SHOWN =
 
 /** Texts written in the components of the top page, and the characters of any date or number. */
 const WRITTEN = "つくす りな みあ 日本語 © · × – ° … ↗ → ★ ￥";
-
-/** Japanese punctuation, hiragana and katakana, all of them, because the wording changes more often than the kanji. */
-const KANA = [
-  "、。・ー「」『』【】（）！？：；％＆／〜―",
-  ...Array.from({ length: 0x3097 - 0x3041 }, (_, i) =>
-    String.fromCodePoint(0x3041 + i),
-  ),
-  ...Array.from({ length: 0x30fb - 0x30a1 }, (_, i) =>
-    String.fromCodePoint(0x30a1 + i),
-  ),
-].join("");
-
-/** The printable characters of ASCII. */
-const ASCII = Array.from({ length: 95 }, (_, i) =>
-  String.fromCodePoint(32 + i),
-).join("");
 
 /** Returns every text of a script: `JSON.stringify` writes all but the functions, which are called here. */
 function scriptText(script: Script): string {
@@ -61,7 +46,7 @@ export function stageGlyphs(texts: readonly string[]): string[] {
       .filter((key) => SHOWN.test(key))
       .map((key) => dictionary[key]),
   );
-  const all = [
+  return glyphsOf([
     ...shown,
     ...[ja, en].map(scriptText),
     ...ZENN_ARTICLES.map((article) => article.title),
@@ -71,11 +56,6 @@ export function stageGlyphs(texts: readonly string[]): string[] {
       ...Object.values(note),
     ]),
     WRITTEN,
-    KANA,
-    ASCII,
     ...texts,
-  ].join("");
-  return [...new Set(all)]
-    .filter((character) => character > "\u001f" && character !== "\u200b")
-    .sort((a, b) => (a.codePointAt(0) ?? 0) - (b.codePointAt(0) ?? 0));
+  ]);
 }

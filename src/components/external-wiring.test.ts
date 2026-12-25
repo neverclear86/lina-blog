@@ -5,9 +5,9 @@ import { translate, type UiKey } from "../i18n/ui";
 
 /**
  * The components and pages that write an `<a>` to another site themselves, and how many such
- * links each has: every one takes `target` and `rel` from `externalLinkAttrs` and ends with an
+ * tags each has in its source: every one takes `target` and `rel` from `externalLinkAttrs` and ends with an
  * `ExternalNote`, or with a hidden text of its own that also says that it opens in a new tab, whose
- * key in `src/i18n/ui.ts` is listed. `SiteFooter.astro` takes them from `footerProfileLinks`
+ * key in `src/i18n/ui.ts` is listed. `SiteFooter.astro` takes them from `footerLinks`
  * instead.
  */
 const WIRED: readonly (readonly [
@@ -15,7 +15,8 @@ const WIRED: readonly (readonly [
   links: number,
   ownNotes: readonly UiKey[],
 ])[] = [
-  ["components/article/ArticleEnd.astro", 2, []],
+  ["components/article/ArticleHead.astro", 1, []],
+  ["components/article/ArticleShare.astro", 1, []],
   ["components/article/SponsorNotice.astro", 1, []],
   ["components/home/BlogSection.astro", 2, []],
   ["components/home/ContactSection.astro", 2, []],
@@ -60,13 +61,12 @@ describe("外部リンクの配線", () => {
     },
   );
 
-  it("SiteFooter は links の列と compact の <a> に target と rel を渡し、external のときだけ ExternalNote を置く", () => {
+  it("SiteFooter は <a> に target と rel を渡し、external のときだけ ExternalNote を置く", () => {
     const text = source("components/site/SiteFooter.astro");
-    expect(
-      text.match(/<a href=\{href\} target=\{target\} rel=\{rel\}>/g),
-    ).toHaveLength(2);
+    expect(text.match(/<a\s/g)).toHaveLength(1);
+    expect(text).toMatch(/<a href=\{href\} target=\{target\} rel=\{rel\}[\s>]/);
     expect(
       text.match(/\{external && <ExternalNote lang=\{lang\} \/>\}/g),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
   });
 });

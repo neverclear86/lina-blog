@@ -12,9 +12,9 @@ describe("translate", () => {
     expect(translate("en", "nav.skip")).toBe("Skip to main content");
   });
 
-  it("Twitter のラベルは日本語で Twitter(自称X)、英語で Twitter (self-proclaimed X) になる", () => {
-    expect(translate("ja", "social.twitter")).toBe("Twitter(自称X)");
-    expect(translate("en", "social.twitter")).toBe(
+  it("共有のボタンは Twitter を、日本語で Twitter(自称X)、英語で Twitter (self-proclaimed X) と呼ぶ", () => {
+    expect(translate("ja", "articleShare.twitter")).toContain("Twitter(自称X)");
+    expect(translate("en", "articleShare.twitter")).toContain(
       "Twitter (self-proclaimed X)",
     );
   });
@@ -65,13 +65,13 @@ describe("useTranslations", () => {
   it("日本語を指定すると、キーから日本語の文言を返す関数になる", () => {
     const t = useTranslations("ja");
     expect(t("nav.skip")).toBe("本文へ移動");
-    expect(t("nav.top")).toBe("トップ");
+    expect(t("nav.about")).toBe("プロフィール");
   });
 
   it("英語を指定すると、キーから英語の文言を返す関数になる", () => {
     const t = useTranslations("en");
     expect(t("nav.skip")).toBe("Skip to main content");
-    expect(t("nav.top")).toBe("Top");
+    expect(t("nav.about")).toBe("About");
   });
 
   it("言語ごとの関数を続けて作っても、それぞれの言語の文言を返す", () => {
@@ -92,11 +92,22 @@ describe("useTranslations", () => {
   });
 });
 
-describe("コードのコピーのボタン", () => {
-  it("コードのコピーのボタンの名前は日本語が「コードをコピー」で、英語は見える文字 copy を含む", () => {
+describe("記事のコピーのボタン", () => {
+  it("アイコンだけのボタンの名前は、日本語でも英語でも何をコピーするかを言う", () => {
     expect(translate("ja", "code.copy.name")).toBe("コードをコピー");
-    expect(translate("en", "code.copy.name").toLowerCase()).toContain(
-      translate("en", "code.copy.idle"),
+    expect(translate("en", "code.copy.name")).toBe("Copy code");
+    expect(translate("ja", "articleShare.copy")).toBe("リンクをコピー");
+    expect(translate("en", "articleShare.copy")).toBe("Copy link");
+  });
+
+  it("コピーできなかったときの文言は、代わりの方法を案内する", () => {
+    expect(translate("ja", "code.copy.fail")).toContain("手でコピー");
+    expect(translate("en", "code.copy.fail")).toContain("by hand");
+    expect(translate("ja", "articleShare.copyFail")).toContain(
+      "アドレスバーから",
+    );
+    expect(translate("en", "articleShare.copyFail")).toContain(
+      "from the address bar",
     );
   });
 });

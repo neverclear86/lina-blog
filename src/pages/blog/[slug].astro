@@ -1,45 +1,33 @@
 ---
 /**
- * The page of a blog post, `/blog/<slug>/`, in Japanese only. The head is `ArticleHead`: the
- * breadcrumb `~ / blog / <year> / <slug>.md`, the category chips (`tags`), the topic tags
- * (`topics`, none when the post has no topics), the `h1`, and the date, the reading time and the
- * author. Below it, `<Content />` in `ArticleBody` fills a column of at most 760px. From 1024px a
- * column of 240px, `.toc-col`, stands at its left. A post with `sponsor` has its PR notice
- * (`SponsorNotice`) between the head and the columns. `emoji` is not shown. At the end of the body
- * column, after `ArticleEnd`, `PostNav` holds the links to the posts one step older (`prev`) and
- * one step newer (`next`), which `getStaticPaths` gives as props.
+ * The page of a blog post, `/blog/<slug>/`, in Japanese only: the head (`ArticleHead`), the body in a
+ * column of at most 720px, and after it the buttons that share the post (`ArticleShare`) and the links
+ * to the posts one step older and newer (`PostNav`), which `getStaticPaths` gives as props. A post with
+ * `sponsor` has its PR notice (`SponsorNotice`) before the body. `emoji` and `topics` are not shown.
  *
- * From 1024px `.toc-col` holds the table of contents of the `h2` headings of the post in a window
- * (`ArticleToc`) that sticks below the site header; below 1024px the same items are
- * in a closed `<details>` before the body. The hidden `h2` of the footnotes is not an item. A post
- * without an `h2` of its own has no table of contents, and `.toc-col` stays empty so that the
- * body keeps its place.
+ * From 1024px the table of contents of the `h2` headings of the post (`ArticleToc`) is at the left of
+ * the body and sticks below the site header; below 1024px the same items are in a closed `<details>`
+ * before the body. The hidden `h2` of the footnotes is not an item. A post without an `h2` of its own
+ * has no table of contents, and its body starts at the left edge of the page, under the title.
  *
  * The script of the page (`article-reading`) sets `--reading-progress` on `<html>` while the
  * reader scrolls (0 until the top of `.article-body` reaches the bottom of the site header, 1 when
  * its bottom reaches the middle of the viewport, or at the bottom of the page when it cannot or
  * when it passes the middle before its top reaches the header), which the line under the site
- * header (`readingProgress` of `Layout`) and the bar under the window of the table of contents
- * (`ReadingProgress`) draw, and marks the item of the `h2` that the reader is in with
- * `aria-current="location"`. The line and the bar are hidden until it runs.
+ * header (`readingProgress` of `Layout`) draws, and marks the item of the `h2` that the reader is in
+ * with `aria-current="location"`. The line is hidden until it runs.
  *
- * A post that is on Nostr has the link `nostr ↗` to its article on njump (`nostrArticleUrl`) in
- * the head. The page has the compact footer.
- *
- * After the body, in the same column and before `PostNav`, `ArticleEnd` is the window of the end of
- * the post, with the buttons that share the post's address on Twitter (self-proclaimed X) and
- * Nostr and copy it.
+ * A post that is on Nostr has a link to its article on njump (`nostrArticleUrl`) in the head.
  */
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import { nostrPublishedSlugs } from "virtual:lina-published-slugs";
 import type { GetStaticPaths } from "astro";
 import ArticleBody from "../../components/article/ArticleBody.astro";
-import ArticleEnd from "../../components/article/ArticleEnd.astro";
 import ArticleHead from "../../components/article/ArticleHead.astro";
+import ArticleShare from "../../components/article/ArticleShare.astro";
 import ArticleToc from "../../components/article/ArticleToc.astro";
 import { blogPostUrl } from "../../components/article/article-share";
 import PostNav from "../../components/article/PostNav.astro";
-import ReadingProgress from "../../components/article/ReadingProgress.astro";
 import SponsorNotice from "../../components/article/SponsorNotice.astro";
 import { sponsorNotice } from "../../components/article/sponsor-notice";
 import Layout from "../../layouts/Layout.astro";
@@ -63,7 +51,7 @@ interface Props {
 }
 
 const { post, prev, next } = Astro.props;
-const { title, slug, date, tags, topics, sponsor, description } = post.data;
+const { title, slug, date, tags, sponsor, description } = post.data;
 const { Content, headings } = await render(post);
 const toc = blogPostToc(headings);
 const { site } = Astro;
@@ -85,45 +73,33 @@ const nostrUrl = isNostrPublished(slug, nostrPublishedSlugs)
   title={title}
   description={description}
   image={postOgImagePath(slug)}
-  footer="compact"
   readingProgress
 >
   <main id="main" tabindex="-1">
     <ArticleHead
       title={title}
-      slug={slug}
       date={date}
       tags={tags}
-      topics={topics}
       minutes={minutes}
       nostrUrl={nostrUrl}
       site={site}
     />
     <div class="body page-width">
-      {notice && (
-        <div class="sponsor">
-          <SponsorNotice notice={notice} />
+      {toc.length > 0 && (
+        <div class="toc-side">
+          <ArticleToc items={toc} lang="ja" variant="side" />
         </div>
       )}
-      <div class="cols">
-        <div class="toc-col">
-          {toc.length > 0 && (
-            <aside class="toc-side">
-              <ArticleToc items={toc} lang="ja" variant="window" />
-              <ReadingProgress variant="bar" hidden />
-            </aside>
-          )}
-        </div>
-        <div class="text">
-          {toc.length > 0 && (
-            <div class="toc-sheet">
-              <ArticleToc items={toc} lang="ja" variant="sheet" />
-            </div>
-          )}
-          <ArticleBody lang="ja"><Content /></ArticleBody>
-          <ArticleEnd title={title} url={url} />
-          <PostNav prev={prev} next={next} />
-        </div>
+      <div class="text">
+        {notice && <SponsorNotice notice={notice} />}
+        {toc.length > 0 && (
+          <div class="toc-sheet">
+            <ArticleToc items={toc} lang="ja" variant="sheet" />
+          </div>
+        )}
+        <ArticleBody lang="ja"><Content /></ArticleBody>
+        <ArticleShare title={title} url={url} />
+        <PostNav prev={prev} next={next} />
       </div>
     </div>
   </main>
@@ -131,62 +107,48 @@ const nostrUrl = isNostrPublished(slug, nostrPublishedSlugs)
 
 <style>
 .body {
-  padding-block: 24px 40px;
-}
-.sponsor {
-  max-width: 900px;
-  margin-bottom: 24px;
-}
-.toc-col {
-  display: none;
-}
-.toc-sheet {
-  margin-bottom: 24px;
+  padding-block: 20px 56px;
 }
 .text {
+  --gap: 24px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
   min-width: 0;
-  max-width: 760px;
+  max-width: 720px;
+}
+/* The PR notice and the table of contents under it share the line between them. */
+.text > :global(.sponsor-notice) + .toc-sheet {
+  margin-top: calc(-1 * var(--gap) - 1px);
+}
+.toc-side {
+  display: none;
 }
 
 @media (min-width: 768px) {
   .body {
-    padding-block: 56px 96px;
+    padding-block: 48px 96px;
   }
-  .sponsor {
-    margin-bottom: 48px;
-  }
-}
-
-@media (min-width: 900px) {
-  .body {
-    padding-block: 56px 96px;
+  .text {
+    --gap: 32px;
   }
 }
 
 @media (min-width: 1024px) {
-  .toc-col {
-    display: block;
-    flex: 0 0 240px;
-    align-self: stretch;
+  .body:has(.toc-side) {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 720px);
+    gap: clamp(48px, 5.6vw, 72px);
   }
-  /* Sticks `--header-h` and 27px below the top: 88px, as `design/AArticle.dc.html` does. */
   .toc-side {
     position: sticky;
-    top: calc(var(--header-h) + 27px);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    top: calc(var(--header-h) + 32px);
+    display: block;
+    align-self: start;
   }
   .toc-sheet {
     display: none;
-  }
-  .cols {
-    display: flex;
-    gap: 48px;
-    align-items: flex-start;
-  }
-  .text {
-    flex: 1 1 0;
   }
 }
 </style>

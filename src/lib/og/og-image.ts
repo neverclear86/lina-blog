@@ -7,13 +7,11 @@
  * Node, such as the build, and never from anything in `src/pages/`, which is prerendered in
  * workerd.
  *
- * The images are built from the elements of plan A (`design/Main.dc.html` and
- * `design/AArticle.dc.html`) in its dark theme only: the ink ground with the 48px grid, the
- * orange slanted band with its hatch strip, the category chip, the caption in JetBrains Mono and
- * the title in Zen Kaku Gothic New. The image of a sponsored post also has an ivory "PR" chip
- * and, under the title, a row with the label and the name of the sponsor. The logo is
- * `src/assets/name-logo/t3_full_for-dark.svg`, the brand kit's file as it is. An image has no
- * avatar.
+ * An image has an ink ground with a 48px grid, the orange slanted band with its hatch strip, the
+ * category chip, the caption in JetBrains Mono and the title in Zen Kaku Gothic New. The image of a
+ * sponsored post also has an ivory "PR" chip and, under the title, a row with the label and the name
+ * of the sponsor. The logo is `src/assets/name-logo/t3_full_for-dark.svg`, the brand kit's file as it
+ * is.
  */
 
 import { readFileSync } from "node:fs";
@@ -30,9 +28,9 @@ const OG_IMAGE_WIDTH = 1200;
 const OG_IMAGE_HEIGHT = 630;
 
 /**
- * Colors of the images: the values of `--bg`, `--grid`, `--text`, `--muted`, `--keyword` and
- * `--ink` in the dark theme of `src/styles/tokens.css`. Satori cannot read CSS variables, so
- * `og-image.test.ts` checks every value against that file.
+ * Colors of the images: the colors of the brand (`--ink`, `--ivory`, `--comment` and `--keyword` of
+ * `src/styles/tokens.css`), and a faint ivory for the grid. Satori cannot read CSS variables, so
+ * `og-image.test.ts` checks the values against that file.
  */
 export const OG_COLORS = {
   bg: "#17181b",

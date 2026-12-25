@@ -1,94 +1,46 @@
 ---
-import SectionTitle from "../components/site/SectionTitle.astro";
+/**
+ * The page of every address that does not exist, in both languages: Workers Static Assets answers with
+ * this one file whatever the language of the address was.
+ */
+import PageHead from "../components/site/PageHead.astro";
 import { translate } from "../i18n/ui";
 import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout lang="ja">
-  <main id="main" tabindex="-1" class="not-found page-width">
-    <SectionTitle
-      as="h1"
-      no="404"
-      label="not found"
-      path="~/404"
-      title={translate("ja", "notFound.subtitle")}
-    />
-    <div class="win card">
-      <p class="win-title">~/404</p>
-      <div class="body">
-        <p class="shell" aria-hidden="true">
-          <span class="prompt">$</span>{" "}cd ~/404<br>
-          <span class="error">cd: no such file or directory: ~/404</span>
-        </p>
-        <p>{translate("ja", "notFound.message")}</p>
-        <p lang="en">
-          {translate("en", "notFound.message")}{" "}<a href="/en/" hreflang="en"
-            >{translate("en", "notFound.topLink")}</a
-          >
-        </p>
-        <a class="btn btn-acc back" href="/ja/"
-          >{translate("ja", "notFound.back")}</a
+  <main id="main" tabindex="-1">
+    <PageHead>
+      <h1><b>404</b>{" "}{translate("ja", "notFound.message")}</h1>
+      <p><a class="link" href="/ja/">{translate("ja", "notFound.back")}</a></p>
+      <p lang="en">
+        {translate("en", "notFound.message")}{" "}
+        <a class="link" href="/en/" hreflang="en"
+          >{translate("en", "notFound.back")}</a
         >
-      </div>
-    </div>
+      </p>
+    </PageHead>
   </main>
 </Layout>
 
 <style>
-.not-found {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  padding-block: 48px 88px;
-}
-
-@media (min-width: 768px) {
-  .not-found {
-    gap: 44px;
-    padding-block: 100px;
-  }
-}
-
-.card {
-  width: 100%;
-  max-width: 720px;
-}
-
-.body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 26px 24px;
-}
-
-.body p {
+h1 {
   margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(22px, 2.5vw, 32px);
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+b {
+  display: block;
+  font-size: clamp(72px, 8.1vw, 104px);
+  line-height: 1.1;
+}
+
+p {
+  margin: 0;
+  font-size: 16px;
   line-height: 1.8;
-}
-
-.shell {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-.prompt {
-  color: var(--acc-text);
-  font-weight: 700;
-}
-
-.error {
-  color: var(--text);
-}
-
-p a {
-  color: inherit;
-  text-decoration: underline;
-}
-
-.back {
-  margin-top: 8px;
 }
 </style>

@@ -10,21 +10,25 @@ import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
 import { devPages, devPagesEnabled } from "./src/dev/dev-pages.ts";
 import { DEFAULT_LOCALE, LOCALES } from "./src/i18n/locales.ts";
+import { ui } from "./src/i18n/ui.ts";
 import { renderAnsiArt, renderPlainArt } from "./src/lib/ansi-art/ansi-art.ts";
 import { decodeAnsiArtSource } from "./src/lib/ansi-art/ansi-art-source.ts";
-import { loadPostTexts } from "./src/lib/blog/post-texts-source.ts";
+import {
+  loadHeadingTexts,
+  loadPostTexts,
+} from "./src/lib/blog/post-texts-source.ts";
 import { loadNostrPublishedSlugs } from "./src/lib/blog/published-articles-source.ts";
+import { glyphsOf } from "./src/lib/glyphs.ts";
 import { loadOgFonts } from "./src/lib/og/og-font.ts";
 import { renderOgImage } from "./src/lib/og/og-image.ts";
 import { OG_IMAGES_LIST_PATH } from "./src/lib/og/og-pages.ts";
 import { isSitemapPage, withXDefault } from "./src/lib/sitemap.ts";
-import { THEME_SCRIPT } from "./src/lib/theme.ts";
 import { SHOWN_VIDEOS, topVideos } from "./src/lib/youtube/featured-videos.ts";
 import {
   fetchLatestVideos,
   hasLargeThumbnail,
 } from "./src/lib/youtube/youtube-feed.ts";
-import { tableFocusable, taskItemLabel } from "./src/markdown/a11y.ts";
+import { tableScroll, taskItemLabel } from "./src/markdown/a11y.ts";
 import { codeFilename } from "./src/markdown/code-filename.ts";
 import { externalLinks } from "./src/markdown/external-links.ts";
 import { highlightCodeBlocks } from "./src/markdown/highlight.ts";
@@ -196,6 +200,12 @@ const STAGE_GLYPHS = stageGlyphs([
   ...videos.map((video) => video.title),
 ]);
 
+/** The characters of the headings of the blog and of `src/pages/404.astro`. */
+const HEADING_GLYPHS = glyphsOf([
+  ...loadHeadingTexts(devPagesEnabled(COMMAND, process.env)),
+  ui.ja["notFound.message"],
+]);
+
 /**
  * Serves the virtual module `virtual:lina-stage` (`src/types/lina-stage.d.ts`): the version of the
  * files of the stage, and the characters and the videos of the top page.
@@ -275,7 +285,7 @@ export default defineConfig({
       hastPlugins: [
         tableAlignToClass,
         taskItemLabel,
-        tableFocusable,
+        tableScroll,
         youtubeEmbed,
         externalLinks(new URL(SITE)),
         highlightCodeBlocks,
@@ -307,10 +317,9 @@ export default defineConfig({
   ],
   vite: { plugins: [linaAnsiArt(), linaPublishedSlugs(), linaStage()] },
   // Astro writes each page's Content Security Policy into a <meta> at the end of <head>, with the
-  // hashes of the scripts and styles it bundles and `font-src 'self'`. `THEME_SCRIPT` and the boot
-  // script of the stage are rendered with `is:inline`, which Astro does not hash, so their hashes
-  // are computed from the same texts. No
-  // `style` attribute is allowed. `frame-ancestors` has no effect in a <meta> and is sent as a
+  // hashes of the scripts and styles it bundles and `font-src 'self'`. The boot script of the stage
+  // is rendered with `is:inline`, which Astro does not hash, so its hash is computed from the same
+  // text. No `style` attribute is allowed. `frame-ancestors` has no effect in a <meta> and is sent as a
   // header by `public/_headers` and `src/lib/server/api.ts`.
   security: {
     csp: {
@@ -321,10 +330,7 @@ export default defineConfig({
         "frame-src https://www.youtube-nocookie.com",
       ],
       scriptDirective: {
-        hashes: [
-          inlineHash(THEME_SCRIPT),
-          inlineHash(stageBootScript(STAGE_VERSION)),
-        ],
+        hashes: [inlineHash(stageBootScript(STAGE_VERSION))],
       },
     },
   },
@@ -338,19 +344,13 @@ export default defineConfig({
     routing: { prefixDefaultLocale: true },
   },
   // Fonts are downloaded from Google Fonts during `astro build` and served from /_astro/fonts/, so
-  // pages never request a font CDN. Google splits Zen Kaku Gothic New's Japanese glyphs into
-  // numbered unicode-range chunks without a subset name, which are always kept; `subsets` only
-  // drops the named Latin Extended, Greek and Cyrillic chunks. Browsers download only the chunks
-  // whose characters a page uses. The design's Zen Kaku Gothic New 500 is not loaded for
-  // `--font-body` and is written as 400. Google serves JetBrains Mono as one variable file for
+  // pages never request a font CDN. Google splits the Japanese glyphs of Zen Kaku Gothic New into 120
+  // chunks, whose rules alone would be 90KB in every page for one weight, so it is ordered with only
+  // the characters that are shown, as one file for each weight: `--font-stage` for the top page
+  // (`stageGlyphs`) and `--font-heading` for the headings of the other pages, whose text is drawn
+  // with the fonts of the reader's device. Google serves JetBrains Mono as one variable file for
   // every weight, so it is loaded as the range 400-800. Its variable is `--font-mono-latin`:
-  // `src/styles/global.css` builds `--font-mono` from it and `--font-body`, because Astro renames
-  // each loaded family with a hash and a fallback here cannot name the loaded Zen Kaku Gothic New.
-  //
-  // The top page has a font of its own, `--font-stage`: Zen Kaku Gothic New with only the
-  // characters that the page can show (`stageGlyphs`), as one file for each weight. The rules of
-  // the chunks above alone are 270KB in every page, too much for a page that has to be on screen
-  // before its films.
+  // `src/styles/global.css` adds the Japanese font of the device to it as `--font-mono`.
   fonts: [
     {
       provider: fontProviders.google(),
@@ -368,14 +368,22 @@ export default defineConfig({
     {
       provider: fontProviders.google(),
       name: "Zen Kaku Gothic New",
-      cssVariable: "--font-body",
-      weights: [400, 700, 900],
+      cssVariable: "--font-heading",
+      weights: [900],
       styles: ["normal"],
-      subsets: ["latin"],
       display: "swap",
-      fallbacks: ["Hiragino Sans", "Noto Sans CJK JP", "sans-serif"],
+      fallbacks: [
+        "Hiragino Sans",
+        "Noto Sans JP",
+        "Noto Sans CJK JP",
+        "BIZ UDPGothic",
+        "sans-serif",
+      ],
       // The generated size-adjust is measured on Latin glyphs and does not fit full-width ones.
       optimizedFallbacks: false,
+      options: {
+        experimental: { glyphs: HEADING_GLYPHS },
+      },
     },
     {
       provider: fontProviders.google(),

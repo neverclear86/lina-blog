@@ -1,69 +1,43 @@
 /*
  * Color tokens for every page, imported by `src/layouts/Layout.astro` and, for the top page, by
- * `src/layouts/StageLayout.astro`.
+ * `src/layouts/StageLayout.astro`. Every page is dark.
  *
- * The theme is the `data-theme` attribute on `<html>` ("light" or "dark"). `:root` holds the
- * light values, which also apply when the attribute is missing, and `:root[data-theme="dark"]`
- * overrides only the colors that change with the theme. `Layout.astro` renders the attribute as
- * "dark", so the dark values apply unless `src/lib/theme.ts` finds "light" saved.
- *
- * The plan A tokens are copied from `.lx` (dark) and `.lx.light` of `design/Main.dc.html`, with
- * `--code` from `design/AArticle.dc.html`, under the design's names; the variables of the design
- * that no part uses are left out. `--focus-ring` is not in the design: the keyword orange is 2.53:1
- * on the light `--bg`, below the 3:1 of WCAG 2.2 SC 1.4.11, so it is the orange in the dark theme
- * and the text color in the light theme. The light `--hdr` is not the design's either: at 0.88 the
- * header over a code block (`--code`) is 4.44:1 for `--muted`, the text of its language switch, and
- * at 0.9 it is 4.63:1.
+ * The first group is the colors of the brand. The `--stage-*` colors are those of the top page
+ * (`src/stage/stage.css`). The other pages take the ground, the lines and the text of the stage under
+ * short names, so that both look like one site, and add the grounds that only an article has. The
+ * `--code-*` colors are those of code blocks, which only `src/markdown/highlight.css` uses.
  *
  * The hex digits are lowercase because Biome formats them so.
  *
- * The colors in the group that stays the same in both themes are named after the color rather
- * than a role because the design uses each of them for several roles (text, fills, dots and
- * shadows). The `--code-*` colors of code blocks, which only `src/markdown/highlight.css` uses,
- * stay the same in both themes too, because a code block is dark in both: its background is
- * `--code`, which changes only between the two dark values of the design. `--code-fg`,
- * `--code-comment` and `--code-keyword` have the values of `--ivory`, `--comment` and `--keyword`.
- * `--code-line` is the line under the title of a code block and `--code-line2` a stronger line
- * on a code block. They have the values of `--line` and `--line2` in the dark theme.
- *
- * The `--stage-*` colors are those of the top page alone (`src/stage/stage.css`), beside the ones
- * it shares with the other pages.
- *
- * `tokens.test.ts` checks the plan A tokens against the design, checks that every foreground and
- * background pair used for text reaches 4.5:1 (WCAG AA) in both themes, and checks 3:1 for
- * `--focus-ring` on `--bg` and `--panel`, for the diff bars of code blocks on their lines and for
- * the focus ring of code blocks (`--keyword`) on `--code`. Components use these tokens instead of
- * color values.
+ * `tokens.test.ts` checks that every foreground and background pair used for text reaches 4.5:1
+ * (WCAG AA), and 3:1 for the focus ring and for the diff bars of code blocks on their lines.
+ * Components use these tokens instead of color values.
  */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* Plan A tokens that change with the theme. */
-  --bg: #eceae5;
-  --panel: #f6f5f1;
-  --hdr: rgba(236, 234, 229, 0.9);
-  --line: rgba(35, 36, 39, 0.14);
-  --line2: rgba(35, 36, 39, 0.3);
-  --grid: rgba(35, 36, 39, 0.06);
-  --text: #232427;
-  --muted: #5a5b5f;
-  --acc-text: #232427;
-  --shade: rgba(236, 234, 229, 0.86);
-  --av-hard: rgba(35, 36, 39, 0.16);
-  --av-soft: rgba(35, 36, 39, 0.22);
-  --lg-n: #232427;
-  --lg-c: #5a5b5f;
-  --code: #17181b;
-  --focus-ring: #232427;
-
-  /* Colors that stay the same in both themes. */
+  /* Colors of the brand. */
   --keyword: #e8731a;
-  --keyword-hover: #f08534;
   --ink: #17181b;
   --ivory: #eceae5;
   --comment: #a3a3a0;
 
-  /* Colors of the stage (src/stage/stage.css), the same in both themes: the top page is always dark. */
+  /* Colors of the pages outside the top page. */
+  --bg: var(--stage-bg);
+  --text: var(--ivory);
+  --muted: var(--stage-note);
+  --line: var(--stage-line);
+  --line-strong: var(--stage-line-strong);
+  --rail: var(--stage-rail);
+  --panel: #191a1e;
+  --note: #2a1c12;
+  --inline-code: #24262b;
+
+  /* The logos of other services may be drawn only in black or white (src/components/icons/). */
+  --logo-white: #ffffff;
+  --logo-black: #000000;
+
+  /* Colors of the stage (src/stage/stage.css). */
   --stage-bg: #0f1012;
   --stage-soft: #c6c5c1;
   --stage-line: rgba(236, 234, 229, 0.17);
@@ -102,7 +76,7 @@
   --stage-print-comment: #555555;
   --stage-print-line: rgba(0, 0, 0, 0.25);
 
-  /* Colors of code blocks, the same in both themes. */
+  /* Colors of code blocks. */
   --code-fg: #eceae5;
   --code-comment: #a3a3a0;
   --code-keyword: #e8731a;
@@ -115,27 +89,4 @@
   --code-del-bg: #2a1b1f;
   --code-add-bar: #8bbf5a;
   --code-del-bar: #f08fa6;
-  --code-line: rgba(236, 234, 229, 0.12);
-  --code-line2: rgba(236, 234, 229, 0.26);
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-
-  --bg: #17181b;
-  --panel: #202227;
-  --hdr: rgba(23, 24, 27, 0.86);
-  --line: rgba(236, 234, 229, 0.12);
-  --line2: rgba(236, 234, 229, 0.26);
-  --grid: rgba(236, 234, 229, 0.045);
-  --text: #eceae5;
-  --muted: #a3a3a0;
-  --acc-text: #e8731a;
-  --shade: rgba(23, 24, 27, 0.82);
-  --av-hard: rgba(0, 0, 0, 0.38);
-  --av-soft: rgba(0, 0, 0, 0.5);
-  --lg-n: #eceae5;
-  --lg-c: #a3a3a0;
-  --code: #121316;
-  --focus-ring: #e8731a;
 }

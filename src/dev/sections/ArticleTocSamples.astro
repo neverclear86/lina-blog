@@ -1,0 +1,20 @@
+---
+import ArticleToc from "../../components/article/ArticleToc.astro";
+import { sampleToc } from "../samples";
+---
+
+<section id="article-toc" class="dev-section">
+  <h2>記事の目次</h2>
+  <div class="dev-stack">
+    <div class="narrow">
+      <ArticleToc items={sampleToc} lang="ja" variant="side" current={1} />
+    </div>
+    <ArticleToc items={sampleToc} lang="ja" variant="sheet" />
+  </div>
+</section>
+
+<style>
+.narrow {
+  max-width: 240px;
+}
+</style>

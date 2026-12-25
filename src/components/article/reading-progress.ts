@@ -1,6 +1,6 @@
 /**
  * How far the reader is in a post and which `h2` of it they are in, for the line under the site
- * header, the bar under the table of contents and the current item of the table of contents.
+ * header and the current item of the table of contents.
  */
 import { currentSectionIndex } from "../site/site-nav";
 

@@ -1,44 +1,26 @@
 ---
 /**
  * The site header of every page but the top page, which has a bar of its own
- * (`src/components/home/TopBar.astro`). It sticks to the top of the viewport, `--header-h` high, on
- * `--hdr` blurred with a `--line` line under it, and its content is at most 1440px wide.
+ * (`src/components/home/TopBar.astro`). It sticks to the top of the viewport, `--header-h` high, with
+ * a line under it, and looks like that bar: the name logo, which leads to the top page, and the
+ * navigation with the same items (`navLinks` in `./site-nav`). The item of the current page has a
+ * slanted `--keyword` block behind its text, and a paler block grows behind another item while it is
+ * hovered or has the keyboard focus.
  *
- * From 1024px it has the name logo (`NameLogo`, `compact`), which links to the top page, at the left,
- * and the main navigation, the language switch and the theme toggle at the right. The navigation has
- * the items of the bar of the top page (`navLinks` in `./site-nav`) and looks like it (`.tabs` in
- * `src/stage/stage.css`): the item of the current page has `aria-current` and a skewed `--keyword`
- * block behind its text, and the same block in `--line` grows behind another item while it is
- * hovered or has the keyboard focus. The language switch shows the language of the page as text and
- * links to the others; a page that exists only in Japanese shows `JA` alone.
+ * Below 768px the face mark takes the place of the logo, so that every item stays in sight and no
+ * menu has to be opened. The cursor of the logo blinks inside the picture; under
+ * `prefers-reduced-motion: reduce` it is the picture that stands still.
  *
- * The theme toggle (`ThemeToggle`) is one icon button at every width: after the language switch from
- * 1024px, between the logo and the menu button below it. It shows the moon in the dark theme and the
- * sun in the light theme, in a box of the same size. This differs from `design/AMobile.dc.html`,
- * which shows a sun in either theme.
- *
- * With `readingProgress`, the lower edge of the header shows at every width a 3px line in
- * `--keyword` with a glow, over the border under the header (`ReadingProgress`, `line`): its
- * length is how far the reader is in the post (`--reading-progress`, set by the page). The line
- * is hidden until the script of the page shows it, so a page without script has none.
- *
- * The cursor of the logo blinks (`.blink-on` in `src/styles/motion.css`).
- *
- * Below 1024px it is the header of `design/AMobile.dc.html`: the logo, the theme toggle and the
- * menu button (`.iconbtn-acc`), with `--page-gutter` beside them (16px, 20px from 768px and
- * 64px from 900px). The menu button shows and hides the menu without script. The menu is a popover
- * sheet on `--bg` under the header, with the items of the navigation as rows 48px high and the
- * language switch. The button shows three bars, and a cross while the menu is open. While the menu
- * is open, the page behind it does not scroll. A script closes it when a link in it is clicked and
- * when the focus moves to an element of the page outside the header, and sets `aria-expanded` of
- * the menu button to whether the menu is open.
+ * With `readingProgress`, a 3px `--keyword` line runs over the lower edge of the header, as long as
+ * the reader is far in the post (`--reading-progress`, set by the page). It is hidden until the
+ * script of the page shows it, so a page without script has none.
  */
+import faceMark from "../../assets/icon/icon-ivory.svg";
+import logo from "../../assets/name-logo/t3_full_for-dark.svg";
+import blinkingLogo from "../../assets/name-logo/t3_full_for-dark_blink.svg";
 import type { Locale } from "../../i18n/locales";
 import { translate } from "../../i18n/ui";
-import ReadingProgress from "../article/ReadingProgress.astro";
-import NameLogo from "./NameLogo.astro";
-import { languageLinks, navLinks, topPagePath } from "./site-nav";
-import ThemeToggle from "./ThemeToggle.astro";
+import { navLinks, topPagePath } from "./site-nav";
 
 interface Props {
   /** Language of the text and of the links to the top page and its sections. */
@@ -48,137 +30,33 @@ interface Props {
 }
 
 const { lang, readingProgress = false } = Astro.props;
-const pathname = Astro.url.pathname;
-const nav = navLinks(lang, pathname);
-const languages = languageLinks(lang, pathname);
 ---
 
 <header class="site-header">
   <div class="bar page-width">
-    <a
-      class="brand blink-on"
-      href={topPagePath(lang)}
-      aria-label={translate(lang, "header.homeLabel")}
-    >
-      <NameLogo variant="compact" />
+    <a class="brand" href={topPagePath(lang)}>
+      <span class="sr-only">{translate(lang, "header.homeLabel")}</span>
+      <picture>
+        <source
+          media="(max-width: 767px)"
+          srcset={faceMark.src}
+          width="40"
+          height="40"
+        >
+        <source media="(prefers-reduced-motion: reduce)" srcset={logo.src}>
+        <img src={blinkingLogo.src} width="257" height="32" alt="">
+      </picture>
     </a>
     <nav class="site-nav" aria-label={translate(lang, "nav.label")}>
-      {nav.map((item) => (
+      {navLinks(lang, Astro.url.pathname).map((item) => (
         <a href={item.href} aria-current={item.current}>
           {item.label}
         </a>
       ))}
     </nav>
-    <div class="actions">
-      <div class="languages">
-        {languages.map((link, index) => (
-          <>
-            {index > 0 && (
-              <span class="separator" aria-hidden="true">
-                /
-              </span>
-            )}
-            {link.current ? (
-              <span class="lang-now" lang={link.locale} aria-current="page">
-                {link.locale.toUpperCase()}
-                {languages.length === 1 && (
-                  <span class="sr-only">{translate(lang, "lang.jaOnly")}</span>
-                )}
-              </span>
-            ) : (
-              <a
-                class="ws"
-                href={link.href}
-                hreflang={link.locale}
-                lang={link.locale}
-              >
-                {link.locale.toUpperCase()}
-              </a>
-            )}
-          </>
-        ))}
-      </div>
-      <ThemeToggle lang={lang} />
-      <button
-        class="iconbtn iconbtn-acc menu-toggle"
-        type="button"
-        aria-label={translate(lang, "menu.label")}
-        popovertarget="site-menu"
-      >
-        <svg
-          class="menu-open-icon"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.4"
-          stroke-linecap="square"
-          aria-hidden="true"
-        >
-          <path d="M4 7h16M4 12h16M4 17h10"></path>
-        </svg>
-        <svg
-          class="menu-close-icon"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.4"
-          stroke-linecap="square"
-          aria-hidden="true"
-        >
-          <path d="M6 6l12 12M18 6L6 18"></path>
-        </svg>
-      </button>
-    </div>
-  </div>
-  <div id="site-menu" class="menu-panel" popover>
-    <nav class="menu-nav" aria-label={translate(lang, "nav.label")}>
-      {nav.map((item) => (
-        <a href={item.href} aria-current={item.current}>
-          {item.label}
-        </a>
-      ))}
-    </nav>
-    <div class="menu-languages">
-      {languages.map((link, index) => (
-        <>
-          {index > 0 && (
-            <span class="separator" aria-hidden="true">
-              /
-            </span>
-          )}
-          {link.current ? (
-            <span
-              class="current-language"
-              lang={link.locale}
-              aria-current="page"
-            >
-              {link.locale.toUpperCase()}
-              {languages.length === 1 && (
-                <span class="sr-only">{translate(lang, "lang.jaOnly")}</span>
-              )}
-            </span>
-          ) : (
-            <a
-              class="ws"
-              href={link.href}
-              hreflang={link.locale}
-              lang={link.locale}
-            >
-              {link.locale.toUpperCase()}
-            </a>
-          )}
-        </>
-      ))}
-    </div>
   </div>
   {readingProgress && (
-    <div class="reading-line">
-      <ReadingProgress variant="line" hidden />
-    </div>
+    <div class="reading-line" data-reading-progress hidden aria-hidden="true" />
   )}
 </header>
 
@@ -188,8 +66,7 @@ const languages = languageLinks(lang, pathname);
   top: 0;
   z-index: 50;
   border-bottom: 1px solid var(--line);
-  background: var(--hdr);
-  backdrop-filter: blur(10px);
+  background: var(--bg);
 }
 .bar {
   display: flex;
@@ -197,59 +74,50 @@ const languages = languageLinks(lang, pathname);
   justify-content: space-between;
   padding-block: 8px;
 }
-.reading-line {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  pointer-events: none;
-}
 .brand {
-  display: flex;
-  align-items: center;
-  width: 82px;
-  height: 44px;
-  text-decoration: none;
+  flex: none;
+}
+.brand img {
+  display: block;
+  width: auto;
+  height: 40px;
 }
 .brand:hover {
   opacity: 0.8;
 }
-.site-nav,
-.languages {
-  display: none;
-}
 /*
  * The navigation looks like `.tabs` of `src/stage/stage.css`. The block behind an item is its
- * `::before`, at `z-index: -1` in the stacking context of the navigation, so it is under the text and
- * above the ground of the header. Its slant is the one of the slashes of the logo. The outline of the
- * keyboard focus goes around the inside of the block, in `--ink` on the `--keyword` one.
+ * `::before`, at `z-index: -1` in the stacking context of the navigation. The negative margin puts the
+ * text of the last item, and not its block, on the right edge of the page.
  */
 .site-nav {
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 14px;
+  --pad: clamp(5px, 1.9vw, 7px);
+
+  display: flex;
+  margin-right: calc(var(--pad) * -1);
+  font: 500 13px / 1 var(--font-mono);
   isolation: isolate;
 }
 .site-nav a {
   position: relative;
-  padding: 12px 17px 13px;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding-inline: var(--pad);
   color: var(--text);
-  font-weight: 500;
-  line-height: 1;
-  text-decoration: none;
 }
 .site-nav a::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 2px 0;
   z-index: -1;
-  background: var(--line);
-  transform: skewX(-11.65deg) scaleX(0);
+  background: var(--rail);
+  transform: skewX(var(--slant)) scaleX(0);
   transform-origin: 0 50%;
   transition: transform 0.5s var(--ease-out);
 }
 .site-nav a:is(:hover, :focus-visible, [aria-current])::before {
-  transform: skewX(-11.65deg) scaleX(1);
+  transform: skewX(var(--slant)) scaleX(1);
 }
 .site-nav a[aria-current] {
   color: var(--ink);
@@ -262,195 +130,39 @@ const languages = languageLinks(lang, pathname);
   outline: none;
 }
 .site-nav a:focus-visible::before {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--text);
   outline-offset: -2px;
 }
 .site-nav a[aria-current]:focus-visible::before {
   outline-color: var(--ink);
 }
+.reading-line {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--keyword);
+  transform: scaleX(var(--reading-progress, 0));
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .bar {
+    padding-block: 12px;
+  }
+  .brand img {
+    height: 32px;
+  }
+  .site-nav {
+    --pad: 17px;
+
+    font-size: 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .site-nav a::before {
     transition: none;
   }
 }
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-.menu-close-icon {
-  display: none;
-}
-.site-header:has(.menu-panel:popover-open) .menu-open-icon {
-  display: none;
-}
-.site-header:has(.menu-panel:popover-open) .menu-close-icon {
-  display: block;
-}
-/*
- * Replaces the UA box of [popover] (centered, bordered, Canvas colors) with a sheet under the
- * header. Leave display to the UA so that the closed menu stays hidden.
- */
-.menu-panel {
-  position: fixed;
-  inset: var(--header-h) 0 auto;
-  box-sizing: border-box;
-  width: auto;
-  height: auto;
-  max-height: calc(100dvh - var(--header-h));
-  overflow-y: auto;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--text);
-}
-.menu-nav {
-  display: flex;
-  flex-direction: column;
-}
-/* biome-ignore lint/style/noDescendingSpecificity: no link is in both .site-nav and .menu-nav */
-.menu-nav a {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  height: 48px;
-  padding: 0 var(--page-gutter);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 14px;
-  text-decoration: none;
-}
-/* biome-ignore lint/style/noDescendingSpecificity: no link is in both .site-nav and .menu-nav */
-.menu-nav a + a {
-  border-top: 1px solid var(--line);
-}
-.menu-nav a:is(:hover, :focus-visible) {
-  background: var(--panel);
-  color: var(--text);
-}
-.menu-nav a:focus-visible {
-  outline-offset: -2px;
-}
-.menu-nav a[aria-current],
-.menu-nav a[aria-current]:is(:hover, :focus-visible) {
-  background: var(--keyword);
-  color: var(--ink);
-  font-weight: 700;
-}
-.menu-nav a[aria-current]:focus-visible {
-  outline-color: var(--ink);
-}
-.menu-languages {
-  display: flex;
-  align-items: center;
-  padding: 8px calc(var(--page-gutter) - 12px);
-  border-top: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 14px;
-}
-.separator {
-  color: var(--muted);
-}
-.menu-languages .ws,
-.menu-languages .current-language {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-  height: 44px;
-  padding: 0 12px;
-  font-size: 14px;
-}
-.menu-languages .current-language {
-  color: var(--text);
-  font-weight: 700;
-}
-@media (max-width: 1023px) {
-  :global(html:has(#site-menu:popover-open)) {
-    overflow: hidden;
-  }
-}
-/* From 1024px the navigation and the language switch are in the bar, at its right end. */
-@media (min-width: 1024px) {
-  .brand {
-    width: 92px;
-  }
-  .site-nav {
-    display: flex;
-  }
-  .actions {
-    margin-left: 20px;
-  }
-  .languages {
-    display: flex;
-    align-items: center;
-  }
-  .menu-toggle,
-  .menu-panel {
-    display: none;
-  }
-  .languages .ws,
-  .lang-now {
-    min-width: 28px;
-    padding: 0 6px;
-  }
-  .lang-now {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    height: 30px;
-    border-radius: 4px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text);
-  }
-  .separator {
-    font-family: var(--font-mono);
-    font-size: 12px;
-  }
-  .bar .ws:is(:hover, :focus-visible) {
-    color: var(--text);
-  }
-}
 </style>
-
-<script>
-// The back/forward cache keeps a page as it was left, so a menu that is open when a link in it is
-// followed would still be open on the way back: close it on every link click. Without script the
-// menu stays open until the menu button, Escape or a tap outside closes it.
-const menu = document.getElementById("site-menu");
-for (const link of menu?.querySelectorAll("a") ?? []) {
-  link.addEventListener("click", () => {
-    if (menu && "hidePopover" in menu) menu.hidePopover();
-  });
-}
-
-// The menu button tells whether the menu is open: `aria-expanded` follows the popover. It is set
-// here, also at load, so that without script the browser keeps reporting the state itself.
-const toggle = document.querySelector(".menu-toggle");
-const syncExpanded = () =>
-  toggle?.setAttribute(
-    "aria-expanded",
-    String(menu?.matches(":popover-open") ?? false),
-  );
-menu?.addEventListener("toggle", syncExpanded);
-syncExpanded();
-
-// Focus that moves to the page leaves the open menu over it, so close the menu then. Focus that
-// leaves the document, such as to the address bar, keeps it open.
-const header = menu?.closest("header");
-document.addEventListener("focusin", (event) => {
-  if (
-    event.target instanceof Node &&
-    !header?.contains(event.target) &&
-    menu?.matches(":popover-open")
-  ) {
-    menu.hidePopover();
-  }
-});
-</script>

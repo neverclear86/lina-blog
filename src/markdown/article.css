@@ -1,153 +1,221 @@
-/* The type of an article, which src/components/article/ArticleBody.astro wraps around the Markdown
-   it renders. Every rule is under `.article-body`, so it applies only inside that wrapper. It sets
-   links, body text, headings (h2 to h4, with the marks `##` and `###` before h2 and h3),
-   paragraphs, `strong`, inline code, lists, block quotes, images and horizontal rules, and the
-   other elements that Sätteri and the plugins in src/markdown/ output: GFM tables, task lists,
-   footnotes and YouTube embeds. The type is 16px below 768px and 17px from 768px. A link is
-   underlined, because `global.css` leaves a link plain and the text color alone would not set it
-   apart (WCAG 1.4.1).
+/*
+ * The type of an article, which src/components/article/ArticleBody.astro wraps around the Markdown it
+ * renders. Every rule is under `.article-body`, so it applies only inside that wrapper. Text is in the
+ * font of the reader's device, 16px and 17px from 768px, and headings h2 to h4 are in
+ * `--font-heading`. An h2 has a line above it, which separates the sections of the article.
+ *
+ * A link has a `--keyword` underline, because the text color alone would not set it apart (WCAG 1.4.1).
+ *
+ * The message boxes are written as raw HTML, `<aside class="note">` and `<aside class="warning">`, and
+ * so is the accordion, a `<details>` with its `<summary>`, whose lines and mark are in
+ * src/styles/parts.css. Code blocks are in ./highlight.css.
+ */
 
-   It sets the accordion too, a `<details>` with its `<summary>` that an article writes as raw
-   HTML (its `<summary>` reaches 16px beyond the padding of the accordion at each side), and the
-   message boxes written as raw HTML, `<aside class="note">` and `<aside class="warning">`. A box
-   with the class `face` shows the thinking face of `src/assets/hate.webp` at its left as a CSS
-   background, so it adds no `<img>` and screen readers skip it:
-   52 by 70px with a 12px gap below 768px, and 72 by 96px with a 16px gap from 768px. The ground
-   and the ring of both, and the look of the `<summary>` of an accordion (at least 48px high in
-   JetBrains Mono, with a plus as its mark while the accordion is closed and a minus while it is
-   open), are in `src/styles/window.css`, shared with `.win`: the ring of an accordion turns
-   while its `<summary>` is hovered or has keyboard focus, and under
-   `prefers-reduced-motion: reduce` it takes the new angle without a transition. The look of the
-   label of a box is in `src/styles/labels.css`, shared with `.label`. */
-
-.article-body a {
-  text-decoration-line: underline;
-  text-underline-offset: 4px;
-}
-
-/* Body text and the elements that plain Markdown outputs. */
 .article-body {
-  --block-gap: 1.4em;
-  color: var(--text);
+  --block-gap: 24px;
+
   font-size: 16px;
-  font-weight: 400;
   line-height: 2;
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
 
-.article-body > :first-child {
-  margin-top: 0;
-}
-
-.article-body p {
+.article-body
+  :where(
+    p,
+    ul,
+    ol,
+    blockquote,
+    img,
+    .table-scroll,
+    details,
+    aside,
+    .code-block,
+    .youtube-embed
+  ) {
   margin: 0 0 var(--block-gap);
 }
 
-.article-body :is(h2, h3, h4) {
-  font-weight: 900;
+.article-body
+  :is(blockquote, li, details, aside, section)
+  > :last-child:not(summary) {
+  margin-bottom: 0;
 }
 
-.article-body :is(h2, h3)::before {
-  display: inline-block;
+.article-body a {
+  text-decoration: underline 2px var(--keyword);
+  text-underline-offset: 5px;
+}
+
+.article-body :is(h2, h3, h4) {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+.article-body h2 {
+  margin: 48px 0 20px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+  font-size: 25px;
+  line-height: 1.45;
+}
+
+.article-body h3 {
+  margin: 38px 0 14px;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.article-body h4 {
+  margin: 30px 0 10px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.article-body > :last-child {
+  margin-bottom: 0;
+}
+
+.article-body > :first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.article-body :not(pre) > code {
+  padding: 3px 7px;
+  background: var(--inline-code);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  text-autospace: no-autospace;
+}
+
+.article-body aside :not(pre) > code {
+  background: var(--bg);
+}
+
+.article-body sup {
+  line-height: 0;
+}
+
+/* The links of a footnote are one character wide: a finger can press the room around them too. */
+.article-body a:is([data-footnote-ref], [data-footnote-backref]) {
+  position: relative;
+}
+
+.article-body a:is([data-footnote-ref], [data-footnote-backref])::after {
+  content: "";
+  position: absolute;
+  inset: -10px -8px;
+}
+
+/*
+ * The mark of a list is drawn as a slanted square. `list-style-type` is an empty text and not `none`,
+ * with which Safari no longer reads the element out as a list.
+ */
+.article-body ul {
+  padding: 0;
+  list-style-type: "";
+}
+
+.article-body ol {
+  padding: 0 0 0 1.9em;
+}
+
+.article-body li {
+  position: relative;
+  line-height: 1.85;
+}
+
+.article-body ul > li {
+  padding-left: 22px;
+}
+
+.article-body ul > li::before {
+  content: "";
+  position: absolute;
+  top: calc(0.925em - 4px);
+  left: 1px;
+  width: 9px;
+  height: 9px;
+  background: var(--keyword);
+  transform: skewX(var(--slant));
+}
+
+.article-body ol > li::marker {
   color: var(--keyword);
   font-family: var(--font-mono);
   font-weight: 800;
 }
 
-.article-body h2 {
-  margin: 2em 0 0.7em;
-  font-size: 22px;
-  line-height: 1.45;
-}
-
-.article-body h2::before {
-  content: "##" / "";
-  margin-inline-end: 10px;
-  font-size: 15px;
-}
-
-.article-body h3 {
-  margin: 1.8em 0 0.6em;
-  font-size: 18px;
-  line-height: 1.5;
-}
-
-.article-body h3::before {
-  content: "###" / "";
-  margin-inline-end: 8px;
-  font-size: 13px;
-}
-
-.article-body h4 {
-  margin: 1.6em 0 0.5em;
-  font-size: 16px;
-  line-height: 1.6;
-}
-
-.article-body strong {
-  font-weight: 700;
-  background: linear-gradient(
-    transparent 64%,
-    color-mix(in srgb, var(--keyword) 45%, transparent) 64%
-  );
-}
-
-.article-body :not(pre) > code {
-  padding: 2px 5px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--panel);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.86em;
-}
-
-.article-body :is(ul, ol) {
-  margin: 0 0 var(--block-gap);
-  padding-inline-start: 1.5em;
-}
-
-.article-body ul {
-  list-style-type: square;
-}
-
-.article-body ol {
-  padding-inline-start: 2em;
-}
-
-.article-body li + li {
-  margin-top: 0.25em;
-}
-
+.article-body li + li,
 .article-body li > :is(ul, ol) {
-  margin: 0.25em 0 0;
+  margin-top: 8px;
 }
 
-.article-body li::marker {
-  color: var(--muted);
+.article-body ul > .task-list-item::before {
+  content: none;
 }
 
-.article-body ol > li::marker {
-  font-family: var(--font-mono);
+.article-body .task-list-item input {
+  position: absolute;
+  top: calc(0.925em - 8px);
+  left: 0;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 2px solid var(--muted);
+  appearance: none;
+  font: inherit;
+}
+
+.article-body .task-list-item input:checked {
+  border: 0;
+  background: var(--keyword);
+}
+
+.article-body .task-list-item input:checked::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  clip-path: polygon(16% 50%, 28% 38%, 43% 53%, 73% 22%, 85% 34%, 43% 77%);
+}
+
+@media (forced-colors: active) {
+  .article-body .task-list-item input {
+    appearance: auto;
+  }
+}
+
+.article-body .task-list-item {
+  padding-left: 28px;
 }
 
 .article-body blockquote {
-  margin: 0 0 var(--block-gap);
-  padding-inline-start: 1em;
-  border-inline-start: 3px solid var(--line2);
+  padding: 2px 0 2px 20px;
+  border-left: 3px solid var(--line-strong);
   color: var(--muted);
 }
 
-.article-body :is(blockquote, li) > :last-child {
-  margin-bottom: 0;
-}
-
+/* Three slashes as in the logo, so that it is not taken for the line above an h2. */
 .article-body hr {
-  height: 1px;
-  margin: 3em 0;
+  width: 51px;
+  height: 14px;
+  margin: 44px auto;
   border: 0;
-  background: var(--line);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--keyword) 0 5px,
+    transparent 5px 23px
+  );
+  transform: skewX(var(--slant));
 }
 
 .article-body img {
@@ -155,32 +223,37 @@
   max-width: 100%;
   height: auto;
   max-height: 80svh;
+  margin-inline: auto;
   object-fit: contain;
-  margin: 0 auto var(--block-gap);
-  border-radius: 6px;
 }
 
-.article-body table {
-  display: block;
-  max-width: 100%;
-  margin: 0 0 var(--block-gap);
+.article-body .table-scroll {
   overflow-x: auto;
+}
+
+/* A table is as wide as its text needs, up to the width of a cell, and its wrapper scrolls. */
+.article-body table {
+  width: max-content;
   overflow-wrap: normal;
   border-collapse: collapse;
+  line-height: 1.7;
 }
 
-.article-body th,
-.article-body td {
-  padding: 0.5em 0.75em;
+.article-body :is(th, td) {
+  padding: 10px 24px 10px 0;
   border-bottom: 1px solid var(--line);
   text-align: start;
-  min-width: 4em;
+  vertical-align: top;
+}
+
+/* A long URL or name in a cell breaks anywhere, or it would run into the next column. */
+.article-body td {
+  max-width: 18em;
+  overflow-wrap: anywhere;
 }
 
 .article-body th {
-  border-bottom-color: var(--line2);
-  background: var(--panel);
-  font-weight: 700;
+  border-bottom-color: var(--line-strong);
   white-space: nowrap;
 }
 
@@ -196,25 +269,12 @@
   text-align: right;
 }
 
-.article-body .contains-task-list {
-  padding-inline-start: 1.5em;
-}
-
-.article-body .task-list-item {
-  list-style: none;
-}
-
-.article-body .task-list-item > input {
-  margin: 0 0.5em 0 -1.5em;
-  accent-color: var(--acc-text);
-}
-
 .article-body .footnotes {
-  margin-top: 3em;
-  padding-top: 1em;
+  margin-top: 48px;
+  padding-top: 24px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.875em;
+  font-size: 0.88em;
 }
 
 .article-body .youtube-embed {
@@ -222,170 +282,68 @@
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
-  box-sizing: border-box;
-  margin-block: 0 var(--block-gap);
-  border: 1px solid var(--line2);
-  border-radius: 6px;
+  border: 0;
   background: var(--panel);
 }
 
-/* The accordion: a `<details>` with its `<summary>`, written as raw HTML. */
-.article-body details {
-  box-sizing: border-box;
-  margin: 0 0 1.4em;
-  padding: 0 16px;
-}
-
 .article-body details[open] {
-  padding-bottom: 12px;
+  padding-bottom: 20px;
 }
 
-/* The `<summary>` reaches over the padding of the `<details>`; the rest of its look is in
-   window.css. */
-.article-body summary {
-  margin-inline: -16px;
-}
-
-.article-body details > summary + * {
-  margin-top: 0;
-}
-
-.article-body details > :last-child {
+/* Two accordions in a row share the line between them. */
+.article-body details:has(+ details) {
   margin-bottom: 0;
+  border-bottom: 0;
 }
 
-/* From 768px the type is larger, as in the PC article of the design. */
+.article-body aside:is(.note, .warning) {
+  padding: 18px 20px 20px;
+  background: var(--note);
+  clip-path: var(--cut);
+  line-height: 1.85;
+}
+
+.article-body aside:is(.note, .warning) > :not(:last-child) {
+  margin-bottom: 12px;
+}
+
+/* A warning says so on an orange block, whose slanted end is the one of `.slant-chip`. */
+.article-body aside.warning::before {
+  content: "注意";
+  display: block;
+  width: fit-content;
+  margin-bottom: 10px;
+  padding: 4px 15px 4px 10px;
+  background: var(--keyword);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 @media (min-width: 768px) {
   .article-body {
-    --block-gap: 1.5em;
     font-size: 17px;
-    line-height: 2.05;
   }
 
   .article-body h2 {
-    margin: 2.2em 0 0.8em;
-    font-size: 28px;
+    margin: 60px 0 24px;
+    padding-top: 30px;
+    font-size: 32px;
     line-height: 1.4;
   }
 
-  .article-body h2::before {
-    margin-inline-end: 12px;
-    font-size: 18px;
-  }
-
   .article-body h3 {
-    margin: 2em 0 0.7em;
-    font-size: 21px;
-  }
-
-  .article-body h3::before {
-    margin-inline-end: 10px;
-    font-size: 14px;
+    margin-top: 42px;
+    font-size: 23px;
   }
 
   .article-body h4 {
-    margin: 1.8em 0 0.5em;
-    font-size: 17px;
-  }
-
-  .article-body :not(pre) > code {
-    padding: 2px 6px;
-  }
-}
-
-/* From 768px the accordion leaves more room below. */
-@media (min-width: 768px) {
-  .article-body details {
-    margin-bottom: 1.6em;
-  }
-}
-
-/* Message boxes: `<aside class="note">` and `<aside class="warning">`. The ground and ring come
-   from window.css and the look of the label from labels.css. */
-.article-body aside:is(.note, .warning) {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  margin: 0 0 1.4em;
-  padding: 12px 14px;
-  font-weight: 700;
-}
-
-.article-body aside:is(.note, .warning) > * {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.article-body aside:is(.note, .warning) > * + * {
-  margin-top: 0.6em;
-}
-
-/* The label is a generated `::after`, because `.win::before` draws the ring. */
-.article-body aside.note::after {
-  content: "# note" / "note";
-}
-
-.article-body aside.warning::after {
-  content: "# warning" / "warning";
-}
-
-.article-body aside:is(.note, .warning)::after {
-  order: -1;
-  color: var(--acc-text);
-  font-weight: 400;
-}
-
-/* A warning has diagonal stripes in the keyword orange and `--ink` at the top (a 40px period
-   across), and 6px of padding more to keep the text under them. */
-.article-body aside.warning {
-  --stripes:
-    repeating-linear-gradient(
-      -45deg,
-      var(--keyword) 0 14.14px,
-      var(--ink) 14.14px 28.28px
-    )
-    top / 100% 6px no-repeat;
-
-  padding-top: 18px;
-  background: var(--stripes), var(--panel);
-}
-
-/* The face of `face`: a background layer above the ground, centered on the box. A warning keeps
-   its stripes above the face. The image is 453 by 600px, so the 3:4 box scales it by 0.7%. */
-.article-body aside:is(.note, .warning).face {
-  --face: url("../assets/hate.webp") 14px center / 52px 70px no-repeat;
-
-  justify-content: center;
-  min-height: 70px;
-  padding-left: 78px;
-  background: var(--face), var(--panel);
-}
-
-.article-body aside.warning.face {
-  background: var(--stripes), var(--face), var(--panel);
-}
-
-@media (min-width: 768px) {
-  .article-body aside:is(.note, .warning).face {
-    --face: url("../assets/hate.webp") 20px center / 72px 96px no-repeat;
-
-    min-height: 96px;
-    padding-left: 108px;
+    font-size: 18px;
   }
 
   .article-body aside:is(.note, .warning) {
-    margin-bottom: 1.6em;
-    padding: 16px 20px;
-  }
-
-  .article-body aside:is(.note, .warning) > * {
-    font-size: 15px;
-    line-height: 1.8;
-  }
-
-  .article-body aside.warning {
-    padding-top: 22px;
+    padding: 22px 24px 24px;
   }
 }

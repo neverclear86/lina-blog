@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Measures what still moves under `prefers-reduced-motion`. Serves a built worktree (the build must
 // exist) with `astro preview` and opens every page in headless Chromium through Playwright.
-// At each page, width and theme it lists the animations and transitions whose `playState` is
+// At each page and width it lists the animations and transitions whose `playState` is
 // `running` (`document.getAnimations()`), sampled 60ms after each of these steps: the page opens,
 // the network is idle, one Tab, a hover on the first elements of each kind in HOVER_KINDS, a
 // scroll down the page in steps and back to the top, and a click on the first elements of each
-// kind in CLICK_KINDS. One JSON line per page, width and theme is printed to stdout:
-//   {"path", "width", "theme", "motion", "status", "running"}
+// kind in CLICK_KINDS. One JSON line per page and width is printed to stdout:
+//   {"path", "width", "motion", "status", "running"}
 // `running` has one entry for each animation, "<first step it ran in>: <animation|transition>
 // <name> <element>".
 // With the default --motion reduce the script exits with 1 when any `running` is not empty.
@@ -24,8 +24,6 @@
 //   node scripts/audit/reduced-motion.mjs --root <worktree> --port <port> [options] [<path>...]
 // Options:
 //   --widths 1440,390          viewport widths (default 1440,390)
-//   --themes light,dark        themes: the prefers-color-scheme value and the theme saved in
-//                              localStorage under "theme" (default light,dark)
 //   --motion reduce            prefers-reduced-motion: reduce (default) or no-preference
 
 import { spawnSync } from "node:child_process";
@@ -38,18 +36,17 @@ import { chromium } from "playwright";
 /** Selectors whose first three visible elements are hovered. */
 const HOVER_KINDS = [
   ".site-nav a",
-  ".ws",
-  "a.win",
-  ".win",
-  ".btn",
+  ".filter a",
+  ".newest",
+  ".row",
   "summary",
-  ".theme-toggle",
-  ".menu-toggle",
-  ".copy",
+  ".button",
+  ".code-copy",
+  ".site-footer a",
 ];
 
 /** Selectors whose first three visible elements are clicked. */
-const CLICK_KINDS = [".menu-toggle", ".copy", "summary", ".theme-toggle"];
+const CLICK_KINDS = [".button:not(a)", ".code-copy", "summary"];
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -57,14 +54,13 @@ const { values, positionals } = parseArgs({
     root: { type: "string" },
     port: { type: "string" },
     widths: { type: "string", default: "1440,390" },
-    themes: { type: "string", default: "light,dark" },
     motion: { type: "string", default: "reduce" },
   },
 });
 
 if (!values.root || !values.port) {
   console.error(
-    "usage: node reduced-motion.mjs --root <worktree> --port <port> [--widths 1440,390] [--themes light,dark] [--motion reduce] [<path>...]",
+    "usage: node reduced-motion.mjs --root <worktree> --port <port> [--widths 1440,390] [--motion reduce] [<path>...]",
   );
   process.exit(1);
 }
@@ -72,7 +68,6 @@ if (!values.root || !values.port) {
 const root = resolve(values.root);
 const port = Number(values.port);
 const widths = values.widths.split(",").map(Number);
-const themes = values.themes.split(",");
 const base = `http://127.0.0.1:${port}`;
 const client = join(root, ".cloudflare/output/v1/workers/default/assets");
 
@@ -169,84 +164,74 @@ try {
   browser = await chromium.launch({ headless: true });
   for (const path of paths) {
     for (const width of widths) {
-      for (const theme of themes) {
-        const context = await browser.newContext({
-          viewport: { width, height: 900 },
-          colorScheme: theme,
-          reducedMotion: values.motion,
-        });
-        // The pages take the theme from localStorage and ignore prefers-color-scheme.
-        await context.addInitScript((saved) => {
+      const context = await browser.newContext({
+        viewport: { width, height: 900 },
+        reducedMotion: values.motion,
+      });
+      const page = await context.newPage();
+      const found = new Map();
+      /** Waits 60ms after a step and records what runs, once for each animation. */
+      const sample = async (step) => {
+        await page.waitForTimeout(60);
+        for (const entry of await runningOf(page)) {
+          if (!found.has(entry)) found.set(entry, step);
+        }
+      };
+      const response = await page.goto(`${base}${path}`, {
+        waitUntil: "domcontentloaded",
+      });
+      await sample("open");
+      await page.waitForLoadState("networkidle");
+      await sample("idle");
+      await page.keyboard.press("Tab");
+      await sample("tab");
+      for (const kind of HOVER_KINDS) {
+        const elements = page.locator(`${kind}:visible`);
+        const count = Math.min(await elements.count(), 3);
+        for (let i = 0; i < count; i++) {
           try {
-            localStorage.setItem("theme", saved);
-          } catch {}
-        }, theme);
-        const page = await context.newPage();
-        const found = new Map();
-        /** Waits 60ms after a step and records what runs, once for each animation. */
-        const sample = async (step) => {
-          await page.waitForTimeout(60);
-          for (const entry of await runningOf(page)) {
-            if (!found.has(entry)) found.set(entry, step);
+            await elements.nth(i).hover({ timeout: 500 });
+          } catch {
+            continue;
           }
-        };
-        const response = await page.goto(`${base}${path}`, {
-          waitUntil: "domcontentloaded",
-        });
-        await sample("open");
-        await page.waitForLoadState("networkidle");
-        await sample("idle");
-        await page.keyboard.press("Tab");
-        await sample("tab");
-        for (const kind of HOVER_KINDS) {
-          const elements = page.locator(`${kind}:visible`);
-          const count = Math.min(await elements.count(), 3);
-          for (let i = 0; i < count; i++) {
-            try {
-              await elements.nth(i).hover({ timeout: 500 });
-            } catch {
-              continue;
-            }
-            await sample(`hover ${kind}`);
-          }
+          await sample(`hover ${kind}`);
         }
-        await page.mouse.move(0, 0);
-        const height = await page.evaluate(
-          () => document.documentElement.scrollHeight,
-        );
-        for (let y = 0; y <= height; y += 450) {
-          await page.mouse.wheel(0, 450);
-          await sample("scroll");
-        }
-        await page.evaluate(() => scrollTo(0, 0));
-        await sample("scroll top");
-        for (const kind of CLICK_KINDS) {
-          const elements = page.locator(`${kind}:visible`);
-          const count = Math.min(await elements.count(), 3);
-          for (let i = 0; i < count; i++) {
-            try {
-              await elements.nth(i).click({ timeout: 500 });
-            } catch {
-              continue;
-            }
-            await sample(`click ${kind}`);
-            await page.keyboard.press("Escape");
-          }
-        }
-        const running = [...found].map(([entry, step]) => `${step}: ${entry}`);
-        if (values.motion === "reduce" && running.length > 0) failed = true;
-        console.log(
-          JSON.stringify({
-            path,
-            width,
-            theme,
-            motion: values.motion,
-            status: response?.status() ?? null,
-            running,
-          }),
-        );
-        await context.close();
       }
+      await page.mouse.move(0, 0);
+      const height = await page.evaluate(
+        () => document.documentElement.scrollHeight,
+      );
+      for (let y = 0; y <= height; y += 450) {
+        await page.mouse.wheel(0, 450);
+        await sample("scroll");
+      }
+      await page.evaluate(() => scrollTo(0, 0));
+      await sample("scroll top");
+      for (const kind of CLICK_KINDS) {
+        const elements = page.locator(`${kind}:visible`);
+        const count = Math.min(await elements.count(), 3);
+        for (let i = 0; i < count; i++) {
+          try {
+            await elements.nth(i).click({ timeout: 500 });
+          } catch {
+            continue;
+          }
+          await sample(`click ${kind}`);
+          await page.keyboard.press("Escape");
+        }
+      }
+      const running = [...found].map(([entry, step]) => `${step}: ${entry}`);
+      if (values.motion === "reduce" && running.length > 0) failed = true;
+      console.log(
+        JSON.stringify({
+          path,
+          width,
+          motion: values.motion,
+          status: response?.status() ?? null,
+          running,
+        }),
+      );
+      await context.close();
     }
   }
 } catch (error) {

@@ -1,20 +1,75 @@
 /*
  * Global element styles, imported by `src/layouts/Layout.astro` after `tokens.css`: the frame of
- * the page (`html`, `body` and `.site-content`), the side padding and the width of the content
- * (`--page-gutter` and `.page-width`), the variables of `html` that several components share, the
- * colors, the links, the keyboard focus outline and the scroll padding. Colors come only from the
+ * the page (`html`, `body` and `.site-content`), the variables that several components share, the
+ * width of the content (`.page-width`), the links and the keyboard focus. Colors come only from the
  * tokens in `tokens.css`. The top page does not load this file: it has a layout and CSS of its own
  * (`src/layouts/StageLayout.astro`, `src/stage/stage.css`).
  */
 
-html,
-body {
+html {
+  /*
+   * The left and right padding of the content of a page. The header, the footer and the body of a page
+   * share it, so that their left edges line up at every width. It grows with the window as `--pad` of
+   * the top page does, so the logo stays in place between the two.
+   */
+  --page-gutter: clamp(16px, 4.4vw, 64px);
+  /*
+   * The height of the site header, whose content gives it this height: the 44px links with 8px of
+   * padding above and below and the 1px line under them, and 12px of padding from 768px.
+   */
+  --header-h: 61px;
+  /* The slant of the slashes of the logo, for `skewX()`. The stage has the same one. */
+  --slant: -11.65deg;
+  /* The notched corners of the stage, at the top right and the bottom left, in two sizes. */
+  --cut: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+  --cut-s: polygon(
+    0 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% 100%,
+    8px 100%,
+    0 calc(100% - 8px)
+  );
+  /* The easing of the blocks that grow behind an item under the pointer. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /*
+   * Text is drawn with the fonts of the reader's device, so that an article can be read at once.
+   * Only headings (`--font-heading`) and what looks like a terminal (`--font-mono`) load a font.
+   */
+  --font-sans:
+    "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "BIZ UDPGothic",
+    sans-serif;
+  --font-mono: var(--font-mono-latin), var(--font-sans);
+
+  height: 100%;
   margin: 0;
-  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  /* A thin space between Japanese and Latin letters, which the text does not have to write. */
+  text-autospace: normal;
+  /*
+   * The page scrolls an element into view 11px below the sticky header: a heading that a link jumps
+   * to, `#main` that the skip link jumps to, and an element that Shift+Tab focuses. The 8px at the
+   * bottom keeps the focus outline of an element that Tab focuses at the bottom in view.
+   */
+  scroll-padding: calc(var(--header-h) + 11px) 0 8px;
+  scrollbar-color: var(--stage-scrollbar) var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
-html {
-  height: 100%;
+@media (min-width: 768px) {
+  html {
+    --header-h: 69px;
+  }
 }
 
 /* On a page shorter than the viewport, .site-content grows and the footer sits at the bottom. */
@@ -22,32 +77,12 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100%;
+  margin: 0;
 }
 
 /* Keeps the page in block layout, where its margin-inline: auto works as on a plain body. */
 .site-content {
   flex-grow: 1;
-}
-
-/*
- * The left and right padding of the content of a page: 16px, 20px from 768px and 64px from
- * 900px. The header, the footer and the body of a page share it, so that their left edges line up
- * at every width.
- */
-:root {
-  --page-gutter: 16px;
-}
-
-@media (min-width: 768px) {
-  :root {
-    --page-gutter: 20px;
-  }
-}
-
-@media (min-width: 900px) {
-  :root {
-    --page-gutter: 64px;
-  }
 }
 
 /*
@@ -65,89 +100,27 @@ body {
 }
 
 /*
- * Every element except form controls (which need `font: inherit`) inherits Zen Kaku Gothic New;
- * components set var(--font-mono) where the design uses JetBrains Mono. --font-mono is the
- * JetBrains Mono list followed by --font-body, so Japanese in a monospace label is drawn in the
- * loaded Zen Kaku Gothic New.
- */
-html {
-  --font-mono: var(--font-mono-latin), var(--font-body);
-  /*
-   * The height of the site header: the 44px content of `.bar` (the `.brand` logo and the `.iconbtn`
-   * buttons) with 8px of padding above and below, and the 1px line under it. `.site-header` sets no
-   * `height`; its content gives it this height.
-   */
-  --header-h: 61px;
-  /*
-   * The easing of the movements of the page (the turn of the border of a window and the block that
-   * grows behind an item of the navigation).
-   */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  font-family: var(--font-body);
-  /* Only the loaded faces are drawn: the browser never fakes a heavier weight. */
-  font-synthesis-weight: none;
-}
-
-/*
- * The theme switches at once: `.lx` of `design/Main.dc.html` has no transition on its colors.
- */
-body {
-  background-color: var(--bg);
-  color: var(--text);
-}
-
-/*
- * Links, copied from `.lx a`, `.lx a:hover` and `.lx.light a:hover` of `design/Main.dc.html`. A
- * link takes the color of its text and has no underline. While hovered or focused with the
- * keyboard it turns `--keyword` in the dark theme, and in the light theme it keeps its color and
- * gets a 2px `--keyword` underline, because `--keyword` is below 3:1 on the light `--bg`.
- * `.is-hover` and `.is-focus` show the two states without the pointer or the keyboard, for the
- * samples in `src/dev/sections/`.
- *
- * A card whose link has `text-decoration: none` marks its title with `.link-title`: in the light
- * theme the title, and not the whole card, gets the same underline while the link is hovered or
- * focused. The dark theme changes the color of the link, and so of the title, instead.
- *
- * Every selector is inside `:where()`, so that a rule of a part, whose specificity is higher,
- * always wins.
+ * A link takes the color of its text and turns `--keyword` while it is hovered or has the keyboard
+ * focus. A link among text has a `--keyword` underline: `.link`, and the links of an article
+ * (`src/markdown/article.css`). Every selector is inside `:where()`, so that a rule of a part, whose
+ * specificity is higher, always wins.
  */
 :where(a) {
   color: inherit;
   text-decoration: none;
 }
 
-:where(
-  a:hover,
-  a:focus-visible,
-  a.is-hover,
-  a.is-focus,
-  :root:not([data-theme="dark"])
-    a:is(:hover, :focus-visible, .is-hover, .is-focus)
-    .link-title
-) {
-  text-decoration-line: underline;
-  text-decoration-color: var(--keyword);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-
-:where(
-  :root[data-theme="dark"] a:hover,
-  :root[data-theme="dark"] a:focus-visible,
-  :root[data-theme="dark"] a.is-hover,
-  :root[data-theme="dark"] a.is-focus
-) {
+:where(a:hover, a:focus-visible) {
   color: var(--keyword);
-  text-decoration-line: none;
 }
 
-/*
- * Keyboard focus draws a 2px outline in `--focus-ring`, 2px away from the element; `.is-focus`
- * draws it without the keyboard.
- */
-:focus-visible,
-.is-focus {
-  outline: 2px solid var(--focus-ring);
+:where(.link) {
+  text-decoration: underline 2px var(--keyword);
+  text-underline-offset: 5px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--keyword);
   outline-offset: 2px;
 }
 
@@ -157,15 +130,4 @@ body {
  */
 main[tabindex="-1"]:focus {
   outline: none;
-}
-
-/*
- * The site header sticks to the top of the viewport and is `--header-h` high, so the page scrolls
- * an element into view 11px below the header (72px, as `section[id],#blog` does in
- * `design/Main.dc.html`): a section or a heading that a link jumps to, `#main` that the skip link
- * jumps to, and an element that Shift+Tab focuses all stay below the header. The 8px at the
- * bottom keeps the focus outline of an element that Tab focuses at the bottom in view.
- */
-html {
-  scroll-padding: calc(var(--header-h) + 11px) 0 8px;
 }

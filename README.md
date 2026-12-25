@@ -21,22 +21,23 @@ Articles are published by a separate Worker (`workers/publish/`, also Hono).
 │   ├── lighthouse/     # Job summary table of the Lighthouse CI scores
 │   └── sync/           # Article sync script for the publish Worker (`bun run sync`, run by Hermes)
 ├── src/                # The site; directly in this directory are only `fetch.ts`, the Worker entry, and `content.config.ts`, which Astro reads from fixed places
-│   ├── assets/         # Images processed by astro:assets: the four v2.1 avatars, made by `scripts/avatars/` (see “Images and caching”)
-│   │   ├── icon/       # Face mark SVGs of the brand kit (regular and small versions), used as they are by FaceIcon and the top page
-│   │   └── name-logo/  # Name logo of the brand kit, kept as it is, for `og-image.ts` and the bar of the top page, the same logo with a blinking cursor, and the names of Lina and Mia (`name-lina.svg`, `name-mia.svg`) in the lettering of the stage
+│   ├── assets/         # Images processed by astro:assets: the ground of contour lines of the page head (`topo.svg`) and the two v2.1 avatars, made by `scripts/avatars/` (see “Images and caching”)
+│   │   ├── icon/       # Face mark SVGs of the brand kit, used as they are by the site header and the top page
+│   │   └── name-logo/  # Name logo of the brand kit, kept as it is, for `og-image.ts`, the site header and the bar of the top page, the same logo with a blinking cursor, and the names of Lina and Mia (`name-lina.svg`, `name-mia.svg`) in the lettering of the stage
 │   ├── components/     # Astro components, in a directory for each part of the site; the `.ts` modules of a part and their tests are in the same directory (the tests that read several parts are directly in `components/`)
-│   │   ├── article/    # A post's page: head, body, table of contents, reading progress, end window, the links to the next posts and the PR notice
-│   │   ├── blog/       # The blog pages (the list with the tag filter) and the window of post rows
+│   │   ├── article/    # A post's page: head, body, table of contents, reading progress, the copy and share buttons, the links to the next posts and the PR notice
+│   │   ├── blog/       # The blog pages (the list with the tag filter), the rows of posts and the date of a post
 │   │   ├── home/       # The top page: its bar, its six sections and what stands around them (the canvas, the controls and Mia's window)
-│   │   └── site/       # What more than one kind of page uses: header, footer, skip link, page head, section title, name logo, face mark, theme switch, breadcrumb and the note on a link that leaves the site
+│   │   ├── icons/      # The logos of the profiles and the feed, as inline SVG in the current color
+│   │   └── site/       # What more than one kind of page uses: header, footer, skip link, page head and the note on a link that leaves the site
 │   ├── content/        # The `blog` collection and `published.json`, the record of which posts are on Nostr, written by the publishing Worker
 │   │   ├── blog/       # Posts committed by the publishing Worker
 │   │   └── blog-dev/   # Posts for checking how pages look, and published.json, their published record; loaded by astro dev (or with LINA_DEV_PAGES=1)
-│   ├── dev/            # The dev pages, added in astro dev (or with LINA_DEV_PAGES=1): /dev/components/, samples of the plan A styles and the components, and /dev/markdown/, a sample article with every supported Markdown syntax
+│   ├── dev/            # The dev pages, added in astro dev (or with LINA_DEV_PAGES=1): /dev/components/, samples of the components, and /dev/markdown/, a sample article with every supported Markdown syntax
 │   │   └── sections/   # A section of /dev/components/ in each file, with the classes only that section uses
 │   ├── i18n/           # Locales (ja, en), the locale picked for /, the path of the same page in another locale, canonical and hreflang URLs, and the UI strings per locale
 │   ├── layouts/        # The layout of every page but the top page (the skip link, the site header and the site footer), the layout of the top page, and the meta tags of `<head>` that both use
-│   ├── lib/            # The site's modules that are not components or pages, each with its unit test `<name>.test.ts` beside it: dates, links, page meta, the theme, the email address and the profile links, the sitemap, llms.txt and the text version of the site
+│   ├── lib/            # The site's modules that are not components or pages, each with its unit test `<name>.test.ts` beside it: dates, links, page meta, the characters of a font subset, the email address and the profile links, the sitemap, llms.txt and the text version of the site
 │   │   ├── ansi-art/   # The text art of the avatar main-visual and its source image
 │   │   ├── blog/       # The blog: the frontmatter schema, the pages, RSS, the latest posts, the articles of the top page and which posts are on Nostr
 │   │   ├── og/         # OGP images: the fonts, the drawing and the pages that have one
@@ -72,16 +73,16 @@ Blog posts are Markdown files in `src/content/blog/`, committed by the publishin
 
 Whether a post is on Nostr is decided at build time from `src/content/published.json`, the published record that the publishing Worker writes (`docs/publish-api.md`): a post is on Nostr when the record has an entry for its slug whose `hash` is not `null`. `astro.config.mjs` reads the record in Node and exports the slugs as the virtual module `virtual:lina-published-slugs`, which pages can import; `isNostrPublished` in `src/lib/blog/published-articles.ts` looks a slug up. The page of a post that is on Nostr has the link `nostr ↗` (`mirror`) in the row of the date and the author, to its article on njump, `https://njump.me/<naddr>` (`nostrArticleUrl` in `src/lib/blog/nostr-address.ts`, with the npub of `src/lib/profile-links.ts`), which opens in a new tab. A missing file means that no post is on Nostr, and a record in another form fails the build. The sample posts have their own record, `src/content/blog-dev/published.json`, read only when the sample posts are: `dev-preview-sample` is on Nostr, `dev-preview-newer` has an entry with `hash: null`, and the other sample posts have no entry. A change to a record is picked up by restarting `astro dev`.
 
-Markdown is rendered by Sätteri with the plugins in `src/markdown/`. `/dev/markdown/`, a dev page (see “CSS”), shows `src/markdown/sample.md`, a sample article with every supported syntax. Code blocks are highlighted at build time by `src/markdown/highlight.ts`, which gives tokens role classes such as `hl-keyword` instead of inline styles; `markdown.syntaxHighlight` is off so Astro's own Shiki does not run. A paragraph that holds only a YouTube video URL (`https://youtu.be/<ID>` or `https://www.youtube.com/watch?v=<ID>`) becomes a lazily loaded `youtube-nocookie.com` player. An accordion is written as raw HTML (`<details>` and `<summary>`), and how to write one is in `docs/markdown.md`. An `<aside class="note">` or `<aside class="warning">` written as raw HTML in an article is styled as a message box (`docs/markdown.md` shows how to write one). The checkbox of a task list item gets an `aria-label` with the text of the item, and every table gets `tabindex="0"` so that a table wider than the article can be scrolled with the keyboard (`src/markdown/a11y.ts`). A link in an article to another site opens in a new tab and ends with an arrow `↗` and a hidden text that says so; a link of only images has no arrow, and a link in a heading or written as raw HTML is left as it is (`src/markdown/external-links.ts`).
+Markdown is rendered by Sätteri with the plugins in `src/markdown/`. `/dev/markdown/`, a dev page (see “CSS”), shows `src/markdown/sample.md`, a sample article with every supported syntax. Code blocks are highlighted at build time by `src/markdown/highlight.ts`, which gives tokens role classes such as `hl-keyword` instead of inline styles; `markdown.syntaxHighlight` is off so Astro's own Shiki does not run. A paragraph that holds only a YouTube video URL (`https://youtu.be/<ID>` or `https://www.youtube.com/watch?v=<ID>`) becomes a lazily loaded `youtube-nocookie.com` player. An accordion is written as raw HTML (`<details>` and `<summary>`), and how to write one is in `docs/markdown.md`. An `<aside class="note">` or `<aside class="warning">` written as raw HTML in an article is styled as a message box (`docs/markdown.md` shows how to write one). The checkbox of a task list item gets an `aria-label` with the text of the item, and every table is wrapped in a `<div class="table-scroll" tabindex="0">` so that a table wider than the article can be scrolled, with the keyboard too (`src/markdown/a11y.ts`). A link in an article to another site opens in a new tab and ends with an arrow `↗` and a hidden text that says so; a link of only images has no arrow, and a link in a heading or written as raw HTML is left as it is (`src/markdown/external-links.ts`).
 
-`astro build` also writes the text version of the site for command-line clients to `/text/ja.txt` and `/text/en.txt` (`src/pages/text/[lang].txt.ts`, built by `src/lib/text-site.ts`): the about text, the five latest posts, the profile links and how to get in touch (the email address and a DM on Twitter (self-proclaimed X)), with every line in 80 terminal columns. The email address and the profile links come from `src/lib/profile-links.ts`, which `/llms.txt`, the sections of the top page and the site footer use as well.
+`astro build` also writes the text version of the site for command-line clients to `/text/ja.txt` and `/text/en.txt` (`src/pages/text/[lang].txt.ts`, built by `src/lib/text-site.ts`): the about text, the five latest posts, the profile links and how to get in touch (the email address and a DM on Twitter (self-proclaimed X)), with every line in 80 terminal columns. The email address and the profile links come from `src/lib/profile-links.ts`, which `/llms.txt`, the sections of the top page and, for the links, the site footer use as well.
 
 Unit tests (`*.test.ts` next to the code) cover logic such as the Hono routes, the blog frontmatter schema, the RSS items and the Markdown plugins; `src/lib/server/api.ts` and
-`workers/publish/src/app.ts` are tested with `app.request()`, and the plugins in `src/markdown/` with Sätteri's `markdownToHtml()`. `src/test/css-source.ts` reads the CSS of a `.css` file or of the `<style>` of an `.astro` file as rules with their `@media` and `@supports` conditions (`parseCss` and the other functions), so that a test can ask which rules set a property under which condition instead of matching the text of the CSS. Pages are checked by eye instead. What still moves under `prefers-reduced-motion: reduce` is measured in a browser: `node scripts/audit/reduced-motion.mjs --root . --port 4612` uses Playwright's Chromium (`bunx playwright install chromium` if it is not installed yet) and serves the build without building it again, so run `bun run build` first. It opens every page of the build but the top pages, whose stage still fades between its sections, and `/404` at 1440px and 390px in both themes, counts the running animations and transitions after the page opens, a Tab, hovers, a scroll and clicks, and exits with 1 when any is left (build with `LINA_DEV_PAGES=1` to include the sample posts and the dev pages); `--motion no-preference` only lists them. `src/styles/reduced-motion.test.ts` fails when a rule outside `@media (prefers-reduced-motion: reduce)` in a `.css` file or in a `<style>` element of an `.astro` file under `src/`, except the stage (see “The stage”), sets `transition` or a `transition-*` property to a value other than `none`, and one of its selectors is in no rule after it in the same source that is directly in `@media (prefers-reduced-motion: reduce)` and sets `transition: none`. `node scripts/audit/external-links.mjs` reads every HTML file in headless Chromium and exits with 1 when a link to another host lacks `target="_blank"`, `rel="noopener"` or the note that says it opens in a new tab, or when a link on the site has `target="_blank"` or the note; `--skip <css>` leaves out the links inside the elements it matches. It does not run in CI.
+`workers/publish/src/app.ts` are tested with `app.request()`, and the plugins in `src/markdown/` with Sätteri's `markdownToHtml()`. `src/test/css-source.ts` reads the CSS of a `.css` file or of the `<style>` of an `.astro` file as rules with their `@media` and `@supports` conditions (`parseCss` and the other functions), so that a test can ask which rules set a property under which condition instead of matching the text of the CSS. Pages are checked by eye instead. What still moves under `prefers-reduced-motion: reduce` is measured in a browser: `node scripts/audit/reduced-motion.mjs --root . --port 4612` uses Playwright's Chromium (`bunx playwright install chromium` if it is not installed yet) and serves the build without building it again, so run `bun run build` first. It opens every page of the build but the top pages, whose stage still fades between its sections, and `/404` at 1440px and 390px, counts the running animations and transitions after the page opens, a Tab, hovers, a scroll and clicks, and exits with 1 when any is left (build with `LINA_DEV_PAGES=1` to include the sample posts and the dev pages); `--motion no-preference` only lists them. `src/styles/reduced-motion.test.ts` fails when a rule outside `@media (prefers-reduced-motion: reduce)` in a `.css` file or in a `<style>` element of an `.astro` file under `src/`, except the stage (see “The stage”), sets `transition` or a `transition-*` property to a value other than `none`, and one of its selectors is in no rule after it in the same source that is directly in `@media (prefers-reduced-motion: reduce)` and sets `transition: none`. `node scripts/audit/external-links.mjs` reads every HTML file in headless Chromium and exits with 1 when a link to another host lacks `target="_blank"`, `rel="noopener"` or the note that says it opens in a new tab, or when a link on the site has `target="_blank"` or the note; `--skip <css>` leaves out the links inside the elements it matches. It does not run in CI.
 
-Colors are tested the same way. `src/styles/tokens.test.ts` checks that the plan A tokens have the values of the design, that every foreground and background token pair used for text (a translucent background is laid over each fill that can come under it) reaches 4.5:1 (WCAG AA) in both themes, that the text of the stage reaches it on the grounds of the stage, and that 3:1 is reached by `--focus-ring` on the page backgrounds, every diff bar of a code block on its line and the focus ring of a code block on `--code`, and `src/styles/hardcoded-colors.test.ts` fails when a color value (`#rrggbb`, `rgb()`, `hsl()` and the like) is written in a `.css` file other than `src/styles/tokens.css`, or in a `<style>` element or a `style`, `fill`, `stroke`, `stop-color` or `color` attribute of an `.astro` file. Use the tokens (`var(--text)` and so on) instead; inline SVG takes `currentColor`. `src/styles/token-references.test.ts` fails when a `var(--name)` without a fallback in an `.astro`, `.css` or `.ts` file under `src/` reads a custom property that no file under `src/` defines (`--font-body`, `--font-mono-latin` and `--font-stage`, which the Fonts API defines, count as defined), because a browser does not report such a read and the property falls back to its inherited or initial value.
+Colors are tested the same way. `src/styles/tokens.test.ts` checks that every foreground and background token pair used for text (a translucent background is laid over each fill that can come under it) reaches 4.5:1 (WCAG AA), that the text of the stage reaches it on the grounds of the stage, and that the lines and marks that carry a meaning, such as the focus outline and the diff bars of a code block, reach 3:1, and `src/styles/hardcoded-colors.test.ts` fails when a color value (`#rrggbb`, `rgb()`, `hsl()` and the like) is written in a `.css` file other than `src/styles/tokens.css`, or in a `<style>` element or a `style`, `fill`, `stroke`, `stop-color` or `color` attribute of an `.astro` file. Use the tokens (`var(--text)` and so on) instead; inline SVG takes `currentColor`. `src/styles/token-references.test.ts` fails when a `var(--name)` without a fallback in an `.astro`, `.css` or `.ts` file under `src/` reads a custom property that no file under `src/` defines (`--font-heading`, `--font-mono-latin` and `--font-stage`, which the Fonts API defines, count as defined), because a browser does not report such a read and the property falls back to its inherited or initial value.
 
-`bun run a11y` audits the built site in headless Chromium: every page of the build at 1440px and 390px in both themes. It fails on an axe result with `serious` or `critical` impact or any `color-contrast` result. Axe cannot decide the contrast of some text, for example over a gradient, an image, a pseudo-element or another element, so `scripts/a11y/run.ts` measures that text on a screenshot with the glyphs hidden and fails under 4.5:1 (3:1 for large text). Run `LINA_DEV_PAGES=1 bun run build` first to include the posts and the dev pages; it does not run in CI. It opens the pages without their Content Security Policy (Playwright's `bypassCSP`), which would block the style tag that hides the glyphs for the contrast check. Pass paths, `--widths` or `--themes` to narrow it.
+`bun run a11y` audits the built site in headless Chromium: every page of the build at 1440px and 390px. It fails on an axe result with `serious` or `critical` impact or any `color-contrast` result. Axe cannot decide the contrast of some text, for example over a gradient, an image, a pseudo-element or another element, so `scripts/a11y/run.ts` measures that text on a screenshot with the glyphs hidden and fails under 4.5:1 (3:1 for large text). Run `LINA_DEV_PAGES=1 bun run build` first to include the posts and the dev pages; it does not run in CI. It opens the pages without their Content Security Policy (Playwright's `bypassCSP`), which would block the style tag that hides the glyphs for the contrast check. Pass paths or `--widths` to narrow it.
 
 ## 🎨 CSS
 
@@ -91,29 +92,20 @@ whose layout loads only `tokens.css`, `sr-only.css` and the CSS of the stage (se
 
 | File         | Holds                                                                      |
 | :----------- | :------------------------------------------------------------------------- |
-| `tokens.css` | Color tokens (CSS variables): the plan A tokens for the light and dark themes, and the colors that stay the same in both themes, with those of the stage (`--stage-*`) and of code blocks (`--code-*`) |
-| `global.css` | The frame of the page (`html`, `body` and `.site-content`: no margin, the full height, and the footer at the bottom of a short page), the side padding of the page (`--page-gutter`: 16px, 20px from 768px and 64px from 900px) and the width of its content (`.page-width`: at most 1440px including the padding, centered, with `--page-gutter` on both sides, for the header, the footer and the body of a page), the font and the variables of `html` (`--font-mono`, `--header-h`, the height of the sticky header, `--ease-out`, the easing of the movements, and `font-synthesis-weight`), the colors of `body` (which switch with the theme at once), the links (with `.link-title`, the title of a card link that the light theme underlines), the keyboard focus outline (none on `<main tabindex="-1">`, which the skip link focuses) and the scroll padding of the page (at the top the height of the sticky header and a gap, 8px at the bottom), which the anchors, `#main` and the focused element stop inside |
-| `sr-only.css` | The classes that hide text from the eyes: `.sr-only`, `.sr-only-focusable` (hidden until it has the focus, for the skip link) and `.sr-only-narrow` (hidden below 768px) |
-| `controls.css` | Buttons (`.btn`, `.btn-acc`, `.btn-ghost`), icon buttons (`.iconbtn`, `.iconbtn-acc`) and page switch links (`.ws`, `.ws.on`) of plan A |
-| `window.css` | Plan A windows (`.win`, `.article-body details` and an article's message boxes; a link window turns its border on hover, and an accordion while its `<summary>` is hovered or focused), the title row of a window (`.win-title`), the `<summary>` of an accordion (`details.win` and `.article-body details`, a plus while closed and a minus while open), the grid background (`.gridbg`) and the avatar shadow (`.av-shadow`). The turn of the border stops its transition under `prefers-reduced-motion: reduce` |
-| `labels.css` | Labels of plan A: the caption `.label` (whose declarations the labels of an article's message boxes share), the bordered tag `.tag` and the orange category chip `.chip-acc` |
-| `motion.css` | The blinking cursor of the name logo in the site header (`.blink-on`), which stays shown under `prefers-reduced-motion: reduce` |
+| `tokens.css` | Color tokens (CSS variables). The site is always dark, so there is one set: the colors of the brand and of the pages, most of which are other names of the colors of the stage (`--stage-*`), and those of code blocks (`--code-*`) |
+| `global.css` | The frame of the page (`html`, `body` and `.site-content`: no margin, the full height, and the footer at the bottom of a short page), the side padding of the page (`--page-gutter`, 16px to 64px with the width of the viewport) and the width of its content (`.page-width`: at most 1440px including the padding, centered, with `--page-gutter` on both sides, for the header, the head and the body of a page and the footer), the fonts and the variables of `html` (`--font-sans`, `--font-mono`, `--header-h`, the height of the sticky header, `--ease-out`, the easing of the movements, `--slant`, the angle of the slanted blocks, and `--cut` and `--cut-s`, the notched corners), the links (with `.link`, the underline of a link inside a text), the keyboard focus outline (none on `<main tabindex="-1">`, which the skip link focuses) and the scroll padding of the page (at the top the height of the sticky header and a gap, 8px at the bottom), which the anchors, `#main` and the focused element stop inside |
+| `sr-only.css` | The classes that hide text from the eyes: `.sr-only` and `.sr-only-focusable` (hidden until it has the focus, for the skip link) |
+| `parts.css` | The two shapes that the components and the articles share: the slanted label (`.slant-chip`), and an accordion (`<details>` of an article and of the table of contents on a narrow page) |
 
 A global file holds only what several components share.
 Styles that belong to one component go in that component's scoped `<style>`.
-Color values are written only in `tokens.css`; other CSS, global or scoped, uses the tokens with `var(--…)`. The one exception is `black` in the masks of `window.css` and of the stage, which sets only the opacity and is never drawn.
-A component that must style an element outside its own markup, such as `<html data-theme>`,
-wraps only that selector in `:global()`, as in `:global(:root[data-theme="dark"]) .x`.
-It does so for `:root` and `html` too, although Astro adds no scope attribute to them either way.
-The elements that rendered Markdown outputs are styled by plain CSS files in `src/markdown/`: `article.css`, whose rules sit under `.article-body` instead of in `:global()`, and `highlight.css` for the windows of code blocks.
+Color values are written only in `tokens.css`; other CSS, global or scoped, uses the tokens with `var(--…)`. The one exception is `black` in the masks of `src/components/site/PageHead.astro` and of the stage, which sets only the opacity and is never drawn.
+A component that must style an element outside its own markup wraps only that selector in `:global()`.
+The elements that rendered Markdown outputs are styled by plain CSS files in `src/markdown/`: `article.css`, whose rules sit under `.article-body` instead of in `:global()`, and `highlight.css` for code blocks.
 
-The inline script in the `<head>` of `src/layouts/Layout.astro` (`THEME_SCRIPT` in `src/lib/theme.ts`) sets `<html data-theme>` before the first paint.
-It sets the light theme when `localStorage` holds `light` under the key `theme`, and the dark theme in every other case: nothing saved, any other value, or `localStorage` throwing. It does not read `prefers-color-scheme` and does not follow changes of the OS setting.
-Without JavaScript, the page keeps the dark theme that `Layout.astro` renders.
-`src/components/site/ThemeToggle.astro` switches the theme with `toggleTheme` and saves it under the same key; when saving throws, the switch lasts only until the next page.
-The top page is always dark and has neither the script nor the switch.
+The design is one of a few parts: a head with contour lines and the orange band of the top page, hairlines between the parts of a page instead of boxes, and text in the fonts of the reader's device. What is not the post itself has as few words as possible. An icon without a visible text has a name for assistive technology and a `title`.
 
-The site header (`src/components/site/SiteHeader.astro`) is on every page but the top page, which has a bar of its own (`src/components/home/TopBar.astro`). Both show the same items: `about`, `blog`, `watch`, `mia` and `contact`. In the bar each one leads to a section of the top page. In the header (`navLinks` in `src/components/site/site-nav.ts`) `blog` leads to `/blog/` and is marked as the current item there, and the others lead to their sections of the top page.
+The site header (`src/components/site/SiteHeader.astro`) is on every page but the top page, which has a bar of its own (`src/components/home/TopBar.astro`). Both show the same items: `about`, `blog`, `watch`, `mia` and `contact`. In the bar each one leads to a section of the top page. In the header (`navLinks` in `src/components/site/site-nav.ts`) `blog` leads to `/blog/` and is marked as the current item there, and the others lead to their sections of the top page. On a narrow screen the logo is the face mark, so that the five items fit at every width without a menu. On the page of a post the header also has a line that shows how far the reader has read (`src/components/article/article-reading.ts`).
 
 Breakpoints are the widths of the viewport at which a layout changes.
 In `@media`, `sizes` and `matchMedia`, write the wide side of a width N as `min-width: N` and the narrow side as `max-width: N-1`, without decimals such as `767.98px`, so that a viewport of exactly N px is on the wide side. `src/styles/breakpoints.test.ts` fails on a `min-width` or `max-width` of any other value.
@@ -121,14 +113,11 @@ The breakpoints of the stage are in `em` and are not in the table (see “The st
 
 | Width    | From this width (`min-width: N`) |
 | :------- | :------------------------------- |
-| `768px`  | The sides of a page are 20px instead of 16px, a section heading is 40px, the footer shows its columns instead of only the email address and Twitter (self-proclaimed X), and the end of an article is in two columns |
-| `900px`  | The sides of a page are 64px, a section heading is 52px, and a post row has four columns |
-| `1024px` | The bar of the header holds the navigation and the language switch instead of the menu button, the footer has three columns, and an article has the column of its table of contents |
-| `1280px` | The title and the end of an article lose the rules for the narrower widths |
+| `768px`  | The site header has the name logo instead of the face mark, a post row has its date, title and tags on one line, the footer is one row, and the text of an article is 17px instead of 16px |
+| `1024px` | The band of the page head stands inside the page with its hatched line, and an article has the column of its table of contents |
 
-`src/dev/components.astro` shows the plan A styles and the components on one page, with a file for each section in `src/dev/sections/` and the data of the samples in `src/dev/samples.ts`, and `src/dev/markdown.astro` shows `src/markdown/sample.md` the way articles are rendered.
+`src/dev/components.astro` shows the components on one page, with a file for each section in `src/dev/sections/` and the data of the samples in `src/dev/samples.ts`, and `src/dev/markdown.astro` shows `src/markdown/sample.md` the way articles are rendered.
 `astro dev` serves them at `/dev/components/` and `/dev/markdown/`, and `astro build` leaves them out of the build unless `LINA_DEV_PAGES=1` is set.
-Add `?theme=dark` or `?theme=light` to the URL of `/dev/components/` to see that theme whatever is saved.
 To check them in a build, run `LINA_DEV_PAGES=1 bun run build`.
 That build also loads the posts in `src/content/blog-dev/` (see “Project Structure”), so pages that list posts, such as `/blog/`, and the page of a post, such as `/blog/dev-preview-sample/` with an older and a newer post beside it, can be checked with posts in them.
 A new component adds a section file to `src/dev/sections/` and lists it in `src/dev/components.astro`, and a new Markdown syntax adds its examples to `src/markdown/sample.md`. The components of the top page (`src/components/home/`) have no samples, because they work only on the stage.
@@ -164,23 +153,27 @@ The tests of the breakpoints, the page width, `--header-h` and `--ease-out`, and
 Fonts are self-hosted with the Astro Fonts API (`fonts` in `astro.config.mjs`). `astro build`
 downloads them from Google Fonts, and pages load them from `/_astro/fonts/`, never from a font
 CDN. `src/layouts/Layout.astro` emits the `@font-face` rules on every page but the top page and
-sets `--font-body` on `html`; `src/styles/global.css` builds `--font-mono` there from
-`--font-mono-latin` (JetBrains Mono) and `--font-body`. Those pages preload no font file.
+sets `--font-heading` on `html`; `src/styles/global.css` builds `--font-mono` there from
+`--font-mono-latin` (JetBrains Mono) and `--font-sans`. Those pages preload no font file.
 
 | CSS variable     | Font                                                  | Weights       | Used for                                                                                                              |
 | :--------------- | :---------------------------------------------------- | :------------ | :-------------------------------------------------------------------------------------------------------------------- |
-| `--font-body`    | Zen Kaku Gothic New                                   | 400, 700, 900 | Everything by default: Japanese and body text, headings, navigation, buttons                                          |
-| `--font-mono`    | JetBrains Mono, then Zen Kaku Gothic New for Japanese | 400-800       | Labels, numbers, dates and code                                                                                       |
-| `--font-stage`   | Zen Kaku Gothic New, only the characters of the page  | 500, 700, 900 | The top page, in place of `--font-body`                                                                               |
+| `--font-sans`    | The Japanese font of the reader's device              | 400, 700      | Everything by default: the text of an article, navigation and the rows of a list                                      |
+| `--font-heading` | Zen Kaku Gothic New, only the characters of headings  | 900           | The title of a page and of a post, and the headings of an article                                                     |
+| `--font-mono`    | JetBrains Mono, then `--font-sans` for Japanese       | 400-800       | The navigation, numbers, dates and code                                                                               |
+| `--font-stage`   | Zen Kaku Gothic New, only the characters of the page  | 500, 700, 900 | The top page                                                                                                          |
 
 Components use these variables and never name a font. Form controls (`button`, `input`,
 `select`, `textarea`) do not inherit `font-family` from `html`, so components set
-`font: inherit` on them. Zen Kaku Gothic New 500 in the design is written as `font-weight: 400`,
-because `--font-body` has no 500. `font-synthesis-weight: none` on `html` keeps the browser from
-faking a weight that is not loaded.
+`font: inherit` on them.
+
+`--font-heading` is a subset too: `loadHeadingTexts()` in `src/lib/blog/post-texts-source.ts` collects
+the titles and the headings of the posts for the build. Google ignores the list of characters and
+splits the font into about 120 chunks again when the list has more than about 1000 of them, which
+works as well but adds their `@font-face` rules to every page, so the pages do not preload the font.
 
 `--font-stage` is one file for each weight with only the characters that the top page can show. The
-`@font-face` rules of `--font-body`, which Google splits into chunks, are 270KB in every page, too
+`@font-face` rules of the whole font, which Google splits into chunks, are 270KB in every page, too
 much for a page that has to be on screen before its films. `stageGlyphs()` in `src/stage/glyphs.ts`
 collects the characters for the build: the texts of the page, what Lina and Mia say, the titles of
 the videos, and the titles and descriptions of the newest posts. A character that is missing there is drawn
@@ -208,11 +201,11 @@ image is transformed at request time.
 The favicons are files of the brand kit in `public/favicon/`, copied without changes, so their
 URLs do not change between builds.
 The face icons in `src/assets/icon/` are the SVG files of the brand kit, kept as they are:
-`FaceIcon` and the top page use their URLs in `<img>` elements, and `astro build` only gives the
+the site header and the top page use their URLs in `<img>` elements, and `astro build` only gives the
 files hashed names.
 
 `src/lib/og/og-image.ts` draws an OGP image from a title, a language, a category and a sponsor with
-Satori and sharp, in Node: the ink ground and grid of plan A in the dark colors of
+Satori and sharp, in Node: an ink ground with a grid in the colors of
 `src/styles/tokens.css`, the orange band, the category chip and the name logo
 `src/assets/name-logo/t3_full_for-dark.svg` of the brand kit, kept as it is. A sponsored post
 also has a "PR" chip and a row with the sponsor's name. A title is cut after three lines with an
@@ -237,13 +230,12 @@ frame, so it is indented by blank cells. Every line fits in 80 columns.
 The avatars of the character are cut from v2.1, a set of transparent PNGs of 2160 × 3840,
 3840 × 2160 and 4320 × 7680 pixels that is kept outside the repository (`~/Pictures/v2.1.zip`).
 Unzip the set into a new empty directory and run `bun run import:avatars <directory>/v2.1` to
-write four lossless WebP files to `src/assets/`: `lgtm-fullbody`, shown in the sample article, and
+write two lossless WebP files to `src/assets/`: `lgtm-fullbody`, shown in the sample article, and
 `main-visual`, the source of the text art (both 1356 × 2390, centred in a frame of the ratio
-851:1500), `lgtm-bastup` (748 × 600), shown at the end of a post, and `hate` (145 × 192), the face in
-the message boxes of an article. `scripts/avatars/avatars.ts` crops each original to the bounds of
+851:1500). `scripts/avatars/avatars.ts` crops each original to the bounds of
 its non-transparent pixels and shrinks it to that size, because the originals are too large to
 commit. The output is the same on every run. A component that shows one passes `Picture` the widths
-it is shown at, at 1x and 2x, as `widths`, and the matching `sizes`, as `ArticleEnd.astro` does.
+it is shown at, at 1x and 2x, as `widths`, and the matching `sizes`.
 
 Every file whose name carries a content hash, images and fonts included, is written to
 `/_astro/`. `astro build` copies `public/_headers` to the build output, and the
@@ -302,15 +294,14 @@ Policy into a `<meta http-equiv="content-security-policy">` at the end of `<head
 | Directive    | Value set in `astro.config.mjs`                                         | For                                  |
 | :----------- | :---------------------------------------------------------------------- | :----------------------------------- |
 | `img-src`    | `'self' https://img.ikili.pro https://i.ytimg.com`                      | Article images and YouTube thumbnails |
-| `script-src` | The hashes of `THEME_SCRIPT` and of the boot script of the stage | The theme script and the script that starts the top page |
+| `script-src` | The hash of the boot script of the stage                                | The script that starts the top page  |
 | `frame-src`  | `https://www.youtube-nocookie.com`                                      | Article videos |
 
-`THEME_SCRIPT` (`src/lib/theme.ts`) and the boot script of the stage (`stageBootScript()` in
-`src/stage/boot.ts`) are rendered with `is:inline`, which Astro does not hash, so
-`astro.config.mjs` computes their SHA-256 hashes from the same texts instead of writing the values.
-The scripts come before the `<meta>`, which applies only to what follows it, so the hashes have no
-effect while the policy is a `<meta>`; they are there so that the same policy also works as a
-header. The `slot="head"` script of `/dev/components/` is before the `<meta>` too.
+The boot script of the stage (`stageBootScript()` in `src/stage/boot.ts`) is rendered with
+`is:inline`, which Astro does not hash, so `astro.config.mjs` computes its SHA-256 hash from the same
+text instead of writing the value. The script comes before the `<meta>`, which applies only to what
+follows it, so the hash has no effect while the policy is a `<meta>`; it is there so that the same
+policy also works as a header.
 
 No element has a `style` attribute, and the policy allows none: `styleDirective` is not set,
 so `style-src` holds only `'self'` and the hashes of `<style>` elements. Pass values with classes

@@ -159,21 +159,25 @@ async function rgbOf(png: Buffer) {
 const IS_INK = 128;
 
 describe("OG_COLORS", () => {
-  it("色は tokens.css のダークの値と一致する", () => {
+  it("色は tokens.css のブランドの色と一致する", () => {
     const css = readFileSync(
       new URL("../../styles/tokens.css", import.meta.url),
       "utf8",
     );
-    const light = tokens(css, ":root");
-    const dark = { ...light, ...tokens(css, ':root[data-theme="dark"]') };
-    expect(OG_COLORS).toEqual({
-      bg: dark["--bg"],
-      grid: dark["--grid"],
-      text: dark["--text"],
-      muted: dark["--muted"],
-      keyword: dark["--keyword"],
-      ink: dark["--ink"],
+    const brand = tokens(css, ":root");
+    const { grid, ...colors } = OG_COLORS;
+    expect(colors).toEqual({
+      bg: brand["--ink"],
+      text: brand["--ivory"],
+      muted: brand["--comment"],
+      keyword: brand["--keyword"],
+      ink: brand["--ink"],
     });
+    // The lines of the grid are `--ivory`, almost transparent, and have no token.
+    const ivory = brand["--ivory"]
+      .match(/[0-9a-f]{2}/g)
+      ?.map((channel) => Number.parseInt(channel, 16));
+    expect(grid).toBe(`rgba(${ivory?.join(", ")}, 0.045)`);
   });
 });
 

@@ -4,8 +4,8 @@
  * (`src/stage/`).
  *
  * It does not use `Layout.astro`: the page has its own bar in place of the site header and no site
- * footer, it is always dark, and its CSS is `src/stage/stage.css` with the color tokens and the
- * visually hidden box, without the other global files. The inline script of `src/stage/boot.ts`
+ * footer, and its CSS is `src/stage/stage.css` with the color tokens and the visually hidden box,
+ * without the other global files. The inline script of `src/stage/boot.ts`
  * runs first, so that what the first section needs is already on its way when the module script of
  * the page starts.
  */
@@ -32,7 +32,7 @@ const { lang, title, image } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="dark">
+<html lang={lang}>
   <head>
     <meta charset="utf-8">
     <meta
