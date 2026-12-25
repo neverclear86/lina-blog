@@ -59,7 +59,7 @@ export function yamlString(text: string): string {
  * newline. The same input gives the same text.
  *
  * It does not check the input. The frontmatter must have passed `blogSchema`, which rejects
- * more than 5 topics, as `parseArticleMarkdown` and the `blog` collection check it.
+ * more than 5 topics, as `checkArticle` and the `blog` collection check it.
  *
  * @param input The frontmatter, body, URL of the original and whether to publish.
  * @returns The text of the file.

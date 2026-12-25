@@ -34,7 +34,7 @@ export type Signer = {
 
 /** Time limits, which tests shorten. */
 export type NostrLimits = {
-  /** Of reading the relay list and of each answer of the bunker, in milliseconds. */
+  /** Of each answer of the bunker, in milliseconds. */
   timeoutMs?: number;
   /** Of reading from and sending to a relay. */
   relay?: ConversationLimits;
@@ -62,7 +62,7 @@ export async function readNostr(options: {
   log: (line: string) => void;
 }): Promise<NostrRead> {
   const { pubkey, indexRelays, limits, log } = options;
-  const listed = await fetchWriteRelays(pubkey, indexRelays, limits?.timeoutMs);
+  const listed = await fetchWriteRelays(pubkey, indexRelays, limits?.relay);
   if (!listed.ok) {
     log(listed.message);
     return { ok: false, description: "リレーの一覧（kind 10002）が読めません" };

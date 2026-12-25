@@ -1,8 +1,8 @@
 import { parseDocument } from "yaml";
 
 /**
- * Reads the YAML of a frontmatter as Astro reads the frontmatter of a post, so that the publish
- * Worker accepts only what `astro build` can read, with the same values. The options repeat those
+ * Reads the YAML of a frontmatter as Astro reads the frontmatter of a post, so that the check of an
+ * article accepts only what `astro build` can read, with the same values. The options repeat those
  * of Astro's own reader (`@astrojs/internal-helpers/yaml`); the test compares the two.
  *
  * @param source The text between the `---` lines.

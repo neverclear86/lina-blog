@@ -2,7 +2,7 @@
  * The articles that Lina wrote on Zenn before this blog, newest first. The top page fills its list
  * with them while the blog has fewer posts than the list shows (`topArticles` in `./top-articles`).
  *
- * Posts of this blog that the publishing Worker also sends to Zenn do not belong here, or they
+ * Posts of this blog that `scripts/deliver/` also sends to Zenn do not belong here, or they
  * would show up twice.
  */
 export interface ZennArticle {

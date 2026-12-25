@@ -1,8 +1,8 @@
 ---
 /**
  * The head of the page of a blog post: `PageHead` with the tags, which lead to the pages that list
- * their posts, the title, and a row of facts: the date, the reading time and, for a post that is on
- * Nostr (`nostrUrl`), a link to its article there, which opens in a new tab.
+ * their posts, the title, and a row of facts: the date, the reading time and a link to the article
+ * of the post on Nostr (`nostrUrl`), which opens in a new tab.
  *
  * A title with more characters than `LONG` is set smaller, so that it stays within a few lines. A
  * browser that can find the ends of Japanese phrases breaks the title there.
@@ -23,8 +23,8 @@ interface Props {
   tags: readonly BlogTag[];
   /** Reading time of the post in minutes. */
   minutes: number;
-  /** Address of the article of the post on Nostr, for a post that is on Nostr. */
-  nostrUrl?: string;
+  /** Address of the article of the post on Nostr. */
+  nostrUrl: string;
   /** Origin of the site, to tell that `nostrUrl` leaves it. */
   site: URL;
 }
@@ -48,17 +48,15 @@ const { title, date, tags, minutes, nostrUrl, site } = Astro.props;
   <p class="facts">
     <PostDate date={date} large />
     <span lang="en">{minutes} min</span>
-    {nostrUrl && (
-      <a
-        class="link"
-        href={nostrUrl}
-        lang="en"
-        {...externalLinkAttrs(nostrUrl, site)}
-      >
-        nostr
-        <ExternalNote lang="ja" arrow />
-      </a>
-    )}
+    <a
+      class="link"
+      href={nostrUrl}
+      lang="en"
+      {...externalLinkAttrs(nostrUrl, site)}
+    >
+      nostr
+      <ExternalNote lang="ja" arrow />
+    </a>
   </p>
 </PageHead>
 

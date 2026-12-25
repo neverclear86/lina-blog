@@ -8,8 +8,8 @@ import {
   nostr,
   SIGNER_PUBKEY,
 } from "../nostr/fake-nostr";
+import { openBunkerClient } from "../nostr/nip46-client";
 import { openNip46Session } from "../nostr/nip46-message";
-import { signEventWithBunker } from "../nostr/nip46-signer";
 import {
   type ArticleEventTemplate,
   buildArticleEvent,
@@ -33,7 +33,7 @@ const WITH_SPONSOR: Options["frontmatter"] = {
   sponsor: { name: "スポンサー名", url: "https://example.com/" },
 };
 
-const BODY = "\n本文の 1 行目\n\n![図](https://img.ikili.pro/abc.png)\n";
+const BODY = "\n本文の 1 行目\n\n![図](https://ikili.pro/img/abc.webp)\n";
 
 const OPTIONS: Options = {
   frontmatter: FRONTMATTER,
@@ -174,19 +174,21 @@ describe("buildDeletionEvent", () => {
     });
   });
 
-  it("signEventWithBunker にそのまま渡すと、author の鍵で署名された kind 5 が返る", async () => {
+  it("署名役にそのまま渡すと、author の鍵で署名された kind 5 が返る", async () => {
     nostr.reset();
     vi.stubGlobal("WebSocket", FakeNostrSocket);
     const opened = openNip46Session(CLIENT_KEY, SIGNER_PUBKEY);
     if (!opened.ok) throw new Error(opened.message);
     const template = buildDeletionEvent(DELETION);
-    const signed = await signEventWithBunker(template, {
+    const client = openBunkerClient({
       session: opened.session,
       relays: [BUNKER_RELAY],
       secret: "s3cret",
       perms: "sign_event:5",
-      now: DELETION.now,
+      now: () => DELETION.now,
     });
+    const signed = await client.signEvent(template);
+    client.close();
     if (!signed.ok) throw new Error(signed.message);
     expect(verifyEvent(signed.event)).toBe(true);
     expect(signed.event).toMatchObject({ ...template, pubkey: AUTHOR_PUBKEY });

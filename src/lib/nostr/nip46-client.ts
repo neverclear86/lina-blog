@@ -1,8 +1,5 @@
-/**
- * A remote signer (NIP-46) asked many times over one connection. `nip46-signer.ts` opens a
- * connection for each ask instead.
- */
-import type { EventTemplate } from "nostr-tools/pure";
+/** A remote signer (NIP-46) asked many times over one connection. */
+import type { EventTemplate, NostrEvent } from "nostr-tools/pure";
 import {
   openLink,
   PUBKEY_PATTERN,
@@ -10,12 +7,17 @@ import {
   readPublicKey,
   readSignedEvent,
 } from "./nip46-link";
-import type { Nip46Session } from "./nip46-message";
-import type { PublicKeyResult, SignResult } from "./nip46-signer";
+import type { Nip46Result, Nip46Session } from "./nip46-message";
 import { remoteReason } from "./remote-reason";
 
 /** Time limit in milliseconds of opening the connection, and of each answer. */
 const DEFAULT_TIMEOUT_MS = 10_000;
+
+/** Result of {@link BunkerClient.getPublicKey}. `message` explains a failure for the log. */
+export type PublicKeyResult = Nip46Result<{ pubkey: string }>;
+
+/** Result of {@link BunkerClient.signEvent}. `message` explains a failure for the log. */
+export type SignResult = Nip46Result<{ event: NostrEvent }>;
 
 /**
  * A connection to a remote signer, made by {@link openBunkerClient}. Ask one thing at a time:
@@ -67,7 +69,6 @@ export function openBunkerClient(options: {
     session,
     now,
     options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
-    "wait",
   );
   let stopped: string | undefined;
   let pubkey: string | undefined;

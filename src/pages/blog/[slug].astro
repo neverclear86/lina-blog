@@ -17,10 +17,10 @@
  * header (`readingProgress` of `Layout`) draws, and marks the item of the `h2` that the reader is in
  * with `aria-current="location"`. The line is hidden until it runs.
  *
- * A post that is on Nostr has a link to its article on njump (`nostrArticleUrl`) in the head.
+ * The head links to the article of the post on njump (`nostrArticleUrl`), because every published
+ * article is sent to Nostr too.
  */
 import { type CollectionEntry, getCollection, render } from "astro:content";
-import { nostrPublishedSlugs } from "virtual:lina-published-slugs";
 import type { GetStaticPaths } from "astro";
 import ArticleBody from "../../components/article/ArticleBody.astro";
 import ArticleHead from "../../components/article/ArticleHead.astro";
@@ -37,7 +37,6 @@ import {
   readingMinutes,
 } from "../../lib/blog/blog-pages";
 import { nostrArticleUrl } from "../../lib/blog/nostr-address";
-import { isNostrPublished } from "../../lib/blog/published-articles";
 import { postOgImagePath } from "../../lib/og/og-pages";
 import { NOSTR_NPUB } from "../../lib/profile-links";
 
@@ -63,9 +62,7 @@ if (!site) {
 const url = blogPostUrl(slug, site);
 const minutes = readingMinutes(post.body);
 const notice = sponsorNotice(sponsor);
-const nostrUrl = isNostrPublished(slug, nostrPublishedSlugs)
-  ? nostrArticleUrl({ npub: NOSTR_NPUB, slug })
-  : undefined;
+const nostrUrl = nostrArticleUrl({ npub: NOSTR_NPUB, slug });
 ---
 
 <Layout

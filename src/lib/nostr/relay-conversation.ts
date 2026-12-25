@@ -7,9 +7,8 @@ export type ConversationLimits = {
 };
 
 /**
- * Talks to one relay over one connection until `onMessage` returns a value. Unlike the single
- * exchange in `nostr-relays.ts`, it may send many messages, and a relay that keeps answering is
- * not cut before `totalMs`.
+ * Talks to one relay over one connection until `onMessage` returns a value. It may send many
+ * messages, and a relay that keeps answering is not cut before `totalMs`.
  *
  * @param relay URL of the relay.
  * @param limits The time limits.
