@@ -113,7 +113,7 @@ whose layout loads only `tokens.css`, `sr-only.css` and the CSS of the stage (se
 
 A global file holds only what several components share.
 Styles that belong to one component go in that component's scoped `<style>`.
-Color values are written only in `tokens.css`; other CSS, global or scoped, uses the tokens with `var(--…)`. The one exception is `black` in the masks of `src/components/site/PageHead.astro` and of the stage, which sets only the opacity and is never drawn.
+Color values are written only in `tokens.css`; other CSS, global or scoped, uses the tokens with `var(--…)`. The one exception is `black` in the masks of `src/components/site/PageHead.astro`, of `src/pages/404.astro` and of the stage, which sets only the opacity and is never drawn.
 A component that must style an element outside its own markup wraps only that selector in `:global()`.
 The elements that rendered Markdown outputs are styled by plain CSS files in `src/markdown/`: `article.css`, whose rules sit under `.article-body` instead of in `:global()`, and `highlight.css` for code blocks.
 
