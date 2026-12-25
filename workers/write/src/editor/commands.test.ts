@@ -144,6 +144,44 @@ describe("link と pasteLink", () => {
   });
 });
 
+describe("note と details", () => {
+  const box = (text: string) =>
+    `<aside class="note">\n\n${text}|\n\n</aside>\n\n`;
+
+  it.each([
+    ["空の行に入れる", "|", box("")],
+    ["書いている行の下に入れる", "一|", `一\n\n${box("")}`],
+    ["選んだ文字を中に移す", "一⟦二⟧三", `一\n\n${box("二")}三`],
+    ["太字は、印ごと移す", "**⟦LED⟧**", box("**LED**")],
+    [
+      "太字の一部を選んでも、印を分けない",
+      "一**黒い⟦猫⟧**",
+      `一\n\n${box("**黒い猫**")}`,
+    ],
+    ["太字にまたがっても、印を分けない", "⟦一**二⟧三**", box("一**二三**")],
+    [
+      "読まれない印も、印ごと移す",
+      "**⟦猫（ねこ）⟧**は",
+      `${box("**猫（ねこ）**")}は`,
+    ],
+    [
+      "リンクを分けない",
+      "[⟦猫⟧](https://a.example/)",
+      box("[猫](https://a.example/)"),
+    ],
+    ["コードを分けない", "`⟦猫⟧`", box("`猫`")],
+    ["リストの印ごと移す", "- 一\n- ⟦二⟧", `- 一\n\n${box("- 二")}`],
+  ])("%s", (_name, before, after) => {
+    expect(run(before, commands.note)).toBe(after);
+  });
+
+  it("折りたたみも、太字を印ごと移す", () => {
+    expect(run("**⟦LED⟧**", commands.details)).toBe(
+      "<details>\n<summary>見出し</summary>\n\n**LED**|\n\n</details>\n\n",
+    );
+  });
+});
+
 describe("photos", () => {
   const add = (position: number) => (view: EditorView) =>
     commands.photos(view, ["a.webp", "b.webp"], position, true);

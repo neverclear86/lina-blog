@@ -276,6 +276,33 @@ function gaps(
   };
 }
 
+/** The marks around words. Half of a pair is only text, so a pair is never split. */
+const PAIRED =
+  /^(?:Emphasis|StrongEmphasis|Strikethrough|InlineCode|Link|Image)$/;
+
+/** A part with the whole of the marks that it cuts, and with the mark that its first line starts with. */
+function withMarks(state: EditorState, part: Part): Part {
+  let { from, to } = part;
+  const cut = boldAround(state, part);
+  treeUpTo(state, to).iterate({
+    from,
+    to,
+    enter(node) {
+      if (!PAIRED.test(node.name)) return;
+      if (node.from < part.to && node.to > part.from) {
+        cut.push({ from: node.from, to: node.to });
+      }
+    },
+  });
+  for (const mark of cut) {
+    from = Math.min(from, mark.from);
+    to = Math.max(to, mark.to);
+  }
+  const line = state.doc.lineAt(from);
+  const start = LINE_START.exec(line.text)?.[0].length ?? 0;
+  return { from: from <= line.from + start ? line.from : from, to };
+}
+
 /**
  * Inserts lines of their own at the cursor, with a blank line above and below: Markdown between
  * HTML tags is only read as Markdown with one (docs/markdown.md).
@@ -285,7 +312,8 @@ function gaps(
  */
 function insertBlock(view: EditorView, before: string, after: string): void {
   const { state } = view;
-  const { from, to } = state.selection.main;
+  const { main } = state.selection;
+  const { from, to } = main.empty ? main : withMarks(state, main);
   const first = state.doc.lineAt(from);
   const last = state.doc.lineAt(to);
   const selected = state.sliceDoc(from, to);
