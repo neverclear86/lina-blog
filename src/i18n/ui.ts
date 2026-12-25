@@ -48,45 +48,14 @@ const ja = {
   "code.copy.doneMessage": "コードをコピーしました",
   "code.copy.failMessage":
     "コピーできませんでした。コードを選んであるので、手でコピーしてください",
-  // Contact page and the contact section of the top page.
-  "contact.lead": "お仕事のご相談、コラボのお誘いなどはこちらから。",
-  "contact.dm.before": "フォームのほか、",
-  "contact.dm.after": " の DM でも受け付けています。",
+  // The contact section of the top page. Every "contact.*" key is shown there (`SHOWN` in
+  // src/stage/glyphs.ts).
   "contact.title": "お問い合わせ",
-  "contact.description":
-    "創好リナへのお問い合わせのフォームです。お仕事のご相談、コラボのお誘いなどはこちらから。",
-  "contact.open": "フォームをひらく",
-  "contact.kind": "ご用件",
-  "contact.kind.work": "お仕事のご相談",
-  "contact.kind.collab": "コラボのお誘い",
-  "contact.kind.other": "その他",
-  "contact.name": "お名前",
-  "contact.email": "メールアドレス",
-  "contact.message": "内容",
-  "contact.submit": "送信する",
-  // Contact form: the status line, the text under a rejected field and the noscript notice.
-  "contact.error.invalid": "正しい形式で入力してください。",
-  "contact.error.invalidChoice": "選択肢から選んでください。",
-  "contact.error.invalidEmail": "メールアドレスの形式で入力してください。",
-  "contact.error.newline": "改行を入れずに入力してください。",
-  "contact.error.required": "入力してください。",
-  "contact.error.requiredChoice": "選んでください。",
-  // "{max}" is replaced with the limit by contactFieldMessage in
-  // src/components/contact/contact-form.ts.
-  "contact.error.tooLong": "{max} 文字以内で入力してください。",
-  "contact.noscript": "送信には JavaScript が必要です。",
-  "contact.status.failed":
-    "送信できませんでした。時間をおいてもう一度お試しください。",
-  "contact.status.invalid": "入力内容を確かめてください。",
-  "contact.status.network":
-    "通信できませんでした。接続を確かめてもう一度お試しください。",
-  "contact.status.sending": "送信中…",
-  "contact.status.sent": "送信しました。ありがとうございます！",
-  "contact.status.turnstile": "確認に失敗しました。もう一度送信してください。",
-  "contact.status.unavailable":
-    "確認を読み込めませんでした。ページを再読み込みしてください。",
-  "contact.status.waiting":
-    "確認が終わるまで少し待ってから、もう一度送信してください。",
+  "contact.copy": "コピー",
+  "contact.copyDone": "メールアドレスをコピーしました",
+  "contact.copyFail":
+    "コピーできませんでした。アドレスを選んで、手でコピーしてください",
+  "contact.dm.after": " の DM でも受け付けています。",
   // Name after "© <year>" in the site footer and at the end of the top page.
   "footer.copyrightHolder": "創好リナ",
   // Names of the two <nav> of the site footer: the pages of the site and the links to profiles.
@@ -246,42 +215,12 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     "code.copy.doneMessage": "Copied the code.",
     "code.copy.failMessage":
       "Couldn't copy. The code is selected, so copy it by hand.",
-    "contact.lead":
-      "For work inquiries, collaborations and more, get in touch here.",
-    "contact.dm.before": "You can also send me a DM on ",
-    "contact.dm.after": ".",
     "contact.title": "Contact",
-    "contact.description":
-      "The contact form for Tsukusu Lina, for work inquiries, collaborations and more.",
-    "contact.open": "Open the form",
-    "contact.kind": "Topic",
-    "contact.kind.work": "Work inquiry",
-    "contact.kind.collab": "Collaboration",
-    "contact.kind.other": "Other",
-    "contact.name": "Name",
-    "contact.email": "Email",
-    "contact.message": "Message",
-    "contact.submit": "Send",
-    "contact.error.invalid": "Enter a valid value.",
-    "contact.error.invalidChoice": "Choose one of the options.",
-    "contact.error.invalidEmail": "Enter a valid email address.",
-    "contact.error.newline": "Remove the line breaks.",
-    "contact.error.required": "This field is required.",
-    "contact.error.requiredChoice": "Please choose one.",
-    "contact.error.tooLong": "Use {max} characters or fewer.",
-    "contact.noscript": "Sending requires JavaScript.",
-    "contact.status.failed":
-      "Couldn't send your message. Please try again later.",
-    "contact.status.invalid": "Please check the marked fields.",
-    "contact.status.network":
-      "Couldn't reach the server. Check your connection and try again.",
-    "contact.status.sending": "Sending…",
-    "contact.status.sent": "Sent. Thank you!",
-    "contact.status.turnstile": "Verification failed. Please send again.",
-    "contact.status.unavailable":
-      "Couldn't load the verification. Please reload the page.",
-    "contact.status.waiting":
-      "Please wait for the verification to finish, then send again.",
+    "contact.copy": "Copy",
+    "contact.copyDone": "Copied the email address.",
+    "contact.copyFail":
+      "Couldn't copy. Select the address and copy it by hand.",
+    "contact.dm.after": ".",
     "footer.copyrightHolder": "Tsukusu Lina",
     "footer.linksLabel": "Links",
     "footer.siteLabel": "Site",

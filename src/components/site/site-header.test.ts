@@ -38,7 +38,7 @@ describe("SiteHeader のナビ", () => {
     expect(
       markup.match(/<a href=\{item\.href\} aria-current=\{item\.current\}>/g),
     ).toHaveLength(2);
-    expect(markup).not.toMatch(/class="btn\b|contactPagePath|nav\.contact/);
+    expect(markup).not.toMatch(/class="btn\b|mailto:|nav\.contact/);
   });
 
   it("ロゴは言語のトップのページを指す", () => {

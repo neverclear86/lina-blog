@@ -13,8 +13,8 @@ export type { Face, LinaFace, Line } from "./lines-types";
 const scripts: Scripts = { ja, en };
 
 /**
- * The lines in the language of the page. Only the type of the locales is imported: their values
- * would come in a file of their own, which the contact form uses too, and hold up the start.
+ * The lines in the language of the page. Only the type of the locales is imported, so that the start
+ * does not wait for a file with their values.
  */
 export const SCRIPT = scripts[document.documentElement.lang as Locale] ?? ja;
 

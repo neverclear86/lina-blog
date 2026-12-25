@@ -24,14 +24,14 @@ describe("openGraphTags", () => {
         lang: "ja",
         title: "ikili.pro",
         description: "ページの説明",
-        url: "https://example.com/ja/contact/",
+        url: "https://example.com/blog/hello/",
       }),
     ).toEqual([
       { property: "og:title", content: "ikili.pro" },
       { property: "og:description", content: "ページの説明" },
       {
         property: "og:url",
-        content: "https://example.com/ja/contact/",
+        content: "https://example.com/blog/hello/",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "ikili.pro" },

@@ -4,12 +4,12 @@ import { footerProfileLinks, footerSiteLinks } from "./footer-links";
 const SITE = new URL("https://ikili.pro");
 
 describe("footerSiteLinks", () => {
-  it("日本語のページではトップ・プロフィール・ブログ・お問い合わせの順に、言語のトップとその節と /blog/ とお問い合わせのページを指す", () => {
+  it("日本語のページではトップ・プロフィール・ブログ・お問い合わせの順に、言語のトップとその節と /blog/ を指す", () => {
     expect(footerSiteLinks("ja").map(({ key, href }) => [key, href])).toEqual([
       ["nav.top", "/ja/"],
       ["nav.about", "/ja/#about"],
       ["nav.blog", "/blog/"],
-      ["nav.contact", "/ja/contact/"],
+      ["nav.contact", "/ja/#contact"],
     ]);
   });
 
@@ -18,16 +18,17 @@ describe("footerSiteLinks", () => {
       "/en/",
       "/en/#about",
       "/blog/",
-      "/en/contact/",
+      "/en/#contact",
     ]);
   });
 });
 
 describe("footerProfileLinks", () => {
-  it("日本語のページでは PROFILE_LINKS の 5 つの後ろに RSS を並べる", () => {
+  it("日本語のページでは メールアドレス、PROFILE_LINKS の 5 つ、RSS の順に並べる", () => {
     expect(
       footerProfileLinks("ja", SITE).map(({ label, href }) => [label, href]),
     ).toEqual([
+      ["contact@ikili.pro", "mailto:contact@ikili.pro"],
       ["YouTube", "https://www.youtube.com/@LinaTsukusu"],
       ["Twitter(自称X)", "https://x.com/TsukusuLina"],
       ["GitHub", "https://github.com/neverclear86"],
@@ -46,9 +47,10 @@ describe("footerProfileLinks", () => {
     );
   });
 
-  it("プロフィールは external で target を _blank、rel を me noopener にし、RSS は external でなく target も rel も付けない", () => {
+  it("プロフィールは external で target を _blank、rel を me noopener にし、メールと RSS は external でなく target も rel も付けない", () => {
     const links = footerProfileLinks("ja", SITE);
     expect(links.map(({ external }) => external)).toEqual([
+      false,
       true,
       true,
       true,
@@ -57,6 +59,7 @@ describe("footerProfileLinks", () => {
       false,
     ]);
     expect(links.map(({ target }) => target)).toEqual([
+      undefined,
       "_blank",
       "_blank",
       "_blank",
@@ -65,6 +68,7 @@ describe("footerProfileLinks", () => {
       undefined,
     ]);
     expect(links.map(({ rel }) => rel)).toEqual([
+      undefined,
       "me noopener",
       "me noopener",
       "me noopener",
@@ -73,4 +77,18 @@ describe("footerProfileLinks", () => {
       undefined,
     ]);
   });
+
+  it.each([
+    ["ja", "Twitter(自称X)"],
+    ["en", "Twitter (self-proclaimed X)"],
+  ] as const)(
+    "%s: どの幅でも見せる連絡先は、メールアドレスと %s の 2 つである",
+    (lang, twitter) => {
+      expect(
+        footerProfileLinks(lang, SITE)
+          .filter(({ contact }) => contact)
+          .map(({ label }) => label),
+      ).toEqual(["contact@ikili.pro", twitter]);
+    },
+  );
 });

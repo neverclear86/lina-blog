@@ -96,9 +96,8 @@ describe("窓のタイトル行", () => {
     ]);
   });
 
-  it("お問い合わせの窓、404 の窓、目次の窓のタイトル行は win-title を付け、window-title の写しは残らない", () => {
+  it("404 の窓、目次の窓のタイトル行は win-title を付け、window-title の写しは残らない", () => {
     const marks = [
-      ["components/contact/ContactForm.astro", '<p class="win-title">'],
       ["pages/404.astro", '<p class="win-title">'],
       [
         "components/article/ArticleToc.astro",

@@ -17,7 +17,7 @@ import type { Script } from "./lines-types.ts";
 
 /** The keys of `src/i18n/ui.ts` whose texts the top page shows. */
 const SHOWN =
-  /^(?:stage|top|hero|nav|latest|footer)\.|^blog\.(?:author|tag\.)|^contact\.(?:title|lead|open|dm\.)/;
+  /^(?:stage|top|contact|hero|nav|latest|footer)\.|^blog\.(?:author|tag\.)/;
 
 /** Texts written in the components of the top page, and the characters of any date or number. */
 const WRITTEN = "つくす りな みあ 日本語 © · × – ° … ↗ → ★ ￥";

@@ -151,9 +151,9 @@ export const en: Script = {
       a: [
         {
           face: "notice",
-          text: "Thank you. The form or a DM, please.\nWhen Lina earns, my budget grows, too.",
+          text: "Thank you. An email or a DM, please.\nWhen Lina earns, my budget grows, too.",
           short:
-            "The form or a DM, please.\nWhen Lina earns,\nmy budget grows, too.",
+            "An email or a DM, please.\nWhen Lina earns,\nmy budget grows, too.",
         },
       ],
     },
@@ -234,7 +234,7 @@ export const en: Script = {
   touch: {
     lina: [
       { face: "akire", text: "Wh-what is it?" },
-      { face: "wow", text: "This isn't the contact form!" },
+      { face: "wow", text: "This isn't the contact desk!" },
       { face: "akire", text: "Poke all you like, nothing comes out" },
       { text: "So you poke! Here and now!!" },
       { face: "joy", text: "That tickles!!" },

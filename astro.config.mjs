@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import cloudflare from "@astrojs/cloudflare";
 import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
-import { defineConfig, envField, fontProviders } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 import { devPages, devPagesEnabled } from "./src/dev/dev-pages.ts";
 import { DEFAULT_LOCALE, LOCALES } from "./src/i18n/locales.ts";
 import { renderAnsiArt, renderPlainArt } from "./src/lib/ansi-art/ansi-art.ts";
@@ -317,12 +317,10 @@ export default defineConfig({
       directives: [
         // This site, article images and YouTube thumbnails.
         "img-src 'self' https://img.ikili.pro https://i.ytimg.com",
-        // The Turnstile widget of the contact form and the players of article videos.
-        "frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com",
+        // The players of article videos.
+        "frame-src https://www.youtube-nocookie.com",
       ],
       scriptDirective: {
-        // Turnstile's api.js, added by the contact form.
-        resources: ["'self'", "https://challenges.cloudflare.com"],
         hashes: [
           inlineHash(THEME_SCRIPT),
           inlineHash(stageBootScript(STAGE_VERSION)),
@@ -332,18 +330,6 @@ export default defineConfig({
   },
   // Sessions are not used; this also keeps the adapter from provisioning a KV namespace.
   session: false,
-  // Turnstile site key of the contact form, public and read at build time because the page is
-  // prerendered; set it in the environment or `.env`. The default is Cloudflare's test site key,
-  // whose widget always passes with a dummy token that a production secret key rejects.
-  env: {
-    schema: {
-      TURNSTILE_SITE_KEY: envField.string({
-        context: "client",
-        access: "public",
-        default: "1x00000000000000000000AA",
-      }),
-    },
-  },
   // Every locale, including the default, has a URL prefix (`/ja/`, `/en/`). Pages outside
   // `src/pages/[lang]/`, such as `/blog/`, have none; see the i18n() note in `src/fetch.ts`.
   i18n: {

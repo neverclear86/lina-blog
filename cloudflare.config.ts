@@ -21,12 +21,6 @@ export default defineConfig({
       // The Worker reads the built files through this binding. The Cloudflare adapter adds the
       // same name when it is missing; it is written here to keep it next to its use.
       ASSETS: bindings.assets(),
-      // Binding for the contact form notification mail built by src/lib/contact/contact-mail.ts. The
-      // recipient is not written here but kept in the CONTACT_MAIL_TO secret (.dev.vars locally), and
-      // a binding without a destination restriction can only send to verified destination addresses.
-      CONTACT_MAIL: bindings.sendEmail({
-        allowedSenderAddresses: ["noreply@ikili.pro"],
-      }),
     },
     observability: { enabled: true },
   },

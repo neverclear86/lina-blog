@@ -8,13 +8,13 @@ import {
   externalLinkAttrs,
   isExternalLink,
 } from "../../lib/external-link";
-import { PROFILE_LINKS } from "../../lib/profile-links";
-import { contactPagePath, homeSectionPath, topPagePath } from "./site-nav";
+import { CONTACT_EMAIL, PROFILE_LINKS } from "../../lib/profile-links";
+import { homeSectionPath, topPagePath } from "./site-nav";
 
 /**
  * Which footer a page shows: "full" has the name logo, the site and links columns and the band
- * with the copyright; "compact" has only the face mark and the copyright, as the design draws
- * the footer of an article.
+ * with the copyright; "compact" has only the face mark, the copyright and the ways to get in touch,
+ * for the page of an article.
  */
 export type FooterVariant = "full" | "compact";
 
@@ -27,15 +27,14 @@ export interface FooterSiteLink {
 
 /**
  * Returns the links of the site column in order: the top page of `lang`, then its profile
- * section, the blog (`/blog/`, which has no locale prefix) and the contact page
- * (`contactPagePath`).
+ * section, the blog (`/blog/`, which has no locale prefix) and its contact section.
  */
 export function footerSiteLinks(lang: Locale): FooterSiteLink[] {
   return [
     { key: "nav.top", href: topPagePath(lang) },
     { key: "nav.about", href: homeSectionPath(lang, "about") },
     { key: "nav.blog", href: "/blog/" },
-    { key: "nav.contact", href: contactPagePath(lang) },
+    { key: "nav.contact", href: homeSectionPath(lang, "contact") },
   ];
 }
 
@@ -45,12 +44,18 @@ export interface FooterProfileLink extends ExternalLinkAttrs {
   href: string;
   /** Whether the link leaves the site, so that its name is followed by `ExternalNote`. */
   external: boolean;
+  /**
+   * Whether it is a way to get in touch, the email address or Twitter (self-proclaimed X), which
+   * the footer of every page shows at every width.
+   */
+  contact: boolean;
 }
 
 /**
- * Returns the links of the links column in order: the profiles of `PROFILE_LINKS`, then RSS. A
- * profile leaves the site, so it is `external` and gets `target="_blank"` and `rel="me noopener"`.
- * RSS is on the site and gets none of them.
+ * Returns the links of the links column in order: the email address, the profiles of
+ * `PROFILE_LINKS`, then RSS. A profile leaves the site, so it is `external` and gets
+ * `target="_blank"` and `rel="me noopener"`. The email address and RSS do not leave the site and get
+ * none of them.
  *
  * @param site Astro's `site`, which decides which links leave the site.
  */
@@ -58,15 +63,24 @@ export function footerProfileLinks(
   lang: Locale,
   site: URL,
 ): FooterProfileLink[] {
-  const link = (label: string, href: string, rel?: string) => ({
+  const link = (
+    label: string,
+    href: string,
+    { rel, contact = false }: { rel?: string; contact?: boolean } = {},
+  ) => ({
     label,
     href,
+    contact,
     external: isExternalLink(href, site),
     ...externalLinkAttrs(href, site, rel),
   });
   return [
+    link(CONTACT_EMAIL, `mailto:${CONTACT_EMAIL}`, { contact: true }),
     ...PROFILE_LINKS.map((profile) =>
-      link(profile.label[lang], profile.url, "me"),
+      link(profile.label[lang], profile.url, {
+        rel: "me",
+        contact: profile.id === "twitter",
+      }),
     ),
     link("RSS", FEED_PATH),
   ];

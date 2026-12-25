@@ -155,6 +155,7 @@ button {
   .spec dd,
   .more span,
   .dm,
+  .copied,
   .aside
 ) {
   text-wrap: pretty;
@@ -1416,15 +1417,31 @@ html:not(.js) .col {
   color: var(--ivory);
 }
 
+/*
+ * The email address, and the button that copies it. Together they are as wide as the list of the
+ * profiles below, and the button wraps under the address when both do not fit
+ */
 #contact .btn {
-  width: min(100%, 27.5rem);
+  flex: 1 1 auto;
   min-height: 4.5rem;
   padding: 0 1.5rem;
   font-size: 1.625rem;
-  justify-content: space-between;
+}
+#contact .btn::selection {
+  background: var(--ink);
+  color: var(--ivory);
 }
 #contact .acts {
+  width: min(100%, 27.5rem);
   margin-top: var(--gap-s);
+}
+/* What came of the copy. A line is kept free for it, so that a message of one line does not move the text below */
+.copied {
+  min-height: 1.5rem;
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  color: var(--stage-soft);
 }
 .links {
   width: min(100%, 27.5rem);
@@ -2625,7 +2642,6 @@ html:not(.js) #contact,
     gap: 0.875rem 1.5rem;
   }
   #contact .btn {
-    width: 100%;
     min-height: 4rem;
     font-size: min(1.375rem, 5.2vw);
     white-space: nowrap;

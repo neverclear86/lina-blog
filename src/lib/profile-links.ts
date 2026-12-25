@@ -1,11 +1,12 @@
 /**
- * Links to the profiles on other services, shared by the sections of the top page
- * (`src/components/home/`), `/llms.txt` (`src/lib/llms.ts`), the text version of the site
- * (`src/lib/text-site.ts`), the links column of the site footer
- * (`src/components/site/footer-links.ts`) and the line about a DM on Twitter (self-proclaimed X) in
- * the contact page (`src/pages/[lang]/contact/index.astro`).
+ * The email address and the links to the profiles on other services, shared by the sections of the
+ * top page (`src/components/home/`), `/llms.txt` (`src/lib/llms.ts`), the text version of the site
+ * (`src/lib/text-site.ts`) and the site footer (`src/components/site/footer-links.ts`).
  */
 import type { Locale } from "../i18n/locales";
+
+/** The address that messages to Lina go to. This is the only place it is written. */
+export const CONTACT_EMAIL = "contact@ikili.pro";
 
 /** A profile on another service. */
 export interface ProfileLink {

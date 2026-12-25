@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 const DIR = new URL("./", import.meta.url);
 
 /** The directories of the components by section. */
-const SECTIONS = ["article", "blog", "contact", "home", "site"];
+const SECTIONS = ["article", "blog", "home", "site"];
 
 /**
  * Returns a file name without the extension (`.astro`, `.ts`, `.test.ts`) and the hyphens, in

@@ -37,10 +37,6 @@ describe("Breadcrumb の配線", () => {
       "components/article/ArticleHead.astro",
       '<Breadcrumb lang="ja" items={blogPostBreadcrumb(slug, date)} />',
     ],
-    [
-      "pages/[lang]/contact/index.astro",
-      "<Breadcrumb lang={lang} items={crumbs} />",
-    ],
   ])(
     "%s は言語を渡して Breadcrumb を置き、パンくずの規則を持たない",
     (path, tag) => {

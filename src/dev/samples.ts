@@ -21,9 +21,9 @@ export const longCrumbs = blogPostBreadcrumb(
   new Date("2026-05-01T00:00:00Z"),
 );
 export const sampleSite = new URL("https://ikili.pro");
-export const contactCrumbs = [
+export const englishCrumbs = [
   { text: "~", href: "/en/", label: translate("en", "nav.top") },
-  { text: "contact" },
+  { text: "blog" },
 ];
 
 // Sponsors for the notice samples: one with a URL of another site, whose name is a link that
@@ -45,7 +45,7 @@ export const samplePrevPost: ComponentProps<typeof PostNav>["prev"] = {
 export const sampleNextPost: ComponentProps<typeof PostNav>["next"] = {
   data: {
     title:
-      "Cloudflare Workersで静的なページとAPIを同じWorkerから配信し、お問い合わせのフォームまで1つにまとめた構成の記録",
+      "Cloudflare Workersで静的なページとAPIを同じWorkerから配信し、最新の動画の取得まで1つにまとめた構成の記録",
     slug: "sample-post-long-title",
   },
 };
@@ -77,7 +77,7 @@ export const sampleListPosts: ComponentProps<typeof PostRows>["posts"] = [
   {
     data: {
       title:
-        "Cloudflare Workersで静的なページとAPIを同じWorkerから配信し、お問い合わせのフォームまで1つにまとめた構成の記録",
+        "Cloudflare Workersで静的なページとAPIを同じWorkerから配信し、最新の動画の取得まで1つにまとめた構成の記録",
       slug: "sample-post-long-title",
       date: new Date("2026-09-12"),
       tags: ["技術", "制作記", "日記"],
