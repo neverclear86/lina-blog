@@ -2,7 +2,18 @@
   "name": "lina-blog-write",
   "private": true,
   "type": "module",
+  "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@replit/codemirror-vim": "^6.4.0"
+  },
   "devDependencies": {
-    "fake-indexeddb": "^6.2.9"
+    "@cloudflare/vite-plugin": "^2.0.0",
+    "cf": "^1.4.0",
+    "fake-indexeddb": "^6.2.9",
+    "vite": "^8.4.2"
   }
 }

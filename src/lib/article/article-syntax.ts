@@ -358,6 +358,54 @@ export function replaceImages(
   return result + body.slice(end);
 }
 
+/** A mark that a reader would see as it is, or a link that leads nowhere. */
+export type DeadMark = { kind: "link" | "bold"; from: number };
+
+const NOT_TEXT = new Set([
+  ...HTML_NODES,
+  "FencedCode",
+  "CodeBlock",
+  "InlineCode",
+  "EmphasisMark",
+  "Escape",
+  "URL",
+  "LinkLabel",
+  "LinkReference",
+  "HorizontalRule",
+]);
+
+/**
+ * Lists the links without words or without a target, and the `**` that make nothing bold, such as
+ * those of `**「猫」**が`: CommonMark takes no mark that stands between a bracket and a letter.
+ */
+export function listDeadMarks(body: string): DeadMark[] {
+  const tree = parseBody(body);
+  const definitions = linkDefinitions(body, tree);
+  const found: DeadMark[] = [];
+  const skipped: { from: number; to: number }[] = [];
+  tree.iterate({
+    enter(node) {
+      const { name, from, to } = node;
+      if (name === "Link") {
+        const url = linkTarget(body, node.node, definitions)?.url;
+        const isEmpty = /^\[\s*\]/.test(body.slice(from, to));
+        if (url !== undefined && (isEmpty || /^(?:https?:\/\/)?$/.test(url))) {
+          found.push({ kind: "link", from });
+        }
+      }
+      if (!NOT_TEXT.has(name)) return true;
+      skipped.push({ from, to });
+      return false;
+    },
+  });
+  for (const { index } of body.matchAll(/\*\*/g)) {
+    if (!skipped.some(({ from, to }) => index < to && index + 2 > from)) {
+      found.push({ kind: "bold", from: index });
+    }
+  }
+  return found.sort((a, b) => a.from - b.from);
+}
+
 const ARTICLE_URL = /^https?:\/\/ikili\.pro\/blog\/([^/?#\s]+)\/?(?:[?#].*)?$/i;
 
 /**

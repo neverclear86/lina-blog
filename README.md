@@ -3,6 +3,7 @@
 The repository of [ikili.pro](https://ikili.pro), the personal site and blog of Tsukusu Lina, a self-proclaimed virtual ikiri programmer.
 Astro 7 prerenders almost every page, and Cloudflare Workers serves them from Workers Static Assets, with a Hono app in `src/fetch.ts` for the routes that run on the Worker, such as the newest videos and the text version of the site for curl.
 Articles are written in a private repository, whose workflow builds and deploys the site with them and sends them to Nostr and Zenn (`docs/articles.md`).
+The page to write them with, https://write.ikili.pro, is a Worker of its own in `workers/write/` (see “The writing page”).
 
 ## 🚀 Project Structure
 
@@ -64,9 +65,15 @@ Articles are written in a private repository, whose workflow builds and deploys 
 │   ├── test/           # Helpers for the tests, and the test that checks this tree
 │   └── types/          # Type declarations of modules that no package declares: `cloudflare:workers` and the virtual modules of `astro.config.mjs`
 └── workers/
-    └── write/          # The page to write articles with (being built)
-        └── src/        # Its code
-            └── sync/   # The articles on the device, their sync with GitHub, and the publish buttons. It knows nothing of the DOM
+    └── write/          # The writing page, https://write.ikili.pro (see “The writing page”), with its own `package.json`, Worker config and Vite config
+        ├── build/      # The Vite plugin that gives a build its version and tells the service worker which files to keep
+        ├── public/     # Its security headers, icons and web app manifest, copied as they are
+        └── src/        # The page; directly in it are its CSS, the token of the device, the messages, and `desk.ts`, which connects `ui/` to `sync/`
+            ├── editor/ # The CodeMirror editor that shows Markdown in its form, its buttons and its photos
+            ├── photo/  # Shrinks a photo and drops its EXIF before it is added
+            ├── shell/  # The service worker, the version of the page, and the photos that Android shares with it
+            ├── sync/   # The articles on the device, their sync with GitHub, and the publish buttons. It knows nothing of the DOM
+            └── ui/     # The list, the article, its settings and the dialogs
 ```
 
 The tree names directories only, so that it does not repeat the comment at the top of each file. `src/test/readme-tree.test.ts` fails when the tree names a directory that does not exist or leaves out one that holds files; `src/content/blog/`, which Git ignores, is listed all the same, and below `src/pages/<name>/` a directory is a part of a URL and is not listed.
@@ -89,7 +96,7 @@ Colors are tested the same way. `src/styles/tokens.test.ts` checks that every fo
 
 `bun run a11y` audits the built site in headless Chromium: every page of the build at 1440px and 390px. It fails on an axe result with `serious` or `critical` impact or any `color-contrast` result. Axe cannot decide the contrast of some text, for example over a gradient, an image, a pseudo-element or another element, so `scripts/a11y/run.ts` measures that text on a screenshot with the glyphs hidden and fails under 4.5:1 (3:1 for large text). Run `LINA_DEV_PAGES=1 bun run build` first to include the posts and the dev pages; it does not run in CI. It opens the pages without their Content Security Policy (Playwright's `bypassCSP`), which would block the style tag that hides the glyphs for the contrast check. Pass paths or `--widths` to narrow it.
 
-The sync of the editor (`workers/write/src/sync/`) also has a random test, `random.test.ts`. It runs the real code with stand-ins for GitHub, the storage, the screen and the clock (`fake-world.ts`): devices with several pages, a clone that pushes, requests that fail or arrive late, and pages that die at any step. It checks that no text is lost and that nothing is published or withdrawn without the button. `bun run test` tells few stories; after a change to the sync, tell many with other seeds, such as `SYNC_SEED=1000000 SYNC_RUNS=5000 bunx vitest run workers/write/src/sync/random.test.ts`. A story that fails is printed with its seed, and `SYNC_SEED=<seed> SYNC_RUNS=1` tells it again.
+The sync of the writing page (`workers/write/src/sync/`) also has a random test, `random.test.ts`. It runs the real code with stand-ins for GitHub, the storage, the screen and the clock (`fake-world.ts`): devices with several pages, a clone that pushes, requests that fail or arrive late, and pages that die at any step. It checks that no text is lost and that nothing is published or withdrawn without the button. `bun run test` tells few stories; after a change to the sync, tell many with other seeds, such as `SYNC_SEED=1000000 SYNC_RUNS=5000 bunx vitest run workers/write/src/sync/random.test.ts`. A story that fails is printed with its seed, and `SYNC_SEED=<seed> SYNC_RUNS=1` tells it again.
 
 ## 🎨 CSS
 
@@ -323,6 +330,20 @@ therefore never need the same hashes.
 To check the policy, run `bun run preview:worker` and open the pages: the console of the browser
 lists the violations.
 
+## ✍️ The writing page
+
+`workers/write/` is the page that articles are written with, on the phone and on the PC. It has no server: the browser keeps the articles in IndexedDB and exchanges them with the private repository through the API of GitHub, with a fine-grained token that is pasted into the page once per device. It is on an origin of its own so that nothing on ikili.pro can read the token.
+
+- It opens and saves without a network, and syncs when the network is back. A service worker keeps its files.
+- Drafts are committed by themselves, with `[skip ci]`. A published article is committed only by its buttons, which start the workflow.
+- Two devices may edit the same article: the fields and lines are merged, and a clash makes a copy.
+- The marks of Markdown are hidden until the cursor comes to them (`src/editor/looks.ts`). The text is always the Markdown itself, and nothing in it is drawn as HTML.
+- The service worker does not replace an open page. Before a button takes effect, the page compares its version with `/version.json` and loads the newest one, because it has to check an article with the same code as `scripts/import/`.
+
+`src/sync/` holds the rules. Its functions get GitHub, the storage, the screen and the clock from outside (`src/sync/ports.ts`), so that its random test (see “Project Structure”) can run them with stand-ins.
+
+`bun run dev:write` starts it at `localhost:8788`. It asks for a token there too; use one for a repository that you can throw away.
+
 ## 🧰 Tools
 
 `flake.nix` pins Bun and Node.js, and CI uses the same versions. With Nix and [direnv](https://direnv.net/), run `direnv allow` once and the tools are on `PATH` in this directory; without direnv, run `nix develop`. `nix flake update` moves both to the newest versions in nixpkgs. The other tools (cf, Biome, TypeScript and so on) are in `package.json`.
@@ -338,6 +359,8 @@ All commands are run from the root of the project, from a terminal:
 | `bun install`         | Installs dependencies                               |
 | `bun dev`             | Starts local dev server at `localhost:4321`         |
 | `bun run build`       | Builds the site to `.cloudflare/output/v1/`         |
+| `bun run build:write` | Builds the writing page to `workers/write/.cloudflare/output/v1/` |
+| `bun run dev:write`   | Starts the writing page at `localhost:8788` (see “The writing page”) |
 | `bun preview`         | Previews the build locally in `workerd`             |
 | `bun run preview:worker` | Builds, then serves the built Worker with `astro preview` |
 | `bun run format`      | Formats files with Biome                            |
@@ -375,7 +398,7 @@ Biome does not format or lint Markdown (`markdown` in `biome.json`), because the
 
 GitHub Actions runs four workflows:
 
-- `.github/workflows/ci.yml` runs on every pull request: `biome ci`, `bun run typecheck`, `bun run test` and `bun run build`.
+- `.github/workflows/ci.yml` runs on every pull request: `biome ci`, `bun run typecheck`, `bun run test`, `bun run build` and `bun run build:write`.
 - `.github/workflows/lighthouse.yml` runs on every pull request: it builds the site with
   `LINA_DEV_PAGES=1`, measures `/ja/`, `/en/`, `/blog/` and `/blog/dev-preview-sample/` served
   by `astro preview` with Lighthouse CI as mobile (three runs each, set in `lighthouserc.cjs`) and
@@ -384,7 +407,7 @@ GitHub Actions runs four workflows:
   `lighthouserc.cjs` fails the job: the target of `/blog/` is 95 and those of `/ja/`, `/en/` and
   `/blog/dev-preview-sample/` are lower. A score of another category under 95 only makes a
   warning in the log.
-- `.github/workflows/deploy.yml` imports the published articles, builds the site, runs `cf deploy --prebuilt` and sends the articles to Nostr and Zenn (`docs/articles.md`). It is a reusable workflow, which the workflow of the private repository of the articles (`scripts/articles-repo/publish.yml`) calls on a push there. A running deploy always finishes; if several runs are queued meanwhile, only the latest waiting run is kept. For now it stops after the build, until `deploy` in `publish.yml` is set to `true`.
+- `.github/workflows/deploy.yml` imports the published articles, builds the site and the writing page, runs `cf deploy --prebuilt` for both and sends the articles to Nostr and Zenn (`docs/articles.md`). It is a reusable workflow, which the workflow of the private repository of the articles (`scripts/articles-repo/publish.yml`) calls on a push there. A running deploy always finishes; if several runs are queued meanwhile, only the latest waiting run is kept. For now it stops after the build, until `deploy` in `publish.yml` is set to `true`.
 - `.github/workflows/start-publish.yml` runs on every push to `main` and starts the workflow of the repository of the articles, so that a change of the site is deployed too.
 
 Check the Worker locally with `bun run preview:worker`, which builds the site and serves it with `astro preview` at `localhost:4321` (static pages, `/api/*` and the other Hono routes).

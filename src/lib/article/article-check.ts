@@ -3,10 +3,12 @@ import { applyArticleDefaults, isEmptyValue } from "./article-defaults.ts";
 import { buildArticleEvent, fitsBunkerRequest } from "./article-event.ts";
 import {
   bodyOf,
+  type DeadMark,
   FILE_NAME,
   htmlTokens,
   imageFileName,
   imageTargets,
+  listDeadMarks,
   replaceImages,
 } from "./article-syntax.ts";
 import { readArticle, splitArticle } from "./article-text.ts";
@@ -44,7 +46,7 @@ export type ArticleProblemCode =
   | "nostr_size";
 
 /** What the author is told about an article that can be published. */
-export type ArticleNoteCode = "zenn_not_tech";
+export type ArticleNoteCode = "zenn_not_tech" | "dead_link" | "dead_bold";
 
 /** One finding: a code for programs, and a sentence for the author. */
 export type ArticleFinding<Code extends string> = {
@@ -345,6 +347,33 @@ function checkZenn(
   return problems;
 }
 
+/** Tells of the marks that the author did not mean to leave like this. They do not stop anything. */
+function noteDeadMarks(body: string): ArticleCheckResult["notes"] {
+  const marks = listDeadMarks(body);
+  const linesOf = (kind: DeadMark["kind"]) => {
+    const lines = marks
+      .filter((mark) => mark.kind === kind)
+      .map(({ from }) => lineAt(body, from));
+    return [...new Set(lines)].join("、");
+  };
+  const links = linesOf("link");
+  const bold = linesOf("bold");
+  const notes: ArticleCheckResult["notes"] = [];
+  if (links !== "") {
+    notes.push({
+      code: "dead_link",
+      message: `文字か行き先の無いリンクがあります（本文の ${links} 行目）。`,
+    });
+  }
+  if (bold !== "") {
+    notes.push({
+      code: "dead_bold",
+      message: `太字にならない ** があります（本文の ${bold} 行目）。「」や句読点は、** の外に出してください。`,
+    });
+  }
+  return notes;
+}
+
 /** Tells whether the event of the article, in the form it is sent in, fits in one request. */
 function fitsNostr(
   slug: string,
@@ -438,6 +467,8 @@ export function checkArticle(input: ArticleCheckInput): ArticleCheckResult {
       });
     }
   }
+
+  notes.push(...noteDeadMarks(body));
 
   if (!fitsNostr(slug, filled, checked.frontmatter, body)) {
     problems.push({

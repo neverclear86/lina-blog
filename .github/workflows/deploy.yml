@@ -88,7 +88,17 @@ jobs:
         shell: bash
         run: rm -rf lina-articles
       - run: bun run build
+      - run: bun run build:write
 
+      # The writing page checks an article with the same code as the import above, so both go out
+      # together. Before a button takes effect, an open page loads the newest version.
+      - name: Deploy the writing page
+        if: inputs.deploy
+        working-directory: workers/write
+        run: bunx cf deploy --prebuilt
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Deploy the site
         if: inputs.deploy
         run: bunx cf deploy --prebuilt

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { blogSchema } from "./blog-schema";
 
 const valid = {
@@ -14,6 +14,28 @@ const accepts = (patch: Record<string, unknown>): boolean =>
   blogSchema.safeParse({ ...valid, ...patch }).success;
 
 describe("blogSchema", () => {
+  it("正規表現の v フラグが無いブラウザでも読み込める", async () => {
+    const Original = globalThis.RegExp;
+    vi.stubGlobal(
+      "RegExp",
+      class extends Original {
+        constructor(pattern: string | RegExp, flags?: string) {
+          if (flags?.includes("v")) throw new SyntaxError("Invalid flags");
+          super(pattern, flags);
+        }
+      },
+    );
+    vi.resetModules();
+    try {
+      const { blogSchema: older } = await import("./blog-schema");
+
+      expect(older.safeParse({ ...valid, emoji: "👩‍💻" }).success).toBe(true);
+      expect(older.safeParse({ ...valid, emoji: "a" }).success).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("必須の項目だけの frontmatter を受理する", () => {
     expect(accepts({})).toBe(true);
   });

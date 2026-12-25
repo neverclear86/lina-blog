@@ -1,0 +1,1012 @@
+/*
+ * The look of the writing page. It takes the colors of the site, with one orange thing on a screen:
+ * the button that matters, the cursor and what is not out yet.
+ *
+ * Up to 959px one screen is shown at a time, the list or the article. From 960px both stand side by
+ * side. The page is never scrolled itself, so that the bar of buttons stays right above the
+ * keyboard (`interactive-widget=resizes-content` in index.html).
+ */
+@import "../../../src/styles/tokens.css";
+
+:root {
+  --sans:
+    "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "BIZ UDPGothic",
+    sans-serif;
+  --mono: ui-monospace, "Noto Sans Mono", "Noto Sans Mono CJK JP", monospace;
+  /* The notched corners of the site, for buttons. */
+  --cut: polygon(
+    0 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% 100%,
+    8px 100%,
+    0 calc(100% - 8px)
+  );
+  --side: 16px;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+[hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: hides an element whatever `display` its own rule has. */
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px / 1.6 var(--sans);
+  text-autospace: normal;
+  scrollbar-color: var(--stage-scrollbar) transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+p,
+h1,
+h2,
+h3,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-size: inherit;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--keyword);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline 2px var(--keyword);
+  text-underline-offset: 5px;
+}
+
+/* Buttons. */
+
+button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--keyword);
+  color: var(--ink);
+  font-weight: 700;
+  clip-path: var(--cut);
+}
+
+.primary .icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.5;
+}
+
+/* The notches cut off an outline around the button, so it is drawn inside. */
+.primary:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: -5px;
+}
+
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  text-decoration: none;
+}
+
+.danger {
+  color: var(--muted);
+}
+
+/* Only the last step stands out. */
+.dialog-foot .danger {
+  border: 1px solid var(--keyword);
+  color: var(--stage-keyword-text);
+}
+
+@media (hover: hover) {
+  .quiet:hover:enabled,
+  .secondary:hover,
+  .danger:hover:enabled,
+  .icon-button:hover,
+  .tool:hover {
+    background: var(--panel);
+  }
+
+  .primary:hover:enabled {
+    background: var(--stage-keyword-text);
+  }
+}
+
+/* The frame. */
+
+.app {
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  /* What the keyboard leaves, from main.ts. */
+  height: var(--height, 100%);
+}
+
+.trouble,
+.notices {
+  grid-column: 1 / -1;
+}
+
+.list,
+.article,
+.nothing {
+  grid-row: 3;
+  grid-column: 1;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 60px;
+  padding: 8px 8px 8px var(--side);
+  border-bottom: 1px solid var(--line);
+}
+
+.bar-title {
+  flex: 1;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Messages across the top. */
+
+.trouble,
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px var(--side);
+}
+
+.trouble {
+  background: var(--note);
+  border-bottom: 1px solid var(--keyword);
+}
+
+.notice {
+  flex-wrap: nowrap;
+  padding: 4px 8px 4px var(--side);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.trouble p,
+.notice p {
+  flex: 1 1 14em;
+}
+
+/* The list. */
+
+.list {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.nothing,
+.has-article .list {
+  display: none;
+}
+
+.rows {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 24px;
+}
+
+.group h2 {
+  padding: 24px var(--side) 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.row {
+  display: block;
+  width: 100%;
+  padding: 12px var(--side);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: normal;
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.row[aria-current] {
+  background: var(--panel);
+  box-shadow: inset 3px 0 var(--keyword);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--panel);
+  }
+}
+
+.row-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.row-title.untitled {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.row-note {
+  display: flex;
+  gap: 12px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mark.strong,
+.article-state.strong {
+  color: var(--stage-keyword-text);
+}
+
+.empty {
+  padding: 32px var(--side);
+  color: var(--muted);
+}
+
+.list-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px var(--side) calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+
+.list-state {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* The article. */
+
+.article {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.article > .bar {
+  padding-left: 4px;
+}
+
+.article-state {
+  flex: 1;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px max(var(--side), calc(50% - 360px)) 0;
+  cursor: text;
+}
+
+/* Room to write in the middle of the screen. As padding of the page it would keep the page higher
+   than a low screen, and its text would go under the bar of buttons. */
+.editor {
+  padding-bottom: 45vh;
+}
+
+.fields {
+  margin-bottom: 20px;
+}
+
+.title {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  caret-color: var(--keyword);
+  font: 700 26px / 1.45 var(--sans);
+  resize: none;
+  overflow: hidden;
+}
+
+.title::placeholder,
+.cm-editor .cm-placeholder {
+  color: var(--comment);
+  opacity: 1;
+}
+
+.kinds {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.kind {
+  position: relative;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.kind::before {
+  content: "#";
+  margin-right: 2px;
+}
+
+.kind[aria-pressed="true"] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.kind[aria-pressed="true"]::before {
+  color: var(--keyword);
+}
+
+.broken {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--keyword);
+  background: var(--note);
+}
+
+.tools {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 0 max(4px, calc(50% - 368px)) env(safe-area-inset-bottom);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  scrollbar-width: none;
+}
+
+/* Eight icons and the start of the next button fit on a phone, which shows that there is more. */
+.tool {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 45px;
+  min-height: 48px;
+  padding: 0;
+}
+
+.tool-text {
+  width: auto;
+  padding: 0 12px;
+  font-size: 15px;
+}
+
+.locked .tools {
+  opacity: 0.6;
+}
+
+/* Still to be read, unlike the buttons. */
+.locked .page {
+  opacity: 0.8;
+}
+
+.tool:active {
+  background: var(--panel);
+}
+
+.tool:focus-visible {
+  outline-offset: -3px;
+}
+
+.article[aria-busy] .tool-photo {
+  animation: busy 1s ease-in-out infinite alternate;
+}
+
+@keyframes busy {
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* The text. CodeMirror brings styles of its own, which `.cm-editor` in front outweighs. */
+
+.cm-editor.cm-focused {
+  outline: 0;
+}
+
+.cm-editor .cm-scroller {
+  overflow: visible;
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+.cm-editor .cm-content {
+  min-height: 1.9em;
+  padding: 0;
+  caret-color: var(--keyword);
+}
+
+.cm-editor .cm-line {
+  padding: 0;
+}
+
+.cm-editor .cm-cursor {
+  border-left-color: var(--keyword);
+}
+
+.cm-editor .cm-line.look-h2,
+.cm-editor .cm-line.look-h3,
+.cm-editor .cm-line.look-h4 {
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.cm-editor .cm-line.look-h2 {
+  padding-top: 0.6em;
+  font-size: 1.35em;
+}
+
+.cm-editor .cm-line.look-h3 {
+  padding-top: 0.4em;
+  font-size: 1.15em;
+}
+
+.cm-editor .cm-line.look-codeblock,
+.cm-editor .cm-line.look-table {
+  padding: 0 14px;
+  background: var(--panel);
+  font-family: var(--mono);
+  font-size: 0.85em;
+  line-height: 1.75;
+}
+
+.cm-editor .cm-line.look-quote {
+  padding-left: 14px;
+  border-left: 3px solid var(--line-strong);
+  color: var(--muted);
+}
+
+.cm-editor .cm-line.look-item {
+  padding-left: 1.3em;
+  text-indent: -1.3em;
+}
+
+.look-point,
+.look-list-mark {
+  display: inline-block;
+  width: 1.3em;
+  color: var(--keyword);
+  font-weight: 700;
+  text-indent: 0;
+}
+
+.look-list-mark {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.cm-editor.plain .cm-scroller {
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.look-mark,
+.look-tag {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.look-tag {
+  font-family: var(--mono);
+  font-size: 0.85em;
+}
+
+.look-strong {
+  color: var(--stage-white);
+  font-weight: 700;
+}
+
+.look-em {
+  font-style: italic;
+}
+
+.look-del {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.look-code {
+  padding: 0.15em 0.35em;
+  background: var(--inline-code);
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+
+.look-link {
+  text-decoration: underline 2px var(--keyword);
+  text-underline-offset: 5px;
+}
+
+.photo {
+  padding: 10px 0;
+}
+
+.photo img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 70vh;
+  background: var(--panel);
+}
+
+.photo-blank {
+  padding: 24px 14px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.photo figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.photo button {
+  padding: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.photo-alt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.photo-remove {
+  flex: none;
+}
+
+/* The dialogs. */
+
+.dialog {
+  width: min(560px, 100%);
+  max-width: none;
+  max-height: calc(var(--height, 100dvh) - 24px);
+  /* Above the keyboard, see main.ts. */
+  bottom: calc(100dvh - var(--height, 100dvh));
+  margin: auto auto 0;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-width: 1px 0 0;
+  background: var(--bg);
+  color: inherit;
+  overscroll-behavior: contain;
+}
+
+.dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.dialog::backdrop {
+  background: var(--stage-veil-92);
+}
+
+.dialog-title {
+  flex: 1;
+  font-size: 18px;
+}
+
+.dialog-title:focus {
+  outline: 0;
+}
+
+.dialog-body {
+  overflow-y: auto;
+  padding: 20px var(--side) 24px;
+}
+
+.dialog-body > * + * {
+  margin-top: 20px;
+}
+
+.dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px var(--side) calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+
+.dialog-foot:empty {
+  display: none;
+}
+
+.dialog h3 {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.dialog section > * + * {
+  margin-top: 10px;
+}
+
+.dialog section + section {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.field label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--panel);
+  color: inherit;
+  caret-color: var(--keyword);
+  /* Safari zooms into a field whose text is smaller than 16px. */
+  font: 16px / 1.5 var(--sans);
+  resize: vertical;
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline-offset: -1px;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--comment);
+  opacity: 1;
+}
+
+.field .emoji {
+  width: 72px;
+  font-size: 22px;
+  text-align: center;
+}
+
+.field .emoji:placeholder-shown {
+  opacity: 0.45;
+}
+
+.hint {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dialog summary {
+  min-height: 44px;
+  padding: 9px 0;
+  cursor: pointer;
+}
+
+.dialog details .field + .field {
+  margin-top: 14px;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.switch::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: 18px;
+  background: var(--comment);
+  transition: translate 0.12s;
+}
+
+.switch:checked {
+  border-color: var(--keyword);
+  background: var(--keyword);
+}
+
+.switch:checked::before {
+  background: var(--ink);
+  translate: 20px;
+}
+
+.address {
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.actions button {
+  padding: 0 14px 0 0;
+}
+
+.steps {
+  display: grid;
+  gap: 24px;
+  counter-reset: step;
+}
+
+.steps > li {
+  position: relative;
+  padding-left: 32px;
+  counter-increment: step;
+}
+
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  color: var(--stage-keyword-text);
+  font-weight: 700;
+}
+
+.steps li > * + * {
+  margin-top: 10px;
+}
+
+.reasons,
+.notes {
+  display: grid;
+  gap: 10px;
+}
+
+.reasons li,
+.notes li {
+  padding-left: 14px;
+  border-left: 3px solid var(--keyword);
+}
+
+.notes li {
+  border-color: var(--line-strong);
+  color: var(--muted);
+}
+
+.review-title {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.review {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 16px;
+}
+
+.review dt,
+.result dt {
+  color: var(--muted);
+}
+
+.review dd {
+  font-size: inherit;
+}
+
+.results {
+  border-top: 1px solid var(--line);
+}
+
+.result {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.result.working dd,
+.result.unknown dd {
+  color: var(--muted);
+}
+
+.result.failed dd {
+  color: var(--stage-keyword-text);
+}
+
+.changes {
+  max-height: 40vh;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.change {
+  min-height: 1.6em;
+  padding: 2px 12px;
+  border-left: 3px solid transparent;
+  overflow-wrap: anywhere;
+}
+
+.change.removed {
+  border-color: var(--code-del-bar);
+  background: var(--code-del-bg);
+}
+
+.change.added {
+  border-color: var(--code-add-bar);
+  background: var(--code-add-bg);
+}
+
+.change.gap {
+  min-height: 0;
+  height: 10px;
+}
+
+.wait {
+  color: var(--muted);
+}
+
+.choices {
+  margin-inline: calc(-1 * var(--side));
+}
+
+/* From here on, the list and the article stand side by side. */
+
+@media (min-width: 960px) {
+  .app {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+
+  .list,
+  .has-article .list {
+    display: grid;
+    border-right: 1px solid var(--line);
+  }
+
+  .article,
+  .nothing {
+    grid-column: 2;
+  }
+
+  .nothing {
+    display: block;
+  }
+
+  .article > .bar {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .article .back {
+    display: none;
+  }
+
+  .page {
+    padding-top: 40px;
+  }
+
+  .title {
+    font-size: 30px;
+  }
+
+  .dialog {
+    margin: auto;
+    border-width: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article[aria-busy] .tool-photo {
+    animation: none;
+    opacity: 0.5;
+  }
+
+  .switch::before {
+    transition: none;
+  }
+}
