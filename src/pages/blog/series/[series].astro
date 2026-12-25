@@ -1,10 +1,11 @@
 ---
 /**
- * The page of a series of posts, `/blog/series/<slug>/`, in Japanese only: the name of the series and
- * how many parts it has, and the parts from the first one on.
+ * The page of a series of posts, `/blog/series/<slug>/`, in Japanese only: the way back to the list of
+ * posts, the name of the series and how many parts it has, and the parts from the first one on.
  */
 import { type CollectionEntry, getCollection } from "astro:content";
 import type { GetStaticPaths } from "astro";
+import BackToList from "../../../components/blog/BackToList.astro";
 import PostRows from "../../../components/blog/PostRows.astro";
 import PageHead from "../../../components/site/PageHead.astro";
 import { fillIn } from "../../../i18n/fill-in";
@@ -30,6 +31,7 @@ const { series, parts } = Astro.props;
 <Layout lang="ja" title={series.name}>
   <main id="main" tabindex="-1">
     <PageHead>
+      <BackToList />
       <h1>{series.name}</h1>
       <p>{fillIn(translate("ja", "blog.series.count"), parts.length)}</p>
     </PageHead>

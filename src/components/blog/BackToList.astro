@@ -1,0 +1,32 @@
+---
+/**
+ * The way back to the list of all posts, `← 記事一覧`, at the top of the head of a post and of a
+ * series. The end of a post has the same link as a button (`.slant-button` in `src/styles/parts.css`).
+ */
+import { translate } from "../../i18n/ui";
+import { BLOG_INDEX_PATH } from "../../lib/blog/blog-pages";
+---
+
+<a href={BLOG_INDEX_PATH}>
+  <span aria-hidden="true">←</span>
+  {translate("ja", "blog.index.subtitle")}
+</a>
+
+<style>
+/* The padding makes the link large enough for a finger, without moving what is around it. */
+a {
+  display: inline-block;
+  margin-block: -10px;
+  padding-block: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+span {
+  margin-right: 5px;
+  color: var(--keyword);
+  font-family: var(--font-mono);
+}
+</style>

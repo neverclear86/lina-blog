@@ -17,7 +17,7 @@ import {
 import { seriesPartsOf } from "./post-groups";
 
 /** Path of the page that lists every post. */
-const BLOG_INDEX_PATH = "/blog/";
+export const BLOG_INDEX_PATH = "/blog/";
 
 /** Every tag that `blogSchema` allows, in the order it lists them. */
 const BLOG_TAGS: readonly BlogTag[] = blogSchema.shape.tags.element.options;

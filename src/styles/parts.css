@@ -1,10 +1,14 @@
 /*
- * The two shapes that both the components and the articles use, imported by
+ * The shapes that both the components and the articles use, imported by
  * `src/layouts/Layout.astro` after `global.css`.
  *
  * `.slant-chip` is a small `--ivory` label whose two ends are slanted, for the tags of a post and for
  * `PR`. As a link it turns `--keyword` while it is hovered or has the keyboard focus. Its clip-path
  * would cut an outline off, so the outline of the focus is inside it.
+ *
+ * `.slant-button` is a large `--keyword` link of the same shape, for the way on from the end of a page.
+ * Its shape is drawn behind the text, so the outline of the focus is around it. The left margin puts
+ * the lower corner on the edge of the text.
  *
  * An accordion is a `<details>` between two lines, with a `--keyword` plus at the right end of its
  * `<summary>`, a minus while it is open: the one that an article writes as raw HTML, and the table of
@@ -32,6 +36,35 @@ a.slant-chip:is(:hover, :focus-visible) {
 a.slant-chip:focus-visible {
   outline-color: var(--ink);
   outline-offset: -4px;
+}
+
+.slant-button {
+  position: relative;
+  display: inline-block;
+  align-self: flex-start;
+  margin-left: 5px;
+  padding: 10px 28px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 900;
+  isolation: isolate;
+}
+
+.slant-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--keyword);
+  transform: skewX(var(--slant));
+}
+
+.slant-button:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+
+.slant-button:is(:hover, :focus-visible)::before {
+  background: var(--ivory);
 }
 
 :where(.article-body details, details.sheet) {
