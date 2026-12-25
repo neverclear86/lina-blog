@@ -191,6 +191,17 @@ describe("importCommand", () => {
     expect(list(join(to, "src/content/blog"))).toEqual([`${A}.md`]);
   });
 
+  it("記事を 1 本も書いていないリポジトリは、0 本として読む", async () => {
+    rmSync(join(from, "articles"), { recursive: true });
+    put("lina-articles/README.md", "# lina-articles\n");
+    put(`lina-blog/src/content/blog/${B}.md`, "old");
+
+    const report = await run();
+
+    expect(report.ok).toBe(true);
+    expect(list(join(to, "src/content/blog"))).toEqual([]);
+  });
+
   it("前に取り込んだ記事と画像を消してから書き、記事のリポジトリは変えない", async () => {
     putArticle(A, FIELDS, "本文\n");
     put(`lina-blog/src/content/blog/${B}.md`, "old");
