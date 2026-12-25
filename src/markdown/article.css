@@ -115,7 +115,7 @@
 }
 
 /*
- * The mark of a list is drawn as a slanted square. `list-style-type` is an empty text and not `none`,
+ * The mark of a list is drawn as a small square. `list-style-type` is an empty text and not `none`,
  * with which Safari no longer reads the element out as a list.
  */
 .article-body ul {
@@ -139,12 +139,11 @@
 .article-body ul > li::before {
   content: "";
   position: absolute;
-  top: calc(0.925em - 4px);
-  left: 1px;
-  width: 9px;
-  height: 9px;
+  top: calc(0.925em - 3px);
+  left: 3px;
+  width: 6px;
+  height: 6px;
   background: var(--keyword);
-  transform: skewX(var(--slant));
 }
 
 .article-body ol > li::marker {
@@ -307,15 +306,15 @@
   margin-bottom: 12px;
 }
 
-/* A warning says so on an orange block, whose slanted end is the one of `.slant-chip`. */
+/* A warning says so on an orange block in the shape of `.slant-chip`. */
 .article-body aside.warning::before {
   content: "注意";
   display: block;
   width: fit-content;
   margin-bottom: 10px;
-  padding: 4px 15px 4px 10px;
+  padding: 4px 14px;
   background: var(--keyword);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
   color: var(--ink);
   font-size: 14px;
   font-weight: 700;
