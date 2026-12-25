@@ -436,6 +436,18 @@ describe("check", () => {
     expect(report.description).toContain(B);
   });
 
+  it("鍵がどれも無くても、サイトを止めない", async () => {
+    const report = await check({
+      NOSTR_BUNKER_URL: "",
+      NOSTR_CLIENT_KEY: "",
+      ZENN_GITHUB_TOKEN: "",
+    });
+    expect(report).toMatchObject({ ok: true, exitCode: 0 });
+    expect(readFileSync(known, "utf8")).toBe(`${A}\n`);
+    expect(nostr.urls).toEqual([]);
+    expect(zenn.requests).toEqual([]);
+  });
+
   it("Nostr と Zenn が読めなくても、サイトを止めない", async () => {
     x.options.closes = true;
     y.options.closes = true;

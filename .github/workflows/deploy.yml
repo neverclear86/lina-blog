@@ -38,6 +38,7 @@ jobs:
     timeout-minutes: 10
     env:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      SITE_DESCRIPTION: ${{ inputs.deploy && '出ました' || 'ビルドまで確かめました。まだ出さない設定です' }}
     steps:
       # lina-blog first: a checkout into the root removes what is already there.
       - uses: actions/checkout@v7
@@ -74,8 +75,13 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Import the published articles
         run: bun run import:articles --from lina-articles > "$RUNNER_TEMP/site.json"
+      # It reads Nostr and Zenn only when it has the same keys as the delivery below.
       - name: Check which articles would be withdrawn
         run: bun run deliver check --history lina-articles --known "$RUNNER_TEMP/known" > "$RUNNER_TEMP/site.json"
+        env:
+          NOSTR_BUNKER_URL: ${{ secrets.NOSTR_BUNKER_URL }}
+          NOSTR_CLIENT_KEY: ${{ secrets.NOSTR_CLIENT_KEY }}
+          ZENN_GITHUB_TOKEN: ${{ secrets.ZENN_GITHUB_TOKEN }}
       # The drafts must not get into the build. Only this step removes them: the import leaves the
       # directory it was given as it is, since that may be somebody's clone.
       - name: Remove the drafts
@@ -89,15 +95,24 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # The site is out whether this status can be written or not, so a failure here does not stop
+      # the delivery: the last step writes the status again.
       - name: Report the site
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          DESCRIPTION: ${{ inputs.deploy && '出ました' || 'ビルドまで確かめました。まだ出さない設定です' }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/statuses/$TARGET" --silent \
-            -f context=site -f state=success -f description="$DESCRIPTION" -f target_url="$RUN_URL"
           echo "SITE_DONE=1" >> "$GITHUB_ENV"
+          for wait in 3 6 0; do
+            if timeout 15 gh api "repos/$GITHUB_REPOSITORY/statuses/$TARGET" --silent \
+              -f context=site -f state=success -f description="$SITE_DESCRIPTION" -f target_url="$RUN_URL"
+            then
+              echo "SITE_REPORTED=1" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep "$wait"
+          done
+          echo "::warning::The status of the site could not be written. The last step tries again."
 
       - name: Send the articles to Nostr and Zenn
         if: inputs.deploy
@@ -108,7 +123,8 @@ jobs:
           ZENN_GITHUB_TOKEN: ${{ secrets.ZENN_GITHUB_TOKEN }}
 
       # Every status that is still pending gets its result, also after a failure, a cancellation or
-      # the time limit. A step that wrote no reason leaves the general one.
+      # the time limit. A step that wrote no reason leaves the general one. A status that cannot be
+      # written does not keep the others from being written; the step fails at its end.
       - name: Report the rest
         if: always()
         shell: bash
@@ -117,15 +133,26 @@ jobs:
           DEPLOY: ${{ inputs.deploy }}
           JOB_STATUS: ${{ job.status }}
         run: |
+          unwritten=0
           report() {
-            gh api "repos/$GITHUB_REPOSITORY/statuses/${TARGET:-$GITHUB_SHA}" --silent \
-              -f context="$1" -f state="$2" -f description="$3" -f target_url="$RUN_URL"
+            for wait in 3 6 0; do
+              if timeout 15 gh api "repos/$GITHUB_REPOSITORY/statuses/${TARGET:-$GITHUB_SHA}" --silent \
+                -f context="$1" -f state="$2" -f description="$3" -f target_url="$RUN_URL"
+              then
+                return 0
+              fi
+              sleep "$wait"
+            done
+            echo "::error::The status of $1 could not be written."
+            unwritten=1
           }
           stopped="途中で止まりました。GitHub の記録を見てください"
           if [ "$JOB_STATUS" = cancelled ]; then stopped="取り消されたか、時間切れです"; fi
           if [ -z "$SITE_DONE" ]; then
             reason=$(jq -r 'select(.ok == false) | .description' "$RUNNER_TEMP/site.json" 2>/dev/null || true)
             report site failure "${reason:-$stopped}"
+          elif [ -z "$SITE_REPORTED" ]; then
+            report site success "$SITE_DESCRIPTION"
           fi
           for context in nostr zenn; do
             result=$(jq -c --arg name "$context" '.[$name] // empty' "$RUNNER_TEMP/deliver.json" 2>/dev/null || true)
@@ -139,3 +166,4 @@ jobs:
               report "$context" failure "$stopped"
             fi
           done
+          exit "$unwritten"
