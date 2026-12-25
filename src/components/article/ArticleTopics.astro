@@ -1,0 +1,55 @@
+---
+/**
+ * The topics of a post after its body, `#Minecraft`, each a link to the page that lists the posts of the
+ * topic. Nothing is rendered for a post without topics.
+ */
+import { translate } from "../../i18n/ui";
+import type { PostGroup } from "../../lib/blog/post-groups";
+
+interface Props {
+  /** The topics of the post (`topicsOf`). */
+  topics: readonly PostGroup[];
+}
+
+const { topics } = Astro.props;
+---
+
+{topics.length > 0 && (
+  <ul aria-label={translate("ja", "blog.topics.label")}>
+    {topics.map(({ name, path }) => (
+      <li>
+        <a href={path}>
+          <span aria-hidden="true">#</span>
+          {name}
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  list-style: none;
+}
+
+a {
+  display: inline-flex;
+  padding-block: 8px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+span {
+  color: var(--keyword);
+}
+
+a:is(:hover, :focus-visible) {
+  color: var(--keyword);
+}
+</style>

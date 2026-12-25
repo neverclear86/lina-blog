@@ -50,6 +50,7 @@ describe("checkArticle の frontmatter", () => {
     expect(
       codes(
         article("", {
+          series: "",
           topics: "",
           sponsor: "",
           emoji: "",
@@ -66,6 +67,8 @@ describe("checkArticle の frontmatter", () => {
     [{ tags: "[ほか]" }, ["tags"]],
     [{ emoji: "ab" }, ["emoji"]],
     [{ date: "きのう" }, ["date"]],
+    [{ series: "2026" }, ["series"]],
+    [{ series: "[a, b]" }, ["series"]],
     [{ topics: "[a, b, c, d, e, f]" }, ["topics"]],
     [{ sponsor: "{ url: x }" }, ["sponsor"]],
     [{ description: "[a]" }, ["description"]],
@@ -309,7 +312,7 @@ describe("checkArticle の Zenn", () => {
     ["ユーザー", true],
     ["node.js", false],
     ["web dev", false],
-  ])("トピック %s", (topic, ok) => {
+  ])("タグ %s", (topic, ok) => {
     expect(
       codes(article("x\n", { zenn: "true", topics: `[${topic}]` })),
     ).toEqual(ok ? [] : ["zenn_topics"]);

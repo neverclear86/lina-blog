@@ -1,19 +1,16 @@
 ---
 import PostRows from "../../components/blog/PostRows.astro";
 import { translate } from "../../i18n/ui";
-import { sampleListPosts } from "../samples";
+import { samplePartRows, sampleRows } from "../samples";
+
+const emptyText = translate("ja", "blog.tagPage.tech.noPosts");
 ---
 
 <section id="post-list" class="dev-section">
   <h2>記事の一覧</h2>
   <div class="dev-stack">
-    <PostRows
-      posts={sampleListPosts}
-      emptyText={translate("ja", "latest.blog.noPosts")}
-    />
-    <PostRows
-      posts={[]}
-      emptyText={translate("ja", "blog.tagPage.tech.noPosts")}
-    />
+    <PostRows rows={sampleRows} emptyText={emptyText} />
+    <PostRows rows={samplePartRows} emptyText={emptyText} numbered />
+    <PostRows rows={[]} emptyText={emptyText} />
   </div>
 </section>

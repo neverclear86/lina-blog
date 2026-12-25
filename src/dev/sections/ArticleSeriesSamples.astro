@@ -1,0 +1,15 @@
+---
+import ArticleSeries from "../../components/article/ArticleSeries.astro";
+import { sampleParts } from "../samples";
+---
+
+<section id="article-series" class="dev-section">
+  <h2>記事のシリーズ</h2>
+  <div class="dev-stack">
+    <ArticleSeries
+      name="MODパック攻略"
+      parts={sampleParts}
+      slug="sample-part-2"
+    />
+  </div>
+</section>

@@ -18,18 +18,28 @@ const ja = {
   // Labels of the post tags. The Japanese labels are the tag names in the frontmatter.
   "blog.tag.diary": "日記",
   "blog.tag.tech": "技術",
-  // Pages of the blog posts, /blog/ and /blog/tags/<slug>/: the tag filter, the name of the page and
-  // the text shown when there are no posts. Under a post: the names of the links to the two next to it.
+  // Pages of the blog posts, /blog/, /blog/tags/<slug>/ and /blog/topics/<slug>/: the tag filter, the
+  // search, the name of the page and the text shown when there are no posts. Under a post: the names of
+  // the links to the two next to it, and of the list of its topics. A page puts a name or a number in
+  // the place of `{name}` or `{count}` (`fillIn`).
   "blog.filter.all": "すべて",
-  "blog.filter.label": "タグで絞り込む",
+  "blog.filter.label": "種類で絞り込む",
   "blog.index.subtitle": "記事一覧",
   "blog.postNav.label": "前後の記事",
   "blog.postNav.next": "次の記事: ",
   "blog.postNav.prev": "前の記事: ",
+  "blog.search.found": "{count} 件",
+  "blog.search.label": "記事を探す",
+  "blog.search.none": "見つかりませんでした。",
+  // The series of a post: said before its name, and how many parts it has.
+  "blog.series.label": "シリーズ: ",
+  "blog.series.count": "全 {count} 回",
   "blog.tagPage.diary.noPosts": "日記の記事はまだありません。",
   "blog.tagPage.diary.subtitle": "日記の記事",
   "blog.tagPage.tech.noPosts": "技術の記事はまだありません。",
   "blog.tagPage.tech.subtitle": "技術の記事",
+  "blog.topicPage.title": "{name} の記事",
+  "blog.topics.label": "タグ",
   // Table of contents of a post (src/components/article/ArticleToc.astro): the name of its `<nav>`
   // and the `<summary>` of the closed one below 1024px.
   "blog.toc.label": "目次",
@@ -170,15 +180,22 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     "blog.tag.diary": "Diary",
     "blog.tag.tech": "Tech",
     "blog.filter.all": "All",
-    "blog.filter.label": "Filter by tag",
+    "blog.filter.label": "Filter by kind",
     "blog.index.subtitle": "All posts",
     "blog.postNav.label": "Previous and next posts",
     "blog.postNav.next": "Next post: ",
     "blog.postNav.prev": "Previous post: ",
+    "blog.search.found": "{count} found",
+    "blog.search.label": "Search posts",
+    "blog.search.none": "Nothing found.",
+    "blog.series.label": "Series: ",
+    "blog.series.count": "{count} parts",
     "blog.tagPage.diary.noPosts": "No Diary posts yet.",
     "blog.tagPage.diary.subtitle": "Diary posts",
     "blog.tagPage.tech.noPosts": "No Tech posts yet.",
     "blog.tagPage.tech.subtitle": "Tech posts",
+    "blog.topicPage.title": "Posts on {name}",
+    "blog.topics.label": "Tags",
     "blog.toc.label": "Table of contents",
     "code.copy.name": "Copy code",
     "code.copy.done": "Copied the code.",

@@ -13,7 +13,7 @@ interface PostTexts {
   date: number;
   /** Its title and description. */
   texts: string[];
-  /** Its title, and the lines of its body that are headings (`## …`). */
+  /** Its title, the name of its series, and the lines of its body that are headings (`## …`). */
   headings: string[];
 }
 
@@ -47,11 +47,13 @@ export function postTexts(text: string): PostTexts {
   const headings = text.match(HEADING) ?? [];
   if (typeof data !== "object" || data === null)
     return { date: 0, texts: [], headings };
-  const { title, description, date } = data as Record<string, unknown>;
+  const { title, series, description, date } = data as Record<string, unknown>;
   return {
     date: Date.parse(String(date)) || 0,
     texts: [title, description].filter((value) => typeof value === "string"),
-    headings: typeof title === "string" ? [title, ...headings] : headings,
+    headings: [title, series, ...headings].filter(
+      (value) => typeof value === "string",
+    ),
   };
 }
 

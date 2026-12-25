@@ -1,9 +1,11 @@
 ---
 /**
  * The page of a blog post, `/blog/<slug>/`, in Japanese only: the head (`ArticleHead`), the body in a
- * column of at most 720px, and after it the buttons that share the post (`ArticleShare`) and the links
- * to the posts one step older and newer (`PostNav`), which `getStaticPaths` gives as props. A post with
- * `sponsor` has its PR notice (`SponsorNotice`) before the body. `emoji` and `topics` are not shown.
+ * column of at most 720px, and after it the topics of the post (`ArticleTopics`), the buttons that share
+ * it (`ArticleShare`) and the links to the posts one step older and newer (`PostNav`), which
+ * `getStaticPaths` gives as props. Before the body, a post with `sponsor` has its PR notice
+ * (`SponsorNotice`) and a post with `series` the list of the parts (`ArticleSeries`). `emoji` is not
+ * shown.
  *
  * From 1024px the table of contents of the `h2` headings of the post (`ArticleToc`) is at the left of
  * the body and sticks below the site header; below 1024px the same items are in a closed `<details>`
@@ -24,8 +26,10 @@ import { type CollectionEntry, getCollection, render } from "astro:content";
 import type { GetStaticPaths } from "astro";
 import ArticleBody from "../../components/article/ArticleBody.astro";
 import ArticleHead from "../../components/article/ArticleHead.astro";
+import ArticleSeries from "../../components/article/ArticleSeries.astro";
 import ArticleShare from "../../components/article/ArticleShare.astro";
 import ArticleToc from "../../components/article/ArticleToc.astro";
+import ArticleTopics from "../../components/article/ArticleTopics.astro";
 import { blogPostUrl } from "../../components/article/article-share";
 import PostNav from "../../components/article/PostNav.astro";
 import SponsorNotice from "../../components/article/SponsorNotice.astro";
@@ -37,6 +41,7 @@ import {
   readingMinutes,
 } from "../../lib/blog/blog-pages";
 import { nostrArticleUrl } from "../../lib/blog/nostr-address";
+import { topicsOf } from "../../lib/blog/post-groups";
 import { postOgImagePath } from "../../lib/og/og-pages";
 import { NOSTR_NPUB } from "../../lib/profile-links";
 
@@ -45,12 +50,13 @@ export const getStaticPaths = (async () =>
 
 interface Props {
   post: CollectionEntry<"blog">;
+  parts: CollectionEntry<"blog">[];
   prev: CollectionEntry<"blog"> | undefined;
   next: CollectionEntry<"blog"> | undefined;
 }
 
-const { post, prev, next } = Astro.props;
-const { title, slug, date, tags, sponsor, description } = post.data;
+const { post, parts, prev, next } = Astro.props;
+const { title, slug, date, tags, series, sponsor, description } = post.data;
 const { Content, headings } = await render(post);
 const toc = blogPostToc(headings);
 const { site } = Astro;
@@ -89,12 +95,14 @@ const nostrUrl = nostrArticleUrl({ npub: NOSTR_NPUB, slug });
       )}
       <div class="text">
         {notice && <SponsorNotice notice={notice} />}
+        {series && <ArticleSeries name={series} parts={parts} slug={slug} />}
         {toc.length > 0 && (
           <div class="toc-sheet">
             <ArticleToc items={toc} lang="ja" variant="sheet" />
           </div>
         )}
         <ArticleBody lang="ja"><Content /></ArticleBody>
+        <ArticleTopics topics={topicsOf(post.data)} />
         <ArticleShare title={title} url={url} />
         <PostNav prev={prev} next={next} />
       </div>
@@ -115,8 +123,10 @@ const nostrUrl = nostrArticleUrl({ npub: NOSTR_NPUB, slug });
   min-width: 0;
   max-width: 720px;
 }
-/* The PR notice and the table of contents under it share the line between them. */
-.text > :global(.sponsor-notice) + .toc-sheet {
+/* The PR notice, the series and the table of contents share the lines between them. */
+.text > :global(.sponsor-notice + .series),
+.text > :global(.sponsor-notice) + .toc-sheet,
+.text > :global(.series) + .toc-sheet {
   margin-top: calc(-1 * var(--gap) - 1px);
 }
 .toc-side {

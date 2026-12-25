@@ -47,6 +47,7 @@ function rowOf(article: ListedArticle): ArticleRow {
   const day = DAY_IN_SLUG.exec(slug);
   const written = day && new Date(`${day[1]}-${day[2]}-${day[3]}T00:00+09:00`);
   const broken = readArticle(text) === null;
+  const series = getField(text, "series");
   const row: ArticleRow = {
     slug,
     title:
@@ -56,6 +57,7 @@ function rowOf(article: ListedArticle): ArticleRow {
     changed: state === "edited",
     unsent: !published && unsent,
     checking: checking !== null,
+    series: typeof series === "string" ? series : "",
     date:
       date instanceof Date
         ? date

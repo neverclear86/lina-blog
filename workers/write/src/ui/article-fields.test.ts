@@ -101,11 +101,16 @@ it("空の欄には、サイトに出る値を見せる", () => {
   });
 });
 
-it("トピックは、空白と読点で区切り、重なりを除く", () => {
+it("タグは、空白と読点で区切り、頭の # と重なりを除く", () => {
   expect(parseTopics(" nix  bun、Astro,nix　日本語 ")).toEqual([
     "nix",
     "bun",
     "Astro",
     "日本語",
+  ]);
+  expect(parseTopics("#Minecraft ＃MOD C# #")).toEqual([
+    "Minecraft",
+    "MOD",
+    "C#",
   ]);
 });

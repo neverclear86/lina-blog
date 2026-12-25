@@ -6,6 +6,7 @@ import { translate } from "../../../i18n/ui";
 import Layout from "../../../layouts/Layout.astro";
 import { blogListText, blogTagPagePaths } from "../../../lib/blog/blog-pages";
 import { type BlogTag, postsWithTag } from "../../../lib/blog/latest-posts";
+import { listPosts } from "../../../lib/blog/post-groups";
 
 export const getStaticPaths = (() =>
   blogTagPagePaths()) satisfies GetStaticPaths;
@@ -15,10 +16,10 @@ interface Props {
 }
 
 const { tag } = Astro.props;
-const posts = postsWithTag(await getCollection("blog"), tag);
+const posts = await getCollection("blog");
 const title = translate("ja", blogListText(tag).title);
 ---
 
 <Layout lang="ja" title={title}>
-  <BlogIndex tag={tag} posts={posts} />
+  <BlogIndex tag={tag} rows={listPosts(postsWithTag(posts, tag), posts)} />
 </Layout>

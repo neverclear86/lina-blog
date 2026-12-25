@@ -109,6 +109,15 @@ describe("blogSchema", () => {
     expect(accepts({ emoji })).toBe(false);
   });
 
+  it("series は、前後の空白を除いて 1〜50 字の名前を受理する", () => {
+    const { data } = blogSchema.safeParse({ ...valid, series: " 攻略 " });
+    expect(data?.series).toBe("攻略");
+    expect(accepts({ series: "あ".repeat(50) })).toBe(true);
+    expect(accepts({ series: "あ".repeat(51) })).toBe(false);
+    expect(accepts({ series: " " })).toBe(false);
+    expect(accepts({ series: ["攻略"] })).toBe(false);
+  });
+
   it("topics を 5 個まで受理する", () => {
     expect(accepts({ topics: ["a", "b", "c", "d", "e"] })).toBe(true);
   });

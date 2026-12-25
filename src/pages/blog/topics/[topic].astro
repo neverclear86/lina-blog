@@ -1,0 +1,31 @@
+---
+import { type CollectionEntry, getCollection } from "astro:content";
+import type { GetStaticPaths } from "astro";
+import BlogIndex from "../../../components/blog/BlogIndex.astro";
+import { fillIn } from "../../../i18n/fill-in";
+import { translate } from "../../../i18n/ui";
+import Layout from "../../../layouts/Layout.astro";
+import {
+  listPosts,
+  type PostGroup,
+  topicPagePaths,
+} from "../../../lib/blog/post-groups";
+
+export const getStaticPaths = (async () =>
+  topicPagePaths(await getCollection("blog"))) satisfies GetStaticPaths;
+
+interface Props {
+  topic: PostGroup;
+  posts: CollectionEntry<"blog">[];
+}
+
+const { topic, posts } = Astro.props;
+const title = fillIn(translate("ja", "blog.topicPage.title"), topic.name);
+---
+
+<Layout lang="ja" title={title}>
+  <BlogIndex
+    topic={topic}
+    rows={listPosts(posts, await getCollection("blog"))}
+  />
+</Layout>
