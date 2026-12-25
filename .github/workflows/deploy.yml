@@ -1,19 +1,32 @@
 name: Deploy
 
-# Deploys are started manually for now. Switch to `push: branches: [main]`
-# once the site is ready to go public.
+# Builds the site with the published articles, deploys it and brings Nostr and Zenn in line with
+# them. The private repository of the articles calls this workflow
+# (scripts/articles-repo/publish.yml), so its log and its secrets stay there.
 on:
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      blog-ref:
+        description: The branch of lina-blog to build.
+        type: string
+        default: main
+      deploy:
+        description: Whether to deploy the site and to send the articles. Without it, it stops after the build.
+        type: boolean
+        default: true
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+      CLOUDFLARE_ACCOUNT_ID:
+      NOSTR_BUNKER_URL:
+      NOSTR_CLIENT_KEY:
+      ZENN_GITHUB_TOKEN:
 
 permissions:
   contents: read
+  statuses: write
 
-# A running deploy always finishes; among waiting runs only the latest is kept.
-concurrency:
-  group: deploy-production
-  cancel-in-progress: false
-
-# Every command runs with the Bun and Node.js of flake.nix.
+# Commands run with the Bun and Node.js of flake.nix. The steps that write a commit status run with
+# plain Bash, so that a failure is reported even when Nix could not be installed.
 defaults:
   run:
     shell: nix develop --command bash -eo pipefail {0}
@@ -21,12 +34,108 @@ defaults:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # The writing page takes a run without a result after 30 minutes as failed.
+    timeout-minutes: 10
+    env:
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
+      # lina-blog first: a checkout into the root removes what is already there.
       - uses: actions/checkout@v7
+        with:
+          repository: neverclear86/lina-blog
+          ref: ${{ inputs.blog-ref }}
+          persist-credentials: false
+      # The newest articles, not those of the commit that started the run: running an old run again
+      # must not bring old articles back. The history is there to tell which articles ever existed;
+      # `blob:none` leaves out the contents of old versions.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: lina-articles
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      # The statuses go to the newest commit without `[skip ci]`: the commit of a publish button or
+      # of a push from a computer. Automatic saves of drafts may already lie on top of it.
+      - name: Report the start
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          target=$(git -C lina-articles log -1 --invert-grep -F --grep='[skip ci]' --format=%H)
+          echo "TARGET=${target:-$GITHUB_SHA}" >> "$GITHUB_ENV"
+          for context in site nostr zenn; do
+            gh api "repos/$GITHUB_REPOSITORY/statuses/${target:-$GITHUB_SHA}" --silent \
+              -f context="$context" -f state=pending -f description="作業中" -f target_url="$RUN_URL"
+          done
+
       - uses: cachix/install-nix-action@v32
       - run: bun install --frozen-lockfile
+      - name: Import the published articles
+        run: bun run import:articles --from lina-articles > "$RUNNER_TEMP/site.json"
+      - name: Check which articles would be withdrawn
+        run: bun run deliver check --history lina-articles --known "$RUNNER_TEMP/known" > "$RUNNER_TEMP/site.json"
+      # The drafts must not get into the build. Only this step removes them: the import leaves the
+      # directory it was given as it is, since that may be somebody's clone.
+      - name: Remove the drafts
+        shell: bash
+        run: rm -rf lina-articles
       - run: bun run build
-      - run: bunx cf deploy --prebuilt
+
+      - name: Deploy the site
+        if: inputs.deploy
+        run: bunx cf deploy --prebuilt
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Report the site
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DESCRIPTION: ${{ inputs.deploy && '出ました' || 'ビルドまで確かめました。まだ出さない設定です' }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$TARGET" --silent \
+            -f context=site -f state=success -f description="$DESCRIPTION" -f target_url="$RUN_URL"
+          echo "SITE_DONE=1" >> "$GITHUB_ENV"
+
+      - name: Send the articles to Nostr and Zenn
+        if: inputs.deploy
+        run: bun run deliver run --known "$RUNNER_TEMP/known" > "$RUNNER_TEMP/deliver.json"
+        env:
+          NOSTR_BUNKER_URL: ${{ secrets.NOSTR_BUNKER_URL }}
+          NOSTR_CLIENT_KEY: ${{ secrets.NOSTR_CLIENT_KEY }}
+          ZENN_GITHUB_TOKEN: ${{ secrets.ZENN_GITHUB_TOKEN }}
+
+      # Every status that is still pending gets its result, also after a failure, a cancellation or
+      # the time limit. A step that wrote no reason leaves the general one.
+      - name: Report the rest
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY: ${{ inputs.deploy }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          report() {
+            gh api "repos/$GITHUB_REPOSITORY/statuses/${TARGET:-$GITHUB_SHA}" --silent \
+              -f context="$1" -f state="$2" -f description="$3" -f target_url="$RUN_URL"
+          }
+          stopped="途中で止まりました。GitHub の記録を見てください"
+          if [ "$JOB_STATUS" = cancelled ]; then stopped="取り消されたか、時間切れです"; fi
+          if [ -z "$SITE_DONE" ]; then
+            reason=$(jq -r 'select(.ok == false) | .description' "$RUNNER_TEMP/site.json" 2>/dev/null || true)
+            report site failure "${reason:-$stopped}"
+          fi
+          for context in nostr zenn; do
+            result=$(jq -c --arg name "$context" '.[$name] // empty' "$RUNNER_TEMP/deliver.json" 2>/dev/null || true)
+            if [ -n "$result" ]; then
+              report "$context" "$(jq -r 'if .ok then "success" else "failure" end' <<< "$result")" "$(jq -r .description <<< "$result")"
+            elif [ "$DEPLOY" != true ] && [ -n "$SITE_DONE" ]; then
+              report "$context" success "まだ出さない設定です"
+            elif [ -z "$SITE_DONE" ]; then
+              report "$context" failure "サイトに出せなかったので、送っていません"
+            else
+              report "$context" failure "$stopped"
+            fi
+          done

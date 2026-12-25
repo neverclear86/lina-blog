@@ -1,0 +1,30 @@
+# Puts the published articles on the site, on Nostr and on Zenn.
+# The steps are in lina-blog: .github/workflows/deploy.yml
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A run that has started always finishes. Of the waiting runs only the newest is kept, which is
+# enough, because every run handles all articles.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    permissions:
+      contents: read
+      statuses: write
+    uses: neverclear86/lina-blog/.github/workflows/deploy.yml@main
+    with:
+      # Set to true when the site opens.
+      deploy: false
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NOSTR_BUNKER_URL: ${{ secrets.NOSTR_BUNKER_URL }}
+      NOSTR_CLIENT_KEY: ${{ secrets.NOSTR_CLIENT_KEY }}
+      ZENN_GITHUB_TOKEN: ${{ secrets.ZENN_GITHUB_TOKEN }}
