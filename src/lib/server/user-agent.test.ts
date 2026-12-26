@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isCommandLineClient } from "./user-agent";
+import { isCommandLineClient, isCurl } from "./user-agent";
 
 const CHROME =
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
@@ -47,5 +47,24 @@ describe("isCommandLineClient", () => {
 
   it("User-Agent が空のときは判定しない", () => {
     expect(isCommandLineClient("")).toBe(false);
+  });
+});
+
+describe("isCurl", () => {
+  it.each(["curl/8.22.0", "CURL/8.22.0", "curl"])("%s を判定する", (agent) => {
+    expect(isCurl(agent)).toBe(true);
+  });
+
+  it.each([
+    "Wget/1.25.0",
+    "HTTPie/3.2.4",
+    "xh/0.26.2",
+    "curlx/1.0",
+    "PycURL/7.45.3 libcurl/8.5.0",
+    CHROME,
+    "",
+    undefined,
+  ])("%s は判定しない", (agent) => {
+    expect(isCurl(agent)).toBe(false);
   });
 });

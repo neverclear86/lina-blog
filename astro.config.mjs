@@ -17,6 +17,9 @@ import {
   loadHeadingTexts,
   loadPostTexts,
 } from "./src/lib/blog/post-texts-source.ts";
+import { loadShowArt } from "./src/lib/curl-show/art.ts";
+import { renderCard, renderShow } from "./src/lib/curl-show/show.ts";
+import { TIERS } from "./src/lib/curl-show/tiers.ts";
 import { glyphsOf } from "./src/lib/glyphs.ts";
 import { loadOgFonts } from "./src/lib/og/og-font.ts";
 import { renderOgImage } from "./src/lib/og/og-image.ts";
@@ -99,6 +102,45 @@ function linaAnsiArt() {
       return [
         `export const ansiArt = ${JSON.stringify(renderAnsiArt(image))};`,
         `export const plainArt = ${JSON.stringify(renderPlainArt(image))};`,
+      ].join("\n");
+    },
+  };
+}
+
+/** Virtual module with the answer to curl, built by `linaCurlShow()`. */
+const CURL_SHOW_MODULE = "virtual:lina-curl-show";
+
+/**
+ * Draws the answer to curl (`src/lib/curl-show/`) as the virtual module `virtual:lina-curl-show`,
+ * which exports `shows`, the sends of every outcome of the draw in every locale by
+ * `<locale>-<tier>`, and `cards`, the card that does not move by locale. They are drawn here, in
+ * Node, for the same reason as the text art of `linaAnsiArt()`.
+ * @returns {import('vite').Plugin}
+ */
+function linaCurlShow() {
+  const resolvedId = `\0${CURL_SHOW_MODULE}`;
+  return {
+    name: "lina-curl-show",
+    resolveId(id) {
+      if (id === CURL_SHOW_MODULE) return resolvedId;
+    },
+    async load(id) {
+      if (id !== resolvedId) return;
+      const art = await loadShowArt();
+      const shows = Object.fromEntries(
+        LOCALES.flatMap((locale) =>
+          TIERS.map((tier) => [
+            `${locale}-${tier}`,
+            renderShow(tier, locale, art).sends,
+          ]),
+        ),
+      );
+      const cards = Object.fromEntries(
+        LOCALES.map((locale) => [locale, renderCard(locale, art)]),
+      );
+      return [
+        `export const shows = ${JSON.stringify(shows)};`,
+        `export const cards = ${JSON.stringify(cards)};`,
       ].join("\n");
     },
   };
@@ -273,7 +315,7 @@ export default defineConfig({
     }),
     ogImages(),
   ],
-  vite: { plugins: [linaAnsiArt(), linaStage()] },
+  vite: { plugins: [linaAnsiArt(), linaCurlShow(), linaStage()] },
   // Astro writes each page's Content Security Policy into a <meta> at the end of <head>, with the
   // hashes of the scripts and styles it bundles and `font-src 'self'`. The boot script of the stage
   // is rendered with `is:inline`, which Astro does not hash, so its hash is computed from the same

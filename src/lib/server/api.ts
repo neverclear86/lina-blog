@@ -4,8 +4,11 @@ import { cache } from "hono/cache";
 import { secureHeaders } from "hono/secure-headers";
 import type { Locale } from "../../i18n/locales";
 import { negotiateLocale } from "../../i18n/negotiate";
+import { unpackShow } from "../curl-show/pack";
+import { playShow } from "../curl-show/play";
+import { cardPath, drawTier, showPath } from "../curl-show/tiers";
 import { fetchNewestVideos, type NewestVideos } from "../youtube/newest-videos";
-import { isCommandLineClient } from "./user-agent";
+import { isCommandLineClient, isCurl } from "./user-agent";
 
 /**
  * Hono environment of the site Worker. `src/fetch.ts` passes the Worker's `env`.
@@ -25,7 +28,7 @@ export type ApiEnv = {
 const api = new Hono<ApiEnv>();
 
 // A `_headers` file applies to static assets only, not to responses from this Worker, so
-// `secureHeaders()` adds the security headers to every response of `/` and `/api/*`. The values
+// `secureHeaders()` adds the security headers to every response of `/`, `/still` and `/api/*`. The values
 // of `Content-Security-Policy`, `X-Frame-Options`, `Referrer-Policy`, `X-Content-Type-Options`,
 // `Permissions-Policy` and `Strict-Transport-Security` are those of the `/*` rule in
 // `public/_headers`; `Strict-Transport-Security` and the other headers keep Hono's defaults.
@@ -47,6 +50,7 @@ const securityHeaders = secureHeaders({
   },
 });
 api.use("/", securityHeaders);
+api.use("/still", securityHeaders);
 api.use("/api/*", securityHeaders);
 
 api.get("/api/health", (c) => c.json({ ok: true }));
@@ -82,25 +86,23 @@ function redirectToLocale(c: Context): Response {
   return c.redirect(`/${negotiateLocale(c.req.header("Accept-Language"))}/`);
 }
 
-/** Path of the text art that `/` shows command-line clients above the text version. */
-const ANSI_ART_PATH = "/ansi/color.txt";
-
 /**
- * Returns the body of the static asset at `path`, fetched through the `ASSETS` binding with the
- * origin of the request. Returns `undefined` when the response is not 2xx or the fetch throws,
- * and logs the path with the status or the error name.
+ * Reads the static asset at `path` with `read`, fetched through the `ASSETS` binding with the
+ * origin of the request. Returns `undefined` when the response is not 2xx or when the fetch or
+ * `read` throws, and logs the path with the status or the error name.
  */
-async function fetchAsset(
+async function fetchAsset<T>(
   c: Context<ApiEnv>,
   path: string,
-): Promise<string | undefined> {
+  read: (res: Response) => Promise<T>,
+): Promise<T | undefined> {
   try {
     const res = await c.env.ASSETS.fetch(new URL(path, c.req.url));
     if (!res.ok) {
       console.error(`root: ${path} answered ${res.status}`);
       return undefined;
     }
-    return await res.text();
+    return await read(res);
   } catch (error) {
     console.error(
       `root: ${path} failed (${error instanceof Error ? error.name : typeof error})`,
@@ -118,41 +120,68 @@ const TEXT_UNAVAILABLE: Record<Locale, (top: string) => string> = {
 };
 
 /**
- * Answers command-line clients at `/` with `text/plain`: the text art at `ANSI_ART_PATH`, a
- * blank line, then the text version `/text/<locale>.txt` in the locale that `Accept-Language`
- * prefers (see `negotiateLocale`), both fetched by `fetchAsset`. Without the text art, the text
- * version alone is returned with 200. Without the text version, `TEXT_UNAVAILABLE` is returned
- * with 503.
+ * Answers curl with a show in the terminal: draws an outcome, then sends the file that the build
+ * made for it a piece at a time (see `playShow`). Returns `undefined` when the file cannot be read.
+ *
+ * Every request draws again, so the response is not stored. `no-transform` keeps a proxy from
+ * compressing it, which would hold the pieces back.
  */
-async function serveText(c: Context<ApiEnv>): Promise<Response> {
-  const locale = negotiateLocale(c.req.header("Accept-Language"));
-  const [art, text] = await Promise.all([
-    fetchAsset(c, ANSI_ART_PATH),
-    fetchAsset(c, `/text/${locale}.txt`),
-  ]);
-  if (text === undefined) {
-    return c.text(
-      TEXT_UNAVAILABLE[locale](new URL(`/${locale}/`, c.req.url).href),
-      503,
-    );
-  }
-  return c.text(art === undefined ? text : `${art}\n${text}`);
+async function serveShow(
+  c: Context<ApiEnv>,
+  locale: Locale,
+): Promise<Response | undefined> {
+  const sends = await fetchAsset(
+    c,
+    showPath(locale, drawTier(Math.random())),
+    async (res) => unpackShow(await res.arrayBuffer()),
+  );
+  if (sends === undefined) return undefined;
+  return c.body(playShow(sends), 200, {
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "no-store, no-transform",
+  });
 }
 
 /**
- * Answers `/`. Command-line clients such as curl (see `isCommandLineClient`) get `serveText`,
- * and other clients are redirected by `redirectToLocale`. The response depends on both request
- * headers, so it carries `Vary: User-Agent, Accept-Language`.
+ * Answers with the card that does not move, `/ansi/card/<locale>.txt`. Without the card, the text
+ * version `/text/<locale>.txt` is returned, and without that too, `TEXT_UNAVAILABLE` with 503.
+ */
+async function serveCard(
+  c: Context<ApiEnv>,
+  locale: Locale,
+): Promise<Response> {
+  const text = (res: Response) => res.text();
+  const body =
+    (await fetchAsset(c, cardPath(locale), text)) ??
+    (await fetchAsset(c, `/text/${locale}.txt`, text));
+  if (body === undefined) {
+    const top = new URL(`/${locale}/`, c.req.url).href;
+    return c.text(TEXT_UNAVAILABLE[locale](top), 503);
+  }
+  return c.text(body);
+}
+
+/**
+ * Answers `/` and `/still`. Browsers are redirected by `redirectToLocale`. Command-line clients (see
+ * `isCommandLineClient`) get the card of `serveCard` in the locale that `Accept-Language` prefers
+ * (see `negotiateLocale`), and curl at `/` gets the show of `serveShow` instead. `/still` is for
+ * those who do not want the picture to move, or who save the answer to a file. The response depends
+ * on both request headers, so it carries `Vary: User-Agent, Accept-Language`.
  */
 async function serveRoot(c: Context<ApiEnv>): Promise<Response> {
   c.header("Vary", "User-Agent, Accept-Language");
-  if (isCommandLineClient(c.req.header("User-Agent"))) {
-    return await serveText(c);
-  }
-  return redirectToLocale(c);
+  const userAgent = c.req.header("User-Agent");
+  if (!isCommandLineClient(userAgent)) return redirectToLocale(c);
+  const locale = negotiateLocale(c.req.header("Accept-Language"));
+  const show =
+    c.req.path === "/" && isCurl(userAgent)
+      ? await serveShow(c, locale)
+      : undefined;
+  return show ?? (await serveCard(c, locale));
 }
 
 // `/` must not have a page in `src/pages/`: the adapter would serve it before this route.
 api.get("/", serveRoot);
+api.get("/still", serveRoot);
 
 export default api;

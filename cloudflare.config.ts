@@ -5,13 +5,13 @@ export default defineConfig({
     name: "lina-blog",
     compatibilityDate: "2026-09-25",
     assets: {
-      // `/` and `/api/*` run the Worker first. `/` has no static page, and the Hono route in
-      // `src/lib/server/api.ts` answers curl and other command-line clients with the text art and the
-      // text version fetched through the ASSETS binding, and redirects browsers to `/ja/` or `/en/`
-      // by `Accept-Language`. `/api/*` has no static files and is served by the routes in
+      // `/`, `/still` and `/api/*` run the Worker first. `/` and `/still` have no static page, and the
+      // Hono route in `src/lib/server/api.ts` answers curl and other command-line clients with a show
+      // or a card for the terminal, fetched through the ASSETS binding, and redirects browsers to
+      // `/ja/` or `/en/` by `Accept-Language`. `/api/*` has no static files and is served by the routes in
       // `src/lib/server/api.ts`; without it here, `notFoundHandling` would answer those paths from
       // assets. Other static pages are served from assets without starting the Worker.
-      runWorkerFirst: ["/", "/api/*"],
+      runWorkerFirst: ["/", "/still", "/api/*"],
       // A GET for a path with no file gets `/404.html` (`src/pages/404.astro`) with status 404,
       // without starting the Worker. A page that exports `prerender = false` has no file either,
       // so it must be added to `runWorkerFirst` above.
