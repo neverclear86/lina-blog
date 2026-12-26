@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stubWorkersGlobals } from "../../test/workers-globals";
 import { TICK_MS } from "./pack";
 import { playShow } from "./play";
 
@@ -11,10 +12,12 @@ const SENDS = [
 describe("playShow", () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    stubWorkersGlobals();
   });
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it("1 つ目はすぐ、2 つ目からは前の送信の長さだけ待って渡し、最後の後に閉じる", async () => {

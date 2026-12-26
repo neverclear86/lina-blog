@@ -84,11 +84,26 @@ describe("parseYouTubeFeed", () => {
     expect(ids(videos)).toEqual(["watched0001"]);
   });
 
-  it("ショートも載せる", () => {
+  it("ショートを除く", () => {
     const videos = parseYouTubeFeed(
-      feed(entry({ id: "short000001", path: "shorts/short000001" })),
+      feed(
+        entry({ id: "short000001", path: "shorts/short000001" }),
+        entry({ id: "video000001" }),
+      ),
     );
-    expect(ids(videos)).toEqual(["short000001"]);
+    expect(ids(videos)).toEqual(["video000001"]);
+  });
+
+  it("説明にショートの URL があるだけの動画は載せる", () => {
+    const videos = parseYouTubeFeed(
+      feed(
+        entry({ id: "video000001" }).replace(
+          "説明",
+          "https://www.youtube.com/shorts/short000001 &lt;entry&gt;",
+        ),
+      ),
+    );
+    expect(ids(videos)).toEqual(["video000001"]);
   });
 
   it("公開日時の新しい順に並べる", () => {
@@ -138,17 +153,20 @@ describe("parseYouTubeFeed", () => {
     );
   });
 
-  it("整形式でない XML は null を返す", () => {
-    expect(parseYouTubeFeed("<feed><entry></feed>")).toBeNull();
+  it("タイトルの文字参照を元の文字に戻す", () => {
+    const title =
+      "&lt;b&gt; &quot;a&quot; &apos;b&#39; &#x732B;&#128049; &amp;lt; &nope; &#x110000;";
+    expect(parseYouTubeFeed(feed(entry({ title })))?.[0]?.title).toBe(
+      "<b> \"a\" 'b' 猫🐱 &lt; &nope; &#x110000;",
+    );
   });
 
-  it("検証は通るが parser が拒否する XML は null を返す", () => {
-    expect(
-      parseYouTubeFeed("<!DOCTYPE feed><!DOCTYPE feed><feed/>"),
-    ).toBeNull();
-    expect(
-      parseYouTubeFeed("<feed><constructor>a</constructor></feed>"),
-    ).toBeNull();
+  it("途中で切れた feed は null を返す", () => {
+    const whole = feed(entry(), entry());
+    expect(parseYouTubeFeed("<feed><entry></feed>")).toBeNull();
+    for (let end = whole.length - 1; end > 0; end -= 7) {
+      expect(parseYouTubeFeed(whole.slice(0, end))).toBeNull();
+    }
   });
 
   it("feed の要素が無い XML は null を返す", () => {
@@ -205,15 +223,6 @@ describe("fetchLatestVideos", () => {
       ok: false,
       reason: "invalid-feed",
     });
-  });
-
-  it("parser が拒否する本文も例外を投げず invalid-feed を返す", async () => {
-    expect(
-      await fetchLatestVideos(
-        { limit: 3 },
-        stubFetch("<!DOCTYPE feed><!DOCTYPE feed><feed/>"),
-      ),
-    ).toEqual({ ok: false, reason: "invalid-feed" });
   });
 
   it("本文の読み出しが失敗しても unavailable を返す", async () => {

@@ -72,6 +72,17 @@ Cloudflare は、Worker の手前で AI のクローラーを止めたり、`/ro
 3. AI Crawl Control で、Block になっているクローラーを全部 Allow にする（[Manage AI crawlers](https://developers.cloudflare.com/ai-crawl-control/features/manage-ai-crawlers/)）
 4. `curl -fsS https://ikili.pro/robots.txt` の出力が、build の出力の `robots.txt` と同じであることを確かめる
 
+### 連打を止めるルール
+
+Workers の無料プランは、Worker が動く回数が 1 日 10 万回までで、超えると `/` と `/api/*` がエラーになる。
+1 つの相手が使い切れないように、ゾーンの Rate limiting のルール（`worker_routes`）が、`/`、`/still`、`/api/*` へのリクエストを、IP アドレスごとに 10 秒で 15 回までに抑える。
+超えると、10 秒のあいだ 429 を返す。
+静的なファイルは Worker を動かさないので、数えない。
+
+- 無料プランで置けるルールは 1 つで、条件に使えるのはパスだけである。そのため `edit.ikili.pro` の `/` も数える
+- 多くの相手から同時に来る攻撃は、このルールでは止まらない
+- 今のルールは `bunx cf rulesets entrypoint get http_ratelimit -z ikili.pro` で見られる
+
 ### http から https への転送
 
 `http://ikili.pro` を開いたブラウザーは、ゾーンの転送ルール（Redirect Rules の `browsers_to_https`）が `https` に移す。
