@@ -129,3 +129,10 @@ bun dev
 
 `src/content/blog/` は、Git が無視するが、木に載せている。
 `src/pages/<name>/` より下のディレクトリは URL の一部なので、載せていない。
+
+## 依存の版の上書き
+
+`package.json` の `overrides` は、`css-select`、`css-what`、`domutils` を、既知の問題が直った版にそろえる。
+2026-12-26 の時点で、最新の `svgo`（Astro が使う）と `linkedom`（budoux が使う）が古い版を求めていて、待っても直らないためである。
+どれも build のときに使う部品で、サイトの出力には入らない。
+`svgo` と `linkedom` が新しい版を求めるようになったら、上書きを外し、`bun audit` に何も出ないことを確かめる。

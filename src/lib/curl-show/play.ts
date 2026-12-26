@@ -10,7 +10,7 @@ import { type PackedSend, TICK_MS } from "./pack";
  * The free plan of Workers allows 10 ms of CPU time for a request, and waking up is what takes it, so
  * a show has to stay at 50 sends or fewer (`src/lib/curl-show/show.test.ts` checks it). For the same
  * reason this uses `IdentityTransformStream` and `scheduler.wait`, which only Workers has: a
- * `ReadableStream` with `setTimeout` took a quarter more (docs/curl.md).
+ * `ReadableStream` with `setTimeout` takes more (docs/curl.md).
  */
 export function playShow(
   sends: readonly PackedSend[],
