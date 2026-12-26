@@ -31,15 +31,11 @@ export type Destination = (typeof DESTINATIONS)[number];
 export type Delivery = {
   state: "working" | "done" | "failed" | "unknown";
   description: string;
-  /** The page of the run on GitHub. */
-  url: string | null;
 };
 
 /** How the last publication went. */
 export type Publication = {
   commit: string;
-  /** The first line of its message: the slug, when the editor made it. */
-  subject: string;
   /** `failed` when one failed, or else `working` when one is running. */
   state: Delivery["state"];
   destinations: Record<Destination, Delivery>;
@@ -56,14 +52,14 @@ function judge(
     const late = now - watched.seenAt > RESULT_WITHIN_MS;
     const old = now - watched.date > STATUSES_KEPT_MS;
     const state = old ? "unknown" : late ? "failed" : "working";
-    return { state, description: "", url: null };
+    return { state, description: "" };
   }
-  const { description, url, date } = status;
-  if (status.state === "success") return { state: "done", description, url };
-  if (status.state !== "pending") return { state: "failed", description, url };
+  const { description, date } = status;
+  if (status.state === "success") return { state: "done", description };
+  if (status.state !== "pending") return { state: "failed", description };
   return now - date > RESULT_WITHIN_MS
-    ? { state: "failed", description: "", url }
-    : { state: "working", description, url };
+    ? { state: "failed", description: "" }
+    : { state: "working", description };
 }
 
 /** Puts the statuses of a commit together. */
@@ -87,7 +83,6 @@ export function readPublication(
   const order = ["failed", "working", "unknown", "done"] as const;
   return {
     commit: watched.sha,
-    subject: watched.message.split("\n")[0] ?? "",
     state: order.find((state) => states.includes(state)) ?? "done",
     destinations,
   };

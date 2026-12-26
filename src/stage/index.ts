@@ -358,7 +358,7 @@ const bar = () =>
 
 /**
  * The slant of the blade that cuts out the letters. It is matched to the height of the element so
- * that the angle equals that of the slash in the logo (.in in stage.css)
+ * that the angle equals that of the slash in the logo (.in in css/sections.css)
  */
 const lean = () => {
   // Measure everything before writing. Alternating would cause a reflow after every write

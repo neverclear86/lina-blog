@@ -230,7 +230,8 @@ describe("同期", () => {
         [slug, copy],
       ]),
     );
-    expect(phone.find(slug)).toMatchObject({ copyOf: A, unsent: false });
+    expect(phone.find(slug)?.unsent).toBe(false);
+    expect(phone.storage.contents.articles.get(slug)?.copyOf).toBe(A);
     phone.screen.type(replace("手元", "手元の続き"));
     await phone.writer.sync();
     expect(phone.writer.overview().articles).toHaveLength(2);
@@ -264,7 +265,8 @@ describe("同期", () => {
     );
     await phone.writer.sync();
     const slug = phone.screen.open?.slug ?? "";
-    expect(phone.find(slug)).toMatchObject({ copyOf: A, unsent: true });
+    expect(phone.find(slug)?.unsent).toBe(true);
+    expect(phone.storage.contents.articles.get(slug)?.copyOf).toBe(A);
     expect(phone.screen.open?.text).toContain("\n手元\n\n二\n\n三\n\n四\n");
     await phone.writer.sync();
     expect(hub.articles().get(slug)).toBe(phone.screen.open?.text);
@@ -641,10 +643,6 @@ describe("公開と取り下げ", () => {
     expect(release.view).toMatchObject({
       slug,
       kind: "publish",
-      url: `https://ikili.pro/blog/${slug}/`,
-      title: "題",
-      tags: ["日記"],
-      toZenn: false,
       before: null,
       after: article(undefined, { published: "true" }),
       problems: [],
@@ -711,8 +709,8 @@ describe("公開と取り下げ", () => {
     const prepared = await phone.writer.prepareRelease("publish");
     if (!prepared.ok) throw new Error(prepared.stop.reason);
     phone.screen.type(replace("---\n\n", "zenn: true\n---\n\n"));
-    expect(prepared.release.recheck().toZenn).toBe(true);
-    expect(prepared.release.view.toZenn).toBe(true);
+    expect(prepared.release.recheck().after).toContain("zenn: true\n");
+    expect(prepared.release.view.after).toContain("zenn: true\n");
     expect(await prepared.release.commit()).toEqual({ kind: "done" });
     expect(hub.articles().get(A)).toContain("zenn: true\n");
   });
@@ -974,7 +972,7 @@ describe("2 つの画面", () => {
     expect(hub.articles().get(A)).toBe(text);
   });
 
-  it("鍵を替えて作り直しても、控えはできず、前のものは何もしない", async () => {
+  it("閉じて作り直しても、控えはできず、前のものは何もしない", async () => {
     const hub = repository({ [A]: article() });
     const { storage, screen, writer, clock, reasons } = await openSynced(hub);
     const options = { github: hub.connect(), store: storage.connect() };
@@ -1278,7 +1276,7 @@ describe("知らせ", () => {
     expect(seen).toEqual([2]);
   });
 
-  it("失敗と、次に試す時刻を出す", async () => {
+  it("失敗を出し、鍵の失敗のほかは、自分でもう一度送る", async () => {
     const hub = repository({ [A]: article() });
     const phone = await openPage(hub);
     const until = phone.clock.now() + 5 * 60_000;
@@ -1288,20 +1286,19 @@ describe("知らせ", () => {
     await phone.clock.pass(0);
     expect(phone.writer.overview()).toMatchObject({
       lastSync: { kind: "failed", problem: { failure: { kind: "limit" } } },
-      retryAt: until,
     });
     phone.github.readMain = readMain;
     await phone.clock.pass(5 * 60_000);
     expect(phone.writer.overview()).toMatchObject({
       lastSync: { kind: "done" },
-      retryAt: null,
     });
     phone.github.readMain = failing({ kind: "key" });
     phone.writer.wake();
+    await phone.clock.pass(0);
+    phone.github.readMain = readMain;
     await phone.clock.pass(60 * 60_000);
     expect(phone.writer.overview()).toMatchObject({
-      lastSync: { kind: "failed" },
-      retryAt: null,
+      lastSync: { kind: "failed", problem: { failure: { kind: "key" } } },
     });
   });
 });

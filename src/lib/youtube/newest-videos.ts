@@ -27,7 +27,7 @@ export interface NewestVideos {
   fonts: TitleFont[];
 }
 
-/** The weights of the titles: in the list, and in the large window (`src/stage/stage.css`). */
+/** The weights of the titles: in the list, and in the large window (`src/stage/css/contents.css`). */
 const TITLE_WEIGHTS = [700, 900];
 
 /**

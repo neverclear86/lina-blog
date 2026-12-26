@@ -1,9 +1,10 @@
 /**
  * Link targets of the site: the navigation of the site header (`SiteHeader.astro`), the language
- * switch of the top page, the top page and its sections, and which section of a post the reader is in.
+ * switch of the top page, and the top page and its sections.
  */
 import { LOCALES, type Locale } from "../../i18n/locales";
 import { localizedPath } from "../../i18n/paths";
+import { BLOG_INDEX_PATH } from "../../lib/blog/blog-pages";
 
 /**
  * A section of the top page that the header links to, used as the fragment of the link: the `id`
@@ -11,17 +12,9 @@ import { localizedPath } from "../../i18n/paths";
  */
 export type HomeSection = "about" | "watch" | "mia" | "contact";
 
-/** Path of the blog, which has no locale prefix. */
-const BLOG_PATH = "/blog/";
-
 /** Whether `pathname` is the page at `path`, with or without the slash that `path` ends with. */
 function isPage(pathname: string, path: string): boolean {
   return pathname === path || pathname === path.slice(0, -1);
-}
-
-/** Whether `pathname` is the blog (`/blog` or `/blog/`) or a page under it. */
-function isBlogPath(pathname: string): boolean {
-  return isPage(pathname, BLOG_PATH) || pathname.startsWith(BLOG_PATH);
 }
 
 /** Returns the path of the top page of `lang`, such as `/ja/`. */
@@ -61,71 +54,33 @@ export function navLinks(lang: Locale, pathname: string): NavLink[] {
     href: homeSectionPath(lang, label),
     current: undefined,
   });
-  const blogCurrent: NavCurrent | undefined = isPage(pathname, BLOG_PATH)
+  const blogCurrent: NavCurrent | undefined = isPage(pathname, BLOG_INDEX_PATH)
     ? "page"
-    : isBlogPath(pathname)
+    : pathname.startsWith(BLOG_INDEX_PATH)
       ? "true"
       : undefined;
   return [
     section("about"),
-    { label: "blog", href: BLOG_PATH, current: blogCurrent },
+    { label: "blog", href: BLOG_INDEX_PATH, current: blogCurrent },
     section("watch"),
     section("mia"),
     section("contact"),
   ];
 }
 
+/** A link to the page in another language. */
 export interface LanguageLink {
   locale: Locale;
   href: string;
-  /** Whether `locale` is the language of the page, for `aria-current="page"`. */
-  current: boolean;
 }
 
 /**
- * Returns a link for each locale in `LOCALES`, in that order. The link of `lang` points to
- * `pathname` itself and is current; the others point to the same page in their locale
- * (`localizedPath`), which is their top page when `pathname` has no locale prefix. A page of
- * the blog (`/blog/` and the pages under it) is only in Japanese and has no counterpart, so
- * this returns the link of `lang` alone.
+ * Returns the links from the page at `pathname`, which is in `lang`, to the same page in every other
+ * locale (`localizedPath`).
  */
 export function languageLinks(lang: Locale, pathname: string): LanguageLink[] {
-  const current: LanguageLink = { locale: lang, href: pathname, current: true };
-  if (isBlogPath(pathname)) return [current];
-  return LOCALES.map((locale) =>
-    locale === lang
-      ? current
-      : { locale, href: localizedPath(pathname, locale), current: false },
-  );
-}
-
-/**
- * Distance from the top of the viewport above which a section counts as the one the reader is
- * in. It is more than the height of the sticky header (`--header-h` in `global.css`) and the
- * distance from the top at which a link to a section lands (`scroll-padding` in `global.css`),
- * so the section of a clicked item is the current one.
- */
-export const SECTION_LINE = 160;
-
-/**
- * Returns the index of the section that the reader is in. `tops` has, for each section in order,
- * the distance from the top of the viewport to its top, or `null` when the page has no such
- * section. The sections are the `h2` of a post (`currentHeadingIndex` in
- * `../article/reading-progress`), for its table of contents. The section is the one whose top is
- * nearest to `line` among those above it, whatever the order of the sections in the page; of two
- * with the same top, the later one. It is 0 when no section is above `line`.
- */
-export function currentSectionIndex(
-  tops: readonly (number | null)[],
-  line: number = SECTION_LINE,
-): number {
-  let current = 0;
-  let nearest = Number.NEGATIVE_INFINITY;
-  tops.forEach((top, index) => {
-    if (top !== null && top < line && top >= nearest) {
-      current = index;
-      nearest = top;
-    }
-  });
-  return current;
+  return LOCALES.filter((locale) => locale !== lang).map((locale) => ({
+    locale,
+    href: localizedPath(pathname, locale),
+  }));
 }

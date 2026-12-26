@@ -1,11 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  currentSectionIndex,
   homeSectionPath,
   languageLinks,
   navLinks,
-  SECTION_LINE,
   topPagePath,
 } from "./site-nav";
 
@@ -104,53 +102,12 @@ describe("navLinks", () => {
 });
 
 describe("languageLinks", () => {
-  it("今の言語はそのページ自身を指して現在地にし、他の言語は同じページのその言語を指す", () => {
+  it("ほかの言語の同じページを指す", () => {
     expect(languageLinks("ja", "/ja/")).toEqual([
-      { locale: "ja", href: "/ja/", current: true },
-      { locale: "en", href: "/en/", current: false },
+      { locale: "en", href: "/en/" },
     ]);
-  });
-
-  it("ブログのページでは今の言語のリンクだけを返す", () => {
-    expect(languageLinks("ja", "/blog/hello/")).toEqual([
-      { locale: "ja", href: "/blog/hello/", current: true },
+    expect(languageLinks("en", "/en/")).toEqual([
+      { locale: "ja", href: "/ja/" },
     ]);
-    expect(languageLinks("ja", "/blog/")).toHaveLength(1);
-    expect(languageLinks("ja", "/blog")).toHaveLength(1);
-  });
-
-  it("ブログ以外の接頭辞の無いページでは、他の言語はその言語のトップを指す", () => {
-    expect(languageLinks("ja", "/404")).toEqual([
-      { locale: "ja", href: "/404", current: true },
-      { locale: "en", href: "/en/", current: false },
-    ]);
-  });
-});
-
-describe("currentSectionIndex", () => {
-  it("どの節も線より上に無いときは 0 を返す", () => {
-    expect(currentSectionIndex([300, 900, 1500, 2100, 2700])).toBe(0);
-  });
-
-  it("線より上に上端がある節のうち、いちばん下のものを返す", () => {
-    expect(currentSectionIndex([-1200, -400, 100, 900, 1700])).toBe(2);
-  });
-
-  it("ページ内の並びが渡した並びと違っても、いちばん下の節を返す", () => {
-    expect(currentSectionIndex([-3000, -2000, 120, -500, 900])).toBe(2);
-  });
-
-  it("上端が線と等しい節はまだ入っていない", () => {
-    expect(currentSectionIndex([-500, SECTION_LINE])).toBe(0);
-    expect(currentSectionIndex([-500, SECTION_LINE - 1])).toBe(1);
-  });
-
-  it("ページに無い節は飛ばす", () => {
-    expect(currentSectionIndex([-1200, -400, null, 900, 1700])).toBe(1);
-    expect(currentSectionIndex([null, null])).toBe(0);
-  });
-
-  it("上端が同じ節は並びの後ろのものを返す", () => {
-    expect(currentSectionIndex([-500, 50, 50, 900])).toBe(2);
   });
 });

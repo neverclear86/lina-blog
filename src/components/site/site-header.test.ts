@@ -60,7 +60,7 @@ describe("SiteHeader のナビ", () => {
   });
 
   it("印は文字の後ろの斜めの面で、傾きはトップのページのバーと同じにし、ホバーとフォーカスと現在地で同じ形になる", () => {
-    const stage = parseCss(source("stage/stage.css"));
+    const stage = parseCss(source("stage/css/base.css"));
     const slantOf = (rules: typeof RULES, selector: string) =>
       rulesFor(rules, selector).flatMap(
         (rule) => valueIn(rule, "--slant") ?? [],

@@ -226,7 +226,7 @@ export class App implements Screen {
       text,
       vim: this.#vim,
       loadPhoto: (slug, name) => this.#desk.loadPhoto(slug, name),
-      addPhoto: (slug, photo) => this.#desk.addPhoto(slug, photo),
+      addPhoto: (photo) => this.#desk.addPhoto(photo),
       onInput: () => this.#desk.typed(),
       onCompositionEnd: () => this.#desk.compositionEnded(),
       onBack: () => this.go(null),

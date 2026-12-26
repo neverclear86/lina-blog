@@ -26,7 +26,10 @@ const PAIRS = new Map(
 );
 const STOP = /[、。，．・：；！？…,.:;!?]/;
 
-/** Whether a character is one that a mark cannot be read next to a bracket. */
+/**
+ * Whether a character is a letter in the eyes of CommonMark: no space, punctuation or symbol. `**`
+ * is not read as a mark between one and a bracket.
+ */
 function isLetter(character: string): boolean {
   return character !== "" && !/[\s\p{P}\p{S}]/u.test(character);
 }

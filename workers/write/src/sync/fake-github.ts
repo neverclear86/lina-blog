@@ -404,9 +404,8 @@ export function fetchFrom(github: GitHub, repository: string): typeof fetch {
     }
     if (area === "commits" && id === "status") {
       return answer(github.readStatuses(kind ?? ""), (statuses) => ({
-        statuses: statuses.map(({ url: target_url, date, ...status }) => ({
+        statuses: statuses.map(({ date, ...status }) => ({
           ...status,
-          target_url,
           created_at: iso(date),
         })),
       }));

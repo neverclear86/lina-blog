@@ -1,7 +1,7 @@
 /**
  * Script of `PostSearch`: shows the rows of the list (`li[data-search]`) that the text in the input
- * finds, and `.none` in the place of the list when there are none. Without text the list is as the
- * build wrote it, with the older parts of each series folded (`data-folded`).
+ * finds, and `[data-search-none]` in the place of the list when there are none. Without text the list
+ * is as the build wrote it, with the older parts of each series folded (`data-folded`).
  */
 import { fillIn } from "../../i18n/fill-in";
 import { matchesSearch } from "../../lib/blog/post-search";

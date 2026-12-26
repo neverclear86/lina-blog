@@ -1,0 +1,487 @@
+.head {
+  font-family: var(--title);
+  font-weight: 900;
+  font-size: var(--h2);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+/*
+ * In English, the headings are set in the letters of the terminal. The other font draws Latin
+ * letters thin and round
+ */
+:lang(en) .head {
+  font-family: var(--mono);
+  font-weight: 800;
+  font-size: calc(var(--h2) * 0.86);
+  line-height: 1.2;
+  letter-spacing: -0.07em;
+}
+.head code {
+  margin-bottom: 0.375rem;
+}
+.lead {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.75;
+  margin-top: var(--gap-s);
+}
+/* The opening is at a size between the heading and the text */
+.lead b {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+#about .lead {
+  letter-spacing: -0.018em;
+}
+.whole {
+  display: inline-block;
+}
+/* Long, so just small enough to stay in one line from 1280px on */
+#about .lead b {
+  font-size: clamp(1.0625rem, 1.33vw, 1.125rem);
+}
+.sub {
+  font-weight: 900;
+  font-size: 1rem;
+  line-height: 1.4;
+  margin-top: var(--gap-s);
+}
+.spec {
+  margin-top: var(--gap-s);
+  border-top: 1px solid var(--stage-line);
+}
+.spec > div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  border-bottom: 1px solid var(--stage-line);
+  padding: clamp(0.25rem, 0.8vh, 0.5625rem) 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.spec dt {
+  color: var(--comment);
+}
+.spec dd {
+  font-weight: 700;
+}
+.skills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.625rem;
+}
+.skills li {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+/* A white tag. Its right end drops at the same slant as the menu */
+:is(.skills, .role) b {
+  display: table;
+  font-weight: 900;
+  font-size: 1.0625rem;
+  line-height: 1.75rem;
+  padding: 0 1rem 0 0.75rem;
+  margin-bottom: 0.25rem;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--ivory);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.36rem) 100%, 0 100%);
+}
+.skills span {
+  display: block;
+  color: var(--stage-soft);
+  text-wrap: balance;
+}
+
+/* A row of a list. When the eye rests on it, orange runs in from the left */
+.posts,
+.links {
+  border-top: 1px solid var(--stage-line);
+  margin-top: var(--gap-s);
+}
+:is(.posts, .links) a {
+  position: relative;
+  display: grid;
+  column-gap: 0.75rem;
+  align-items: baseline;
+  border-bottom: 1px solid var(--stage-line);
+  transition:
+    padding 0.4s var(--out),
+    color 0.15s;
+  isolation: isolate;
+  overflow: clip;
+}
+:is(.posts, .links) a::before {
+  content: "";
+  position: absolute;
+  inset: 0 -1.5rem;
+  background: var(--keyword);
+  z-index: -1;
+  transform: skewX(calc(var(--slant) * -1)) scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.45s var(--out);
+}
+:is(.posts, .links) a:is(:hover, :focus-visible) {
+  color: var(--ink);
+  padding-inline: 0.875rem;
+  outline-offset: -2px;
+}
+:is(.posts, .links) a:is(:hover, :focus-visible)::before {
+  transform: skewX(calc(var(--slant) * -1)) scaleX(1);
+}
+:is(.posts, .links) span {
+  color: var(--stage-note);
+  transition: color 0.15s;
+}
+:is(.posts, .links) a:is(:hover, :focus-visible) :is(span, i, time, time b) {
+  color: var(--ink);
+}
+/* Posts. The newest one has its title large, under a line with its date */
+.posts a {
+  grid-template-columns: minmax(0, 1fr) auto 5.25rem;
+  padding-block: clamp(0.5rem, 1.1vh, 0.8125rem);
+}
+.posts li[hidden] {
+  display: none;
+}
+.posts strong {
+  grid-area: 1 / 1;
+  font-weight: 700;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.posts i {
+  grid-area: 1 / 2;
+}
+.posts :is(i, time) {
+  font: 500 0.75rem / 1.4 var(--mono);
+  color: var(--stage-note);
+  transition: color 0.15s;
+}
+.posts time {
+  grid-area: 1 / 3;
+  text-align: right;
+}
+.posts .big a {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 0.375rem;
+  padding-block: clamp(0.75rem, 1.7vh, 1.25rem);
+}
+.big strong {
+  grid-area: 2 / 1 / auto / -1;
+  font-size: 1.875rem;
+  font-weight: 900;
+  line-height: 1.35;
+}
+.big .sum {
+  grid-area: 3 / 1 / auto / -1;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.big i {
+  grid-area: 1 / 2;
+}
+.big time {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.big time b {
+  font: 800 1.75rem / 1 var(--mono);
+  letter-spacing: -0.05em;
+  color: var(--keyword);
+  transition: color 0.15s;
+}
+.more {
+  margin-top: var(--gap-s);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.625rem;
+  /*
+   * It stretches across the full width, so keep it from getting in the way of pressing the videos
+   * beside it
+   */
+  pointer-events: none;
+}
+/* Not as far as under the list, where the title of the last video may hang lower than the screen */
+.tv + .more {
+  padding-right: calc(var(--side) + 1.5rem);
+}
+.more > * {
+  pointer-events: auto;
+}
+.more span {
+  font-size: 0.875rem;
+  color: var(--stage-note);
+}
+.more span a {
+  font: 500 0.875rem / 1 var(--mono);
+  color: var(--ivory);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  margin-inline: 0.125em;
+  transition: color 0.2s;
+}
+.more span a:hover {
+  color: var(--keyword);
+}
+.link {
+  position: relative;
+  font-weight: 700;
+  background:
+    linear-gradient(var(--keyword), var(--keyword)) 0 100% / 100% 2px no-repeat;
+  padding-bottom: 3px;
+  transition:
+    background-size 0.4s var(--out),
+    color 0.2s;
+}
+.link:hover {
+  background-size: 0 2px;
+  background-position: 100% 100%;
+  color: var(--keyword);
+}
+
+/*
+ * Videos: one large screen and three small ones for switching. The width of the column is decided
+ * from the 16:9 height, so that the bottom edges line up
+ */
+#watch .col,
+.mia[data-shot="watch"] {
+  width: min(46rem, 49vw, calc((100vh - var(--head) - 23rem) * 2.35));
+}
+#watch {
+  --side: max(25% - 3rem, 6.5rem);
+}
+.tv {
+  position: relative;
+  padding-right: calc(var(--side) + 0.625rem);
+  margin-top: var(--gap-s);
+}
+.feat,
+.vids a {
+  --t: 3px;
+  position: relative;
+  display: block;
+  align-self: start;
+}
+.vids a {
+  --cut: var(--cut-s);
+}
+:is(.feat, .vids) img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--ink);
+}
+:is(.feat, .vids a)::before {
+  inset: 0 0 auto;
+  aspect-ratio: 16 / 9;
+  background: var(--ivory);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+:is(.feat, .vids a):is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+:is(.feat, .vids a):focus-visible {
+  outline: none;
+}
+/*
+ * There is room for one row of the title. The second one covers the bottom of the picture, so that
+ * nothing below moves when the title changes
+ */
+.feat {
+  font-size: 1.0625rem;
+  padding-bottom: calc(1.5em + 0.9375rem);
+}
+.feat .t {
+  -webkit-line-clamp: 2;
+}
+.feat img {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    0 100%
+  );
+}
+.feat::before {
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    0 100%,
+    0 0,
+    var(--t) var(--t),
+    var(--t) calc(100% - var(--t)),
+    calc(100% - var(--t)) calc(100% - var(--t)),
+    calc(100% - var(--t)) var(--k),
+    calc(100% - var(--k)) var(--t),
+    var(--t) var(--t)
+  );
+}
+/*
+ * A title that is newer than the build brings the characters that --font-stage does not have in a
+ * font of its own (tv.ts)
+ */
+.tv .t {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: "Stage Videos", var(--sans);
+  -webkit-box-orient: vertical;
+}
+.cap {
+  position: absolute;
+  inset: auto 0 0;
+  display: block;
+  font-weight: 900;
+  line-height: 1.5;
+  padding: 0.4375rem 4.375rem 0.5rem 1rem;
+  color: var(--ink);
+  background: var(--ivory);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+}
+.d {
+  position: absolute;
+  z-index: 1;
+  right: 1rem;
+  bottom: 0.375rem;
+  font: 800 0.875rem / 1.875rem var(--mono);
+  color: var(--ink);
+}
+.vids {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--side);
+  display: grid;
+  gap: 0.5rem;
+}
+.vids a {
+  display: grid;
+}
+.vids img {
+  grid-area: 1 / 1;
+}
+.vids .d {
+  position: static;
+  grid-area: 1 / 1;
+  place-self: end;
+  padding: 0 0.5rem 0 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+  color: var(--ivory);
+  background: var(--stage-plate-strong);
+  clip-path: polygon(0.31rem 0, 100% 0, 100% 100%, 0 100%);
+}
+.vids a:is(:hover, :focus-visible) .d {
+  color: var(--ink);
+  background: var(--ivory);
+}
+/* Take color out of the screens that are not selected */
+.vids img {
+  filter: saturate(0.5) brightness(0.84);
+  transition: filter 0.2s;
+}
+.vids a:is(:hover, :focus-visible) img {
+  filter: none;
+}
+.vids .t {
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  margin-top: 0.25rem;
+  color: var(--stage-soft);
+  /* Not cut off just before the punch line */
+  -webkit-line-clamp: 3;
+}
+.vids a:is(:hover, :focus-visible) .t {
+  color: var(--ivory);
+}
+
+/*
+ * The email address, and the button that copies it. Together they are as wide as the list of the
+ * profiles below, and the button wraps under the address when both do not fit
+ */
+#contact .btn {
+  flex: 1 1 auto;
+  min-height: 4.5rem;
+  padding: 0 1.5rem;
+  font-size: 1.625rem;
+}
+#contact .btn::selection {
+  background: var(--ink);
+  color: var(--ivory);
+}
+#contact .acts {
+  width: min(100%, 27.5rem);
+  margin-top: var(--gap-s);
+}
+/* What came of the copy. A line is kept free for it, so that a message of one line does not move the text below */
+.copied {
+  min-height: 1.5rem;
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  color: var(--stage-soft);
+}
+.links {
+  width: min(100%, 27.5rem);
+}
+.links a {
+  grid-template-columns: 11.875rem 1fr;
+  padding: clamp(0.25rem, 0.75vh, 0.625rem) 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.links span {
+  font-size: 0.875rem;
+}
+.dm {
+  margin-top: 0.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--stage-soft);
+}
+.dm a {
+  color: var(--ivory);
+  text-decoration: underline var(--keyword);
+  text-underline-offset: 0.3em;
+}
+.foot {
+  margin-top: var(--gap-s);
+  font-size: 0.75rem;
+  color: var(--comment);
+}
+/*
+ * To the page in the other language. Placed in the bar at the top on a wide screen, and in the
+ * closing line on a narrow screen
+ */
+.foot .lang {
+  display: none;
+  margin-left: 1rem;
+  text-decoration: underline;
+}
+/* The conversation at the end of a section is for narrow screens only */
+.chat {
+  display: none;
+}

@@ -1,6 +1,6 @@
 /** Reading zenn-contents and writing the changes of `zenn-plan.ts` to it in one commit. */
 import { createHash } from "node:crypto";
-import { commitFiles, getMainHead } from "../../src/lib/github/github-commit";
+import { commitFiles, getBranchHead } from "../../src/lib/github/github-commit";
 import { readBlobText, readTreeFiles } from "../../src/lib/github/github-read";
 import { describe, type Report } from "./report";
 import { type ZennFile, type ZennPlan, zennSlug } from "./zenn-plan";
@@ -46,7 +46,7 @@ export async function readZenn(
   | { ok: false; message: string }
 > {
   const source = { token, repo: REPO };
-  const head = await getMainHead({ ...source, branch: BRANCH }, fetchImpl);
+  const head = await getBranchHead({ ...source, branch: BRANCH }, fetchImpl);
   if (!head.ok) return head;
   const tree = await readTreeFiles({ ...source, commit: head.sha }, fetchImpl);
   if (!tree.ok) return tree;

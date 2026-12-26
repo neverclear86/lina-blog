@@ -1,4 +1,3 @@
-import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import {
   EditorSelection,
   EditorState,
@@ -7,6 +6,7 @@ import {
 import type { EditorView } from "@codemirror/view";
 import { describe, expect, it } from "vitest";
 import { commands } from "./commands";
+import { articleMarkdown } from "./markdown";
 
 /**
  * Runs a command on a text in which `⟦` and `⟧` are the ends of the selection, or `|` the cursor,
@@ -23,10 +23,7 @@ function run(
   let state = EditorState.create({
     doc,
     selection: EditorSelection.range(from, to),
-    extensions: [
-      EditorState.readOnly.of(readOnly),
-      markdown({ base: markdownLanguage }),
-    ],
+    extensions: [EditorState.readOnly.of(readOnly), articleMarkdown],
   });
   const view = {
     get state() {

@@ -286,7 +286,7 @@ export function openDesk(screen: Screen): Desk {
 
     save,
 
-    async addPhoto(_slug, photo) {
+    async addPhoto(photo) {
       const bytes = new Uint8Array(await photo.arrayBuffer());
       const added = await writer.addImage(bytes);
       if (!added.ok) throw new Error(`The image was refused: ${added.reason}`);

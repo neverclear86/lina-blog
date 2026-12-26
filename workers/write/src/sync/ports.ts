@@ -54,7 +54,6 @@ export type CommitStatus = {
   context: string;
   state: "pending" | "success" | "failure" | "error";
   description: string;
-  url: string | null;
   /** When it was written, in milliseconds of the epoch. */
   date: number;
 };

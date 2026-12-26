@@ -9,6 +9,8 @@ import type { Locale } from "../i18n/locales";
 import { translate } from "../i18n/ui";
 import { FEED_PATH, rssItemTitle } from "./blog/blog-rss";
 import type { BlogFrontmatter } from "./blog/blog-schema";
+import { newestPosts } from "./blog/latest-posts";
+import { isoJstDate } from "./jst-date";
 import { CONTACT_EMAIL, PROFILE_LINKS, profileLink } from "./profile-links";
 
 /** Terminal columns that every line of the text version fits in. */
@@ -16,14 +18,6 @@ const MAX_WIDTH = 80;
 
 /** How many of the latest posts the text version lists. */
 const LATEST_POSTS_LIMIT = 5;
-
-/** Formats a post's date as YYYY-MM-DD in Japan time, where the posts are written. */
-const POST_DATE_FORMAT = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Tokyo",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
 
 /** Text of the text version in one locale. */
 interface TextSiteStrings {
@@ -35,7 +29,6 @@ interface TextSiteStrings {
   };
   /** The first line of the about section. The profile of the top page follows it. */
   name: string;
-  noPosts: string;
   /**
    * The contact section, after the line of the top page that invites contact: the label before
    * the email address and the label before the URL of the Twitter (self-proclaimed X) profile.
@@ -53,7 +46,6 @@ const STRINGS: Record<Locale, TextSiteStrings> = {
       contact: "$ mail lina  # お問い合わせ",
     },
     name: "創好リナ（Tsukusu Lina）",
-    noPosts: "まだ記事はありません。",
     contact: {
       emailLabel: "メール:",
       dmLabel: "Twitter(自称X) の DM:",
@@ -67,7 +59,6 @@ const STRINGS: Record<Locale, TextSiteStrings> = {
       contact: "$ mail lina  # Contact",
     },
     name: "Tsukusu Lina (創好リナ)",
-    noPosts: "No posts yet.",
     contact: {
       emailLabel: "Email:",
       dmLabel: "DM on Twitter (self-proclaimed X):",
@@ -150,14 +141,12 @@ export function buildTextSite(
     );
   }
   const strings = STRINGS[locale];
-  const latest = [...posts]
-    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-    .slice(0, LATEST_POSTS_LIMIT);
+  const latest = newestPosts(posts, LATEST_POSTS_LIMIT);
   const postLines =
     latest.length === 0
-      ? [strings.noPosts]
+      ? [translate(locale, "latest.blog.noPosts")]
       : latest.flatMap(({ data }) => {
-          const date = POST_DATE_FORMAT.format(data.date);
+          const date = isoJstDate(data.date);
           const title = fitWidth(
             rssItemTitle(data),
             MAX_WIDTH - displayWidth(date) - 2,

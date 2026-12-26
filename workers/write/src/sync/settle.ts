@@ -8,6 +8,7 @@ import {
   mergeArticle,
 } from "../../../../src/lib/article/article-merge";
 import {
+  isPublished,
   joinArticle,
   normalizeArticleText,
   readArticle,
@@ -197,6 +198,11 @@ export function settle(
       forward(state, screen, clock, slug, step);
     }
   }
+}
+
+/** Whether GitHub has an article published, as far as the device knows. */
+export function isOut({ base, held }: StoredArticle): boolean {
+  return isPublished((held === null ? base : held.base) ?? "");
 }
 
 /** Whether an article has something that GitHub does not. */

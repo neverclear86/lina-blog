@@ -13,8 +13,6 @@ import {
   setField,
   setPublished,
 } from "../../../../src/lib/article/article-text";
-import { articleUrl } from "../../../../src/lib/article/article-url";
-import { isZennTarget } from "../../../../src/lib/article/zenn-article";
 import type { Desk, Shift } from "./desk";
 import type { Write } from "./plan";
 import type { Clock, GitHub, ReleaseKind, Screen, SentArticle } from "./ports";
@@ -27,11 +25,6 @@ import type { Sync, SyncResult } from "./sync";
 export type ReleaseView = {
   slug: string;
   kind: ReleaseKind;
-  url: string;
-  title: string;
-  tags: string[];
-  /** Whether it goes to Zenn too. It always goes to the site and to Nostr. */
-  toZenn: boolean;
   /** The text that is out now, or `null` when the article is not out. */
   before: string | null;
   /** The text that goes out. `date` is still missing when the article goes out for the first time. */
@@ -218,17 +211,10 @@ export function createPublisher(options: {
         kind === "publish"
           ? checkArticle({ slug, text: after, files, emptyDate: "assume" })
           : { problems: [], notes: [] };
-      const title = getField(after, "title");
-      const tags = getField(after, "tags");
-      const names = Array.isArray(tags) ? tags.map(String) : [];
       const links = kind === "publish" ? listLinkedSlugs(after) : [];
       return {
         slug,
         kind,
-        url: articleUrl(slug),
-        title: isEmptyValue(title) ? "" : String(title),
-        tags: names,
-        toZenn: getField(after, "zenn") === true && isZennTarget(names),
         before: published ? base : null,
         after,
         ...checked,

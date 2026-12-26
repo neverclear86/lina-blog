@@ -34,7 +34,7 @@ export function devPagesEnabled(
 /**
  * Astro integration that injects the dev pages (`/dev/components/` from
  * `src/dev/components.astro` and `/dev/markdown/` from `src/dev/markdown.astro`) when
- * `devPagesEnabled` allows it. `prerenderByDefault` in `astro.config.mjs` prerenders them like
+ * `devPagesEnabled` allows it. `prerenderPages` in `astro.config.mjs` prerenders them like
  * other pages. `env` is `process.env` unless a test passes another one.
  */
 export function devPages(

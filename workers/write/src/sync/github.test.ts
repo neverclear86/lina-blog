@@ -175,7 +175,6 @@ describe("要求の形", () => {
       context: "site",
       state: "success",
       description: null,
-      target_url: "https://example.com/run",
       created_at: date,
     };
     const { github } = open({
@@ -192,7 +191,6 @@ describe("要求の形", () => {
         context: "site",
         state: "success",
         description: "",
-        url: "https://example.com/run",
         date: Date.parse(date),
       },
     ]);

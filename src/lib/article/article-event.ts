@@ -1,5 +1,5 @@
 import type { BlogFrontmatter } from "../blog/blog-schema.ts";
-import { fitsNip46Request } from "../nostr/nip46-message.ts";
+import { fitsNip46Request } from "../nostr/nip46-request.ts";
 import { articleUrl } from "./article-url.ts";
 
 /**

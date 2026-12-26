@@ -1,17 +1,7 @@
 /**
- * The addresses behind the share buttons at the end of an article: the article's own address,
- * and the pages of Twitter (self-proclaimed X) and Nostr that open with a new post that holds
- * the article's title and address.
+ * The addresses behind the share buttons at the end of an article: the pages of Twitter
+ * (self-proclaimed X) and Nostr that open with a new post that holds the article's title and address.
  */
-
-/**
- * Returns the address of the page of the post `slug`, `/blog/<slug>/` on the origin of `site`.
- * The address has no fragment, so that a link shared from a section of the page does not carry
- * the section.
- */
-export function blogPostUrl(slug: string, site: URL): string {
-  return new URL(`/blog/${slug}/`, site).href;
-}
 
 /**
  * Returns the address of the post form of Twitter (self-proclaimed X), with `title` in the

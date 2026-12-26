@@ -1,3 +1,7 @@
+/**
+ * What makes the pages: the routes of `src/lib/server/api.ts` in front of Astro. `astro dev` and the
+ * prerendering of a build run it. The Worker of a build does not (`src/worker.ts`).
+ */
 import { env } from "cloudflare:workers";
 import { actions, i18n, middleware, pages } from "astro/hono";
 import { Hono } from "hono";

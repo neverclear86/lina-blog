@@ -6,6 +6,7 @@
  */
 import type { RSSFeedItem } from "@astrojs/rss";
 import type { BlogFrontmatter } from "./blog-schema";
+import { postsNewestFirst } from "./latest-posts";
 
 /** Name of the feed: the channel title and the title of `<link rel="alternate">`. */
 export const FEED_TITLE = "ikili.pro";
@@ -41,13 +42,11 @@ export function rssItemTitle(
  * (`rendered.html`); a post without `rendered` has no `content`.
  */
 export function toRssItems(posts: readonly RssSourcePost[]): RSSFeedItem[] {
-  return [...posts]
-    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-    .map(({ data, rendered }) => ({
-      title: rssItemTitle(data),
-      link: `/blog/${data.slug}/`,
-      pubDate: data.date,
-      description: data.description,
-      content: rendered?.html,
-    }));
+  return postsNewestFirst(posts).map(({ data, rendered }) => ({
+    title: rssItemTitle(data),
+    link: `/blog/${data.slug}/`,
+    pubDate: data.date,
+    description: data.description,
+    content: rendered?.html,
+  }));
 }

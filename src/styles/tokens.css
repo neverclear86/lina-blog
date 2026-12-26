@@ -1,11 +1,13 @@
 /*
- * Color tokens for every page, imported by `src/layouts/Layout.astro` and, for the top page, by
- * `src/layouts/StageLayout.astro`. Every page is dark.
+ * Color tokens for every page, imported by `src/layouts/Layout.astro`, for the top page by
+ * `src/layouts/StageLayout.astro`, and for the writing page by `workers/write/src/styles.css`. Every
+ * page is dark.
  *
  * The first group is the colors of the brand. The `--stage-*` colors are those of the top page
  * (`src/stage/stage.css`). The other pages take the ground, the lines and the text of the stage under
  * short names, so that both look like one site, and add the grounds that only an article has. The
- * `--code-*` colors are those of code blocks, which only `src/markdown/highlight.css` uses.
+ * `--code-*` colors are those of code blocks (`src/markdown/highlight.css`); the writing page shows
+ * what was added and removed in the four of the diff.
  *
  * The hex digits are lowercase because Biome formats them so.
  *

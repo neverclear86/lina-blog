@@ -140,7 +140,7 @@ export type Desk = {
   /** Saves what is on the screen now. */
   save(): Promise<void>;
 
-  addPhoto(slug: string, photo: Blob): Promise<string>;
+  addPhoto(photo: Blob): Promise<string>;
   loadPhoto(slug: string, name: string): Promise<Blob | null>;
 
   /**

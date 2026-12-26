@@ -5,6 +5,7 @@ import { stageAsset } from "../assets";
 import {
   cross,
   dot,
+  fullScreen,
   hex,
   type M4,
   norm,
@@ -335,7 +336,7 @@ export class Stage {
     ];
     this.counts.wall = walls.length / 3;
     this.vaoWall = buf(walls, [[0, 3, 0]], 3);
-    this.vaoFull = buf([-1, -1, 3, -1, -1, 3], [[0, 2, 0]], 2);
+    this.vaoFull = fullScreen(gl);
     this.vaoBlob = buf(
       [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1],
       [[0, 2, 0]],

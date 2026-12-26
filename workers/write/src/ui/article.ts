@@ -21,8 +21,7 @@ export type ArticleViewOptions = {
   vim: boolean;
   /** Called with the slug, which changes when the article becomes a copy. */
   loadPhoto: (slug: string, name: string) => ReturnType<LoadPhoto>;
-  /** Called with the slug, as `loadPhoto` is. */
-  addPhoto: (slug: string, photo: Blob) => Promise<string>;
+  addPhoto: (photo: Blob) => Promise<string>;
   onInput: () => void;
   onCompositionEnd: () => void;
   onBack: () => void;
@@ -317,7 +316,7 @@ export class ArticleView {
         try {
           // The photo is on the device before the text names it.
           const photo = await preparePhoto(file);
-          names.push(await this.#options.addPhoto(this.slug, photo));
+          names.push(await this.#options.addPhoto(photo));
         } catch (error) {
           this.#options.onMessage(
             error instanceof PhotoError

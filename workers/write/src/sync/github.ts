@@ -1,3 +1,4 @@
+import { asSha } from "../../../../src/lib/github/github-request";
 import type {
   Clock,
   CommitStatus,
@@ -11,7 +12,6 @@ import type {
 const API = "https://api.github.com";
 const TIMEOUT_MS = 30_000;
 const IMAGE_TIMEOUT_MS = 60_000;
-const SHA = /^[0-9a-f]{40}$/;
 
 /** How long to wait when GitHub does not say it. Its documentation asks for a minute. */
 const LIMIT_WAIT_MS = 60_000;
@@ -66,10 +66,6 @@ type Json = { [key: string]: unknown };
 
 function isJson(value: unknown): value is Json {
   return typeof value === "object" && value !== null;
-}
-
-function asSha(value: unknown): string | null {
-  return typeof value === "string" && SHA.test(value) ? value : null;
 }
 
 function asDate(value: unknown): number | null {
@@ -322,7 +318,7 @@ export function openGitHub(options: {
         const statuses: CommitStatus[] = [];
         for (const entry of body.statuses as unknown[]) {
           if (!isJson(entry)) return null;
-          const { context, state, description, target_url: url } = entry;
+          const { context, state, description } = entry;
           const date = asDate(entry.created_at);
           if (typeof context !== "string" || date === null) return null;
           if (
@@ -337,7 +333,6 @@ export function openGitHub(options: {
             context,
             state,
             description: typeof description === "string" ? description : "",
-            url: typeof url === "string" ? url : null,
             date,
           });
         }

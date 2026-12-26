@@ -1,0 +1,269 @@
+/*
+ * For headings: Zen Kaku Gothic New 900 with the space around kana and punctuation tightened. It has
+ * only the characters of the headings; another character is drawn with the normal spacing
+ */
+@font-face {
+  font-family: "Stage Title";
+  src: url("../fonts/stage-title.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+:root {
+  --slant: 11.65deg;
+  /* The notched corners come in only two sizes, large and small, and so do the vertical spaces */
+  --cut-l: 0.875rem;
+  --cut-s: 0.5rem;
+  --cut: var(--cut-l);
+  --gap-l: clamp(0.875rem, 3.2vh, 2.125rem);
+  --gap-s: clamp(0.625rem, 2vh, 1.375rem);
+  --sans: var(--font-stage), "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --title:
+    "Stage Title", var(--font-stage), "Hiragino Sans", "Noto Sans JP",
+    sans-serif;
+  --mono:
+    var(--font-mono-latin), var(--font-stage), ui-monospace, "Cascadia Code",
+    monospace;
+  /* On a wide screen, bring the text in toward the middle */
+  --pad: max(clamp(1.125rem, 4.4vw, 5.25rem), calc((100vw - 205vh) / 2));
+  --col: min(37.5rem, 43vw);
+  --head: clamp(
+    5.25rem,
+    14vh,
+    9.5rem
+  ); /* Height of the heading. The same in every section */
+  --h2: min(6.9vw, 12.2vh, 6.2rem); /* Text of the heading */
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  /*
+   * Text and spacing grow together with the size of the screen. 1rem follows the browser's text
+   * size setting
+   */
+  font-size: clamp(1rem, min(1.08vw, 1.92vh), 1.75rem);
+  background: var(--stage-bg);
+  color: var(--ivory);
+  font-family: var(--sans);
+  font-weight: 500;
+  line-height: 1.9;
+  /* Do not lay the browser's colored rectangle over the place that was pressed */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-color: var(--stage-scrollbar) var(--stage-bg);
+}
+/*
+ * A low notebook PC (the inside of a browser at 1366×768 is about 600px high). Keep the layout of
+ * one section at a time and only shrink it a little
+ */
+@media (max-height: 38em) and (min-height: 36.01em) and (
+    min-width: 56.3125em
+  ) and (min-aspect-ratio: 1 / 1) {
+  html {
+    font-size: calc(100svh / 38);
+  }
+}
+/*
+ * A window short of both width and height, such as an iPad held sideways. Shrink everything a
+ * little, so that the end of the text does not run into Mia's window
+ */
+@media (max-width: 75em) and (min-width: 56.3125em) and (
+    min-height: 36.01em
+  ) and (max-height: 53em) and (min-aspect-ratio: 1 / 1) {
+  html {
+    font-size: clamp(0.78rem, calc(0.3rem + 1.26svh), 1rem);
+  }
+}
+body {
+  overflow-x: clip;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+ul,
+ol {
+  list-style: none;
+}
+img,
+canvas,
+svg {
+  display: block;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 4px;
+}
+:is(h1, h2):focus {
+  outline: none;
+}
+::selection {
+  background: var(--keyword);
+  color: var(--ink);
+}
+[hidden] {
+  display: none !important;
+}
+.skip {
+  position: fixed;
+  left: 0.75rem;
+  top: -5rem;
+  z-index: 50;
+  background: var(--ivory);
+  color: var(--ink);
+  padding: 0.5rem 1rem;
+}
+.skip:focus {
+  top: 0.75rem;
+}
+/* Words only for devices touched with a finger */
+.coarse {
+  display: none;
+}
+@media (pointer: coarse) {
+  html {
+    /*
+     * Swiping sideways with a finger does not go back to the previous page (a sideways swipe on a
+     * character turns it)
+     */
+    overscroll-behavior-x: none;
+  }
+  .coarse {
+    display: inline;
+  }
+}
+/* Do not break in the middle of a word */
+:is(
+  .lead,
+  .line,
+  .chat p,
+  .tv .t,
+  .posts strong,
+  .posts span,
+  .skills span,
+  .spec dd,
+  .more span,
+  .dm,
+  .copied,
+  .aside
+) {
+  text-wrap: pretty;
+  word-break: auto-phrase;
+  line-break: strict;
+}
+/*
+ * Mia's one-line remark on a row of the profile. Not shown on a screen with a cursor, because there
+ * Mia in the window says it
+ */
+.aside {
+  display: none;
+}
+/* A plate with two corners notched */
+:is(.btn, .asks, .chat p, .vids img) {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+}
+/*
+ * A frame whose line also runs along the notched corners. Only the area between the outer and the
+ * inner outline is painted (0.4142 is the factor for moving a 45-degree notch inward)
+ */
+:is(.feat, .vids a)::before,
+:is(.mia, .asks, .talk)::after {
+  --k: calc(var(--cut) + var(--t) * 0.4142);
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 0,
+    var(--t) var(--t),
+    var(--t) calc(100% - var(--k)),
+    var(--k) calc(100% - var(--t)),
+    calc(100% - var(--t)) calc(100% - var(--t)),
+    calc(100% - var(--t)) var(--k),
+    calc(100% - var(--k)) var(--t),
+    var(--t) var(--t)
+  );
+}
+/*
+ * The mark of a link that opens in a new tab. It is drawn as a shape, not a character, so that it
+ * looks the same on every device
+ */
+:is(
+  .btn[target],
+  .link[target],
+  .links b,
+  .posts a[target] strong,
+  .feat .t
+)::after {
+  content: "";
+  display: inline-block;
+  width: 0.58em;
+  height: 0.58em;
+  margin-left: 0.5em;
+  background: currentColor;
+  clip-path: polygon(
+    16% 0,
+    100% 0,
+    100% 84%,
+    74% 84%,
+    74% 44%,
+    18% 100%,
+    0 82%,
+    56% 26%,
+    16% 26%
+  );
+}
+:is(.links b, .posts a[target] strong, .feat .t)::after {
+  opacity: 0.5;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  cursor: grab;
+  touch-action: pan-y;
+  transition: opacity 0.18s linear;
+}
+:is(.plain, .paused) #stage {
+  cursor: auto;
+}
+/*
+ * While the next picture is awaited, dim the previous scene, because the new text would be
+ * unreadable on top of it
+ */
+.busy #stage {
+  opacity: 0.12;
+}
+.turning,
+.turning * {
+  cursor: grabbing !important;
+  user-select: none;
+}

@@ -3,7 +3,7 @@
 // "blink", each in proportion to its current value.
 
 import { stageAsset } from "../assets";
-import { type Comp, type Prog, program } from "./core";
+import { type Comp, fullScreen, type Prog, program } from "./core";
 import { inflate, open } from "./pack";
 
 export interface RigLayer {
@@ -115,16 +115,7 @@ export class RigRenderer {
       "in vec2 v; out vec4 o; uniform sampler2D t; uniform float alpha; void main(){ o = texture(t, v) * alpha; }",
       ["a"],
     );
-    this.full = gl.createVertexArray()!;
-    gl.bindVertexArray(this.full);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 3, -1, -1, 3]),
-      gl.STATIC_DRAW,
-    );
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    this.full = fullScreen(gl);
   }
 
   // An offscreen draft for laying over semi-transparently. Fading each part separately would let

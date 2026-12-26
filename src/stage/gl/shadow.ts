@@ -1,6 +1,6 @@
 // The shadow of the person. Only the opacity of the person, drawn small, is blurred, shifted, and
 // dropped onto the wall, bands and name behind.
-import { type Prog, program } from "./core";
+import { fullScreen, type Prog, program } from "./core";
 
 /** The reduction ratio. */
 const DIV = 4;
@@ -32,16 +32,7 @@ export class Shadow {
       "in vec2 v; out vec4 o; uniform sampler2D t; uniform vec2 off; uniform float alpha, foot, air; void main(){ o = vec4(0., 0., 0., texture(t, v - off*mix(smoothstep(0., 1., (v.y - foot)/.6), 1., air)).a*alpha); }",
       ["a"],
     );
-    this.vao = gl.createVertexArray()!;
-    gl.bindVertexArray(this.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 3, -1, -1, 3]),
-      gl.STATIC_DRAW,
-    );
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    this.vao = fullScreen(gl);
     this.pages = [0, 1].map(() => ({
       fbo: gl.createFramebuffer()!,
       tex: gl.createTexture()!,

@@ -4,6 +4,7 @@
  * so a feed that cannot be read never stops the build.
  */
 import { XMLParser, XMLValidator } from "fast-xml-parser";
+import { thumbnailUrl } from "./featured-videos.ts";
 
 /** RSS feed of the channel, which lists its newest uploads. */
 const FEED_URL =
@@ -161,10 +162,10 @@ export async function hasLargeThumbnail(
   fetchImpl: typeof fetch = fetch,
 ): Promise<boolean> {
   try {
-    const res = await fetchImpl(
-      `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
-      { method: "HEAD", signal: AbortSignal.timeout(FEED_TIMEOUT_MS) },
-    );
+    const res = await fetchImpl(thumbnailUrl(id, "maxresdefault"), {
+      method: "HEAD",
+      signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
+    });
     return res.ok;
   } catch {
     return false;
