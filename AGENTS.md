@@ -5,7 +5,7 @@
 - サイトは、Astro 7 で全ページを静的に生成し、Cloudflare Workers の Static Assets で配信する。Worker（`src/worker.ts` の Hono）が動くのは `/`、`/still`、`/api/*` だけである
 - 記事の原稿は、非公開の別のリポジトリ（`lina-articles`）にある。そこのワークフローが、このリポジトリの `.github/workflows/deploy.yml` を呼び出して、サイト、Nostr、Zenn に出す
 - 記事を書く画面（https://edit.ikili.pro）は、`workers/write/` にある
-- サイトは 2026-12-26 に公開した。今は手元からデプロイしていて、ワークフローからのデプロイはまだ止めてある（[docs/deployment.md](docs/deployment.md)）。残りの作業は GitHub の issue にある
+- サイトは公開中で、`main` に push すると本番にデプロイされる（[docs/deployment.md](docs/deployment.md)）。残りの作業は GitHub の issue にある
 
 ## 作業の前に読むもの
 

@@ -215,7 +215,7 @@ bun preview
 1. 非公開のリポジトリ `lina-articles` を作り、`main` に最初のコミットを置く。記事はまだ無くてよい
 2. `scripts/articles-repo/setup.sh neverclear86/lina-articles` を実行する。README とワークフロー（`publish.yml`）を置き、記録の保存期間を 400 日にする。`gh` に `workflow` の権限が要る。この 2 つのファイルを直すときは、`scripts/articles-repo/` の側を直して、もう一度実行する
 3. 次の表の鍵を登録する。リポジトリの Secrets は `gh secret set <名前> --repo <リポジトリ>` で登録する
-4. サイトを公開するときに、`scripts/articles-repo/publish.yml` の `deploy` を `true` にして、手順 2 をもう一度行う。それまでは、ビルドまでで止まる
+4. `scripts/articles-repo/publish.yml` の `deploy` が `true` であることを確かめる。`false` のときは、ビルドまでで止まる。変えたら、手順 2 をもう一度行う
 
 | 置き場所 | 名前 | 中身 |
 | --- | --- | --- |

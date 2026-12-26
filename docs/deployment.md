@@ -3,9 +3,9 @@
 サイトは https://ikili.pro に、書く画面は https://edit.ikili.pro に出ている（2026-12-26 に公開）。
 ドメインは、それぞれの `cloudflare.config.ts` の `domains` に書いてあり、`cf deploy` がつなぐ。
 
-**ワークフローからのデプロイは、まだ止めてある。**
-`scripts/articles-repo/publish.yml` の `deploy` を `true` にして、`scripts/articles-repo/setup.sh` で記事のリポジトリに置き直すまで、ワークフローは build までで止まる。
-それまでは、[手元からデプロイする](#手元からデプロイする)。
+**`main` に push すると、本番にデプロイされる。**
+止めるときは、`scripts/articles-repo/publish.yml` の `deploy` を `false` にして、`scripts/articles-repo/setup.sh` で記事のリポジトリに置き直す。
+ワークフローは、build までで止まるようになる。
 鍵の一覧と、記事のリポジトリの準備は [articles.md](articles.md#準備) にある。
 
 ## ワークフロー
@@ -49,6 +49,7 @@ Nostr の鍵が片方だけのときは失敗する。
 
 ## 手元からデプロイする
 
+ふだんはワークフローに任せ、ワークフローが使えないときだけ行う。
 `bunx cf auth login` でログインしてから、次を実行する。
 
 ```sh
@@ -70,3 +71,11 @@ Cloudflare は、Worker の手前で AI のクローラーを止めたり、`/ro
 2. 同じ画面の「Configure AI bot policies」で、全部の種類を許す。前からある「Block AI bots」がまだ出ていれば、それも切る（[Block AI bots](https://developers.cloudflare.com/bots/additional-configurations/block-ai-bots/)）
 3. AI Crawl Control で、Block になっているクローラーを全部 Allow にする（[Manage AI crawlers](https://developers.cloudflare.com/ai-crawl-control/features/manage-ai-crawlers/)）
 4. `curl -fsS https://ikili.pro/robots.txt` の出力が、build の出力の `robots.txt` と同じであることを確かめる
+
+### http から https への転送
+
+`http://ikili.pro` を開いたブラウザーは、ゾーンの転送ルール（Redirect Rules の `browsers_to_https`）が `https` に移す。
+`User-Agent` が `Mozilla/` で始まるものだけを移し、curl などの端末のクライアントは `http` のまま返す。
+`curl ikili.pro` は `http` で要求し、転送を追わないためである。
+同じ理由で、ゾーン全体を移す「Always Use HTTPS」は切ってある。
+今のルールは `bunx cf rulesets entrypoint get http_request_dynamic_redirect -z ikili.pro` で見られる。
