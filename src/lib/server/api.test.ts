@@ -8,6 +8,7 @@ import {
   type Mock,
   vi,
 } from "vitest";
+import { packShow } from "../curl-show/pack";
 import { fetchNewestVideos, type NewestVideos } from "../youtube/newest-videos";
 import api, { type ApiEnv } from "./api";
 
@@ -37,7 +38,7 @@ const SECURITY_HEADERS = {
  * throws for the paths in `broken`.
  */
 function assetsWith(
-  files: Record<string, string>,
+  files: Record<string, string | Uint8Array<ArrayBuffer>>,
   broken: string[] = [],
 ): { fetch: Mock<(input: URL) => Promise<Response>> } {
   return {
@@ -173,6 +174,12 @@ describe("api", () => {
   it.each<[string, string, RequestInit]>([
     ["GET /", "/", {}],
     ["GET / (curl)", "/", { headers: { "User-Agent": "curl/8.22.0" } }],
+    ["GET /still", "/still", {}],
+    [
+      "GET /still (curl)",
+      "/still",
+      { headers: { "User-Agent": "curl/8.22.0" } },
+    ],
     ["GET /api/health", "/api/health", {}],
     ["GET /api/unknown", "/api/unknown", {}],
     ["POST /api/unknown", "/api/unknown", { method: "POST" }],
@@ -190,101 +197,166 @@ describe("api", () => {
   );
 });
 
-describe("GET / のコマンドラインのクライアント向けの応答", () => {
-  const FILES: Record<string, string> = {
-    "/ansi/color.txt": "ART\n",
+describe("GET / と GET /still のコマンドラインのクライアント向けの応答", () => {
+  /** A show of two sends, one tick apart, that says its name. */
+  const show = (name: string) =>
+    packShow([
+      { text: `${name} `, ticks: 1 },
+      { text: "終わり\n", ticks: 1 },
+    ]);
+  const FILES: Record<string, string | Uint8Array<ArrayBuffer>> = {
+    "/ansi/show/ja-r.bin": show("ja-r"),
+    "/ansi/show/ja-sr.bin": show("ja-sr"),
+    "/ansi/show/ja-ssr.bin": show("ja-ssr"),
+    "/ansi/show/en-r.bin": show("en-r"),
+    "/ansi/card/ja.txt": "カード\n",
+    "/ansi/card/en.txt": "Card\n",
     "/text/ja.txt": "日本語\n",
     "/text/en.txt": "English\n",
   };
 
+  /** Requests `path` as `agent`, curl unless given. */
   async function get(
+    path: string,
     assets: ApiEnv["Bindings"]["ASSETS"],
-    lang?: string,
+    { lang, agent = "curl/8.22.0" }: { lang?: string; agent?: string } = {},
   ): Promise<Response> {
-    const headers: Record<string, string> = { "User-Agent": "curl/8.22.0" };
+    const headers: Record<string, string> = { "User-Agent": agent };
     if (lang !== undefined) {
       headers["Accept-Language"] = lang;
     }
-    return await api.request("/", { headers }, { ASSETS: assets });
+    return await api.request(path, { headers }, { ASSETS: assets });
   }
+
+  /** Returns `FILES` without the paths that start with `prefix`. */
+  const filesWithout = (...prefixes: string[]) =>
+    Object.fromEntries(
+      Object.entries(FILES).filter(
+        ([path]) => !prefixes.some((prefix) => path.startsWith(prefix)),
+      ),
+    );
+
+  const logged = () =>
+    vi.mocked(console.error).mock.calls.map(([text]) => text);
 
   beforeEach(() => {
     vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("ANSI アート、空行、テキスト版の順に text/plain の 200 で返す", async () => {
-    const res = await get(assetsWith(FILES), "ja");
+  it("curl の / には演出を text/plain の 200 で返し、保存と変換をさせない", async () => {
+    const res = await get("/", assetsWith(FILES), { lang: "ja" });
     expect(res.status).toBe(200);
-    expect(res.headers.get("Content-Type")?.toLowerCase()).toBe(
-      "text/plain; charset=utf-8",
-    );
+    expect(res.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
+    expect(res.headers.get("Cache-Control")).toBe("no-store, no-transform");
     expect(res.headers.get("Vary")).toBe("User-Agent, Accept-Language");
-    expect(await res.text()).toBe("ART\n\n日本語\n");
+    expect(await res.text()).toBe("ja-r 終わり\n");
   });
 
-  it("Accept-Language が無ければ日本語のテキスト版を返す", async () => {
-    const res = await get(assetsWith(FILES));
-    expect(await res.text()).toBe("ART\n\n日本語\n");
+  it.each([
+    [0.001, "ja-ssr"],
+    [0.1, "ja-sr"],
+    [0.9, "ja-r"],
+  ])("乱数が %d なら %s の演出を返す", async (roll, name) => {
+    vi.mocked(Math.random).mockReturnValue(roll);
+    const res = await get("/", assetsWith(FILES));
+    expect(await res.text()).toBe(`${name} 終わり\n`);
   });
 
-  it("Accept-Language が en なら英語のテキスト版を返す", async () => {
-    const res = await get(assetsWith(FILES), "en-US,en;q=0.9");
-    expect(await res.text()).toBe("ART\n\nEnglish\n");
+  it("Accept-Language が en なら英語の演出を返す", async () => {
+    const res = await get("/", assetsWith(FILES), { lang: "en-US,en;q=0.9" });
+    expect(await res.text()).toBe("en-r 終わり\n");
   });
 
   it("アセットは要求と同じオリジンから取得する", async () => {
     const assets = assetsWith(FILES);
-    await get(assets, "en");
+    await get("/", assets, { lang: "en" });
+    await get("/still", assets, { lang: "en" });
     expect(assets.fetch.mock.calls.map(([input]) => input.href)).toEqual([
-      "http://localhost/ansi/color.txt",
-      "http://localhost/text/en.txt",
+      "http://localhost/ansi/show/en-r.bin",
+      "http://localhost/ansi/card/en.txt",
     ]);
   });
 
-  it("ANSI アートが 404 ならテキスト版だけを 200 で返す", async () => {
-    const { "/ansi/color.txt": _, ...texts } = FILES;
-    const res = await get(assetsWith(texts), "ja");
+  it.each(["Wget/1.25.0", "HTTPie/3.2.4", "xh/0.26.2"])(
+    "%s の / には動かないカードを返す",
+    async (agent) => {
+      const res = await get("/", assetsWith(FILES), { agent });
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Content-Type")?.toLowerCase()).toBe(
+        "text/plain; charset=utf-8",
+      );
+      expect(await res.text()).toBe("カード\n");
+    },
+  );
+
+  it.each([
+    ["ja", "カード\n"],
+    ["en", "Card\n"],
+  ])("curl の /still には %s の動かないカードを返す", async (lang, card) => {
+    const res = await get("/still", assetsWith(FILES), { lang });
     expect(res.status).toBe(200);
-    expect(await res.text()).toBe("日本語\n");
-    expect(vi.mocked(console.error).mock.calls).toEqual([
-      ["root: /ansi/color.txt answered 404"],
-    ]);
+    expect(res.headers.get("Vary")).toBe("User-Agent, Accept-Language");
+    expect(await res.text()).toBe(card);
   });
 
-  it("ANSI アートの取得が例外ならテキスト版だけを 200 で返す", async () => {
-    const res = await get(assetsWith(FILES, ["/ansi/color.txt"]), "ja");
+  it("ブラウザの /still は Accept-Language の言語にリダイレクトする", async () => {
+    const res = await get("/still", assetsWith(FILES), {
+      agent: "Mozilla/5.0",
+      lang: "en",
+    });
+    expect(res.status).toBe(302);
+    expect(res.headers.get("Location")).toBe("/en/");
+  });
+
+  it("演出が 404 なら動かないカードを 200 で返す", async () => {
+    const res = await get("/", assetsWith(filesWithout("/ansi/show/")));
     expect(res.status).toBe(200);
-    expect(await res.text()).toBe("日本語\n");
-    expect(vi.mocked(console.error).mock.calls).toEqual([
-      ["root: /ansi/color.txt failed (TypeError)"],
-    ]);
+    expect(res.headers.get("Cache-Control")).toBeNull();
+    expect(await res.text()).toBe("カード\n");
+    expect(logged()).toEqual(["root: /ansi/show/ja-r.bin answered 404"]);
   });
 
-  it("テキスト版が 404 なら 503 でブラウザで開く案内を返す", async () => {
-    const { "/text/ja.txt": _, ...rest } = FILES;
-    const res = await get(assetsWith(rest), "ja");
-    expect(res.status).toBe(503);
-    expect(await res.text()).toBe(
-      "ikili.pro\nテキスト版を表示できませんでした。ブラウザで http://localhost/ja/ を開いてください。\n",
+  it("演出のファイルが壊れていれば、送らずに動かないカードを返す", async () => {
+    const res = await get(
+      "/",
+      assetsWith({ ...FILES, "/ansi/show/ja-r.bin": "9:1\n途中" }),
     );
-    expect(vi.mocked(console.error).mock.calls).toEqual([
-      ["root: /text/ja.txt answered 404"],
+    expect(await res.text()).toBe("カード\n");
+    expect(logged()).toEqual(["root: /ansi/show/ja-r.bin failed (Error)"]);
+  });
+
+  it("カードの取得も例外ならテキスト版を 200 で返す", async () => {
+    const res = await get(
+      "/",
+      assetsWith(filesWithout("/ansi/show/"), ["/ansi/card/ja.txt"]),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe("日本語\n");
+    expect(logged()).toEqual([
+      "root: /ansi/show/ja-r.bin answered 404",
+      "root: /ansi/card/ja.txt failed (TypeError)",
     ]);
   });
 
-  it("英語のテキスト版の取得が例外なら 503 で英語の案内を返す", async () => {
-    const res = await get(assetsWith(FILES, ["/text/en.txt"]), "en");
+  it.each([
+    [
+      "ja",
+      "ikili.pro\nテキスト版を表示できませんでした。ブラウザで http://localhost/ja/ を開いてください。\n",
+    ],
+    [
+      "en",
+      "ikili.pro\nThe text version is unavailable. Open http://localhost/en/ in a browser.\n",
+    ],
+  ])("どれも取れなければ 503 で %s の案内を返す", async (lang, notice) => {
+    const res = await get("/", assetsWith({}), { lang });
     expect(res.status).toBe(503);
     expect(res.headers.get("Vary")).toBe("User-Agent, Accept-Language");
-    expect(await res.text()).toBe(
-      "ikili.pro\nThe text version is unavailable. Open http://localhost/en/ in a browser.\n",
-    );
-    expect(vi.mocked(console.error).mock.calls).toEqual([
-      ["root: /text/en.txt failed (TypeError)"],
-    ]);
+    expect(await res.text()).toBe(notice);
+    expect(logged()).toHaveLength(3);
   });
 });

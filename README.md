@@ -25,8 +25,9 @@ The page to write them with, https://write.ikili.pro, is a Worker of its own in 
 │   └── lighthouse/     # Job summary table of the Lighthouse CI scores
 ├── src/                # The site; directly in this directory are only `fetch.ts`, the Worker entry, and `content.config.ts`, which Astro reads from fixed places
 │   ├── assets/         # Images processed by astro:assets: the ground of contour lines of the page head (`topo.svg`) and the two v2.1 avatars, made by `scripts/avatars/` (see “Images and caching”)
+│   │   ├── curl-show/  # The outlines of the letters S S R for the answer to curl (see “The answer to curl”)
 │   │   ├── icon/       # Face mark SVGs of the brand kit, used as they are by the site header and the top page
-│   │   └── name-logo/  # Name logo of the brand kit, kept as it is, for `og-image.ts`, the site header and the bar of the top page, the same logo with a blinking cursor, and the names of Lina and Mia (`name-lina.svg`, `name-mia.svg`) in the lettering of the stage
+│   │   └── name-logo/  # Name logo of the brand kit, kept as it is, for `og-image.ts`, the site header and the bar of the top page, its version in two lines for the answer to curl, the same logo with a blinking cursor, and the names of Lina and Mia (`name-lina.svg`, `name-mia.svg`) in the lettering of the stage
 │   ├── components/     # Astro components, in a directory for each part of the site; the `.ts` modules of a part and their tests are in the same directory (the tests that read several parts are directly in `components/`)
 │   │   ├── article/    # A post's page: head, body, table of contents, the parts of its series, its topics, reading progress, the copy and share buttons, the links to the next posts and the PR notice
 │   │   ├── blog/       # The blog pages (the list with the tag filter and the search), the rows of posts and the date of a post
@@ -44,6 +45,7 @@ The page to write them with, https://write.ikili.pro, is a Worker of its own in 
 │   │   ├── ansi-art/   # The text art of the avatar main-visual and its source image
 │   │   ├── article/    # An article as text, before it becomes a post: its YAML, and its form on Nostr and on Zenn
 │   │   ├── blog/       # The blog: the frontmatter schema, the pages, RSS, the latest posts, the articles of the top page and the address of a post on Nostr
+│   │   ├── curl-show/  # The answer to curl: the drawing of the show and of its card, the draw, the file format and the stream that sends it on time
 │   │   ├── github/     # Reading files of a repository and writing them in one commit, through the Git database API
 │   │   ├── nostr/      # Talking to Nostr relays and to the remote signer (NIP-46)
 │   │   ├── og/         # OGP images: the fonts, the drawing and the pages that have one
@@ -52,7 +54,7 @@ The page to write them with, https://write.ikili.pro, is a Worker of its own in 
 │   ├── markdown/       # Markdown rendering with Sätteri: its plugins, the highlighting of code blocks, the CSS of an article and of its code blocks, and the sample article shown at /dev/markdown/
 │   ├── pages/          # A file for each URL, prerendered unless it exports `prerender = false`; a directory is a part of the path
 │   │   ├── [lang]/     # The pages that exist in every language, generated once for each locale in `src/i18n/locales.ts` (/ja/, /en/)
-│   │   ├── ansi/       # /ansi/color.txt and /ansi/plain.txt: the avatar main-visual as text art
+│   │   ├── ansi/       # /ansi/color.txt and /ansi/plain.txt: the avatar main-visual as text art; /ansi/show/ and /ansi/card/: the files of the answer to curl
 │   │   ├── blog/       # /blog/, the posts at /blog/<slug>/ and the pages of the tags, the series and the topics
 │   │   ├── og/         # /og/images.json: the OGP images to draw, read and deleted by `astro.config.mjs` after the build
 │   │   └── text/       # /text/ja.txt and /text/en.txt: the text version of the site
@@ -78,7 +80,7 @@ The page to write them with, https://write.ikili.pro, is a Worker of its own in 
 
 The tree names directories only, so that it does not repeat the comment at the top of each file. `src/test/readme-tree.test.ts` fails when the tree names a directory that does not exist or leaves out one that holds files; `src/content/blog/`, which Git ignores, is listed all the same, and below `src/pages/<name>/` a directory is a part of a URL and is not listed.
 
-Pages are prerendered unless they export `prerender = false`. The Worker runs first only for `/` and `/api/*` (`assets.runWorkerFirst` in `cloudflare.config.ts`); other static files are served from Workers Static Assets, and a `GET` for a path with no file gets `/404.html` (`src/pages/404.astro`) with status 404 without starting the Worker (`assets.not_found_handling`), so a page that exports `prerender = false` must also be added to `assets.run_worker_first`. `/` has no page: the route in `src/lib/server/api.ts` answers command-line clients such as curl (`src/lib/server/user-agent.ts`) with `text/plain`, and redirects other clients to `/en/` when `Accept-Language` prefers English over Japanese and to `/ja/` otherwise. The text is the text art `/ansi/color.txt`, a blank line and the text version `/text/en.txt` or `/text/ja.txt`, chosen by `Accept-Language` in the same way, which the Worker fetches through the `ASSETS` binding (`ASSETS` in `cloudflare.config.ts`). Without the text art it is the text version alone; without the text version it is a short notice with the top page's URL and status 503. All three responses carry `Vary: User-Agent, Accept-Language`. Every response of `/` and `/api/*` also carries the security headers of Hono's `secureHeaders()`, added by middleware in `src/lib/server/api.ts`, because a `_headers` file applies to static assets only and not to responses from the Worker. `Content-Security-Policy` (`frame-ancestors 'none'` only), `X-Frame-Options`, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy` and `Strict-Transport-Security` take the values of the `/*` rule in `public/_headers`, and `src/lib/server/api.test.ts` checks that both agree; the other headers, such as `Cross-Origin-Opener-Policy`, keep Hono's defaults. Do not add `src/pages/index.astro`, because the adapter serves a prerendered page before the Hono app sees the request. Requests to `/` and `/api/*` go to the Hono app in `src/fetch.ts`, which serves the routes in `src/lib/server/api.ts`; a request that no route matches, such as `/api/nope` or a `POST` to `/`, gets the same 404 page from Astro's handlers. Astro calls that app with the request only, so `src/fetch.ts` passes the Worker's bindings and secrets (`env` from `cloudflare:workers`) to it.
+Pages are prerendered unless they export `prerender = false`. The Worker runs first only for `/`, `/still` and `/api/*` (`assets.runWorkerFirst` in `cloudflare.config.ts`); other static files are served from Workers Static Assets, and a `GET` for a path with no file gets `/404.html` (`src/pages/404.astro`) with status 404 without starting the Worker (`assets.not_found_handling`), so a page that exports `prerender = false` must also be added to `assets.run_worker_first`. `/` has no page: the route in `src/lib/server/api.ts` answers command-line clients such as curl (`src/lib/server/user-agent.ts`) with `text/plain` (see “The answer to curl”), and redirects other clients to `/en/` when `Accept-Language` prefers English over Japanese and to `/ja/` otherwise. `/still` is answered by the same route. All these responses carry `Vary: User-Agent, Accept-Language`. Every response of `/`, `/still` and `/api/*` also carries the security headers of Hono's `secureHeaders()`, added by middleware in `src/lib/server/api.ts`, because a `_headers` file applies to static assets only and not to responses from the Worker. `Content-Security-Policy` (`frame-ancestors 'none'` only), `X-Frame-Options`, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy` and `Strict-Transport-Security` take the values of the `/*` rule in `public/_headers`, and `src/lib/server/api.test.ts` checks that both agree; the other headers, such as `Cross-Origin-Opener-Policy`, keep Hono's defaults. Do not add `src/pages/index.astro`, because the adapter serves a prerendered page before the Hono app sees the request. Requests to `/`, `/still` and `/api/*` go to the Hono app in `src/fetch.ts`, which serves the routes in `src/lib/server/api.ts`; a request that no route matches, such as `/api/nope` or a `POST` to `/`, gets the same 404 page from Astro's handlers. Astro calls that app with the request only, so `src/fetch.ts` passes the Worker's bindings and secrets (`env` from `cloudflare:workers`) to it.
 
 Pages that exist in every language go in `src/pages/[lang]/` and are generated once for each locale in `src/i18n/locales.ts` (`/ja/`, `/en/`); their UI strings come from `src/i18n/ui.ts`. Pages outside `[lang]/`, such as the Japanese-only blog under `/blog/`, have no language prefix. Astro's `i18n()` handler in `src/fetch.ts` is never reached, so `astro build` warns that the project does not call it; running it would answer 404 for those unprefixed paths. The layout links every page to the same path in the other locales (`src/i18n/paths.ts`); a page without a language prefix links to the other locale's top page. Every page also has a canonical link and hreflang alternates, as absolute URLs under `site` in `astro.config.mjs` (`canonicalUrl` and `alternateLinks` in `src/i18n/paths.ts`): a page under `[lang]/` lists itself in each locale and `x-default` pointing to `/`, and a page without a language prefix lists only itself, in Japanese.
 
@@ -422,6 +424,25 @@ is not found.
 
 The deploy needs secrets for Cloudflare, Nostr and Zenn, which are registered in the repository of the articles, and `start-publish.yml` needs a token in this one. [docs/articles.md](docs/articles.md) lists them and says how to prepare the repository of the articles.
 
+## 🎰 The answer to curl
+
+`curl ikili.pro` plays a show of about five seconds in the terminal: the name logo is typed and shatters, the camera flies through the mouth of the face mark, the card of Lina lands line by line, and a draw decides between R (80%), SR (19.5%) and SSR (0.5%). It ends as a card that stays on the screen.
+
+Nothing runs on the side of the visitor. curl writes what it receives to the terminal as it arrives, so the response is a list of escape sequences with a pause after each. The parts are:
+
+- `astro build` draws every outcome in every language in Node, in the `linaCurlShow()` Vite plugin of `astro.config.mjs`, because sharp cannot be loaded in workerd. The endpoints in `src/pages/ansi/` are prerendered to `/ansi/show/<locale>-<tier>.bin` (`src/lib/curl-show/pack.ts` describes the format) and to `/ansi/card/<locale>.txt`, the card without movement.
+- The route of `/` in `src/lib/server/api.ts` draws an outcome (`src/lib/curl-show/tiers.ts`), reads its file through the `ASSETS` binding and sends it on time (`src/lib/curl-show/play.ts`).
+
+Only curl gets the show. Wget saves the answer to a file, and HTTPie and xh print it when it is complete, so they get the card. `curl ikili.pro/still` gets the card too: it is for those who do not want movement, and for a file or a pager. Without the file of the show the answer is the card, without the card it is the text version `/text/<locale>.txt`, and without that a short notice with the top page's URL and status 503. The language follows `Accept-Language`, as for browsers (`curl -H 'Accept-Language: en' ikili.pro`).
+
+What to keep when the show changes, which the unit tests check:
+
+- At most 50 sends. The free plan of Workers allows 10 ms of CPU time for a request, and the number of sends is what uses it. Measured on Cloudflare on 2026-12-26 with 50 requests each, the R show (49 sends) took 6 ms in the median and 12 ms at most, and the SSR show 8 ms and 14 ms; 8 of the 101 requests went over 10 ms, and all of them were sent to the end. Cloudflare lets a Worker go over the limit now and then, but ends it when that happens all the time, so there is no room for more sends: an earlier version with 205 sends took 16 ms in the median and went over the limit every time.
+- No more than three flashes in a second, counted as WCAG 2.3.1 does.
+- After every send the terminal wraps lines and shows the cursor again, so that Ctrl+C leaves it usable. During the two moments when the whole terminal is reversed (about 0.2 seconds together), Ctrl+C leaves it reversed until `reset`.
+
+The picture is 80 columns wide and 20 rows high, so a terminal needs 21 rows.
+
 ## 📺 Newest videos
 
 The top page shows the four newest videos of the channel. They are in the page twice over:
@@ -459,5 +480,7 @@ The following are not covered by the MIT License. All rights are reserved by Tsu
 
 - The characters Tsukusu Lina and Tsukusu Mia, and images and films that depict them or the ikili.pro brand, such as illustrations, logos and pixel art, wherever they are in this repository (for example `public/`, `src/assets/` and `src/stage/stills/`)
 - Blog posts and other written content published on the site
+
+The outlines in `src/assets/curl-show/ssr.svg` are the letters S and R of Noto Sans CJK JP Black, which is under the SIL Open Font License 1.1.
 
 The font in `src/stage/fonts/` is not covered by the MIT License either. It is made from Zen Kaku Gothic New and is under the SIL Open Font License 1.1 ([src/stage/fonts/LICENSE.txt](src/stage/fonts/LICENSE.txt)).

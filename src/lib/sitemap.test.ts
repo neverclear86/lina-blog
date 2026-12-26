@@ -39,6 +39,8 @@ describe("isSitemapPage", () => {
       "/text/ja.txt",
       "/ansi/color.txt",
       "/ansi/plain.txt",
+      "/ansi/card/ja.txt",
+      "/ansi/show/ja-r.bin",
     ]) {
       expect(isSitemapPage(`https://ikili.pro${path}`)).toBe(false);
     }
