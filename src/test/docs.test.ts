@@ -4,17 +4,28 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = new URL("../../", import.meta.url);
 
-/** The documents of the repository: `README.md`, `AGENTS.md` and `docs/`. */
-const DOCUMENTS = execFileSync(
-  "git",
-  ["ls-files", "-co", "--exclude-standard", "README.md", "AGENTS.md", "docs"],
-  { cwd: ROOT, encoding: "utf8" },
-)
-  .split("\n")
-  .filter((path) => path.endsWith(".md") && existsSync(new URL(path, ROOT)));
+/**
+ * The files of the repository, without those that Git ignores. A test that looked at the disk would
+ * find the output of a build and pass only where one has run.
+ */
+const FILES = execFileSync("git", ["ls-files", "-zco", "--exclude-standard"], {
+  cwd: ROOT,
+  encoding: "utf8",
+})
+  .split("\0")
+  .filter((path) => path !== "" && existsSync(new URL(encodeURI(path), ROOT)));
 
-/** What the import of the articles writes, so that a clone does not have it. */
-const WRITTEN = [/^public\/img\//, /^src\/content\/blog\//];
+/** The documents of the repository: `README.md`, `AGENTS.md` and `docs/`. */
+const DOCUMENTS = FILES.filter((path) =>
+  /^(?:README\.md|AGENTS\.md|docs\/.+\.md)$/.test(path),
+);
+
+/** What a build or the import of the articles writes, so that a clone does not have it. */
+const WRITTEN = [
+  /^workers\/write\/\.cloudflare\//,
+  /^public\/img\//,
+  /^src\/content\/blog\//,
+];
 
 /** Returns the text of a document without its code blocks. */
 const read = (path: string) =>
@@ -37,12 +48,17 @@ function namedPaths(document: string): string[] {
     );
 }
 
+/** Whether `path` is a file of the repository or a directory that holds one. */
+function exists(path: string): boolean {
+  const directory = path.endsWith("/") ? path : `${path}/`;
+  return FILES.some((file) => file === path || file.startsWith(directory));
+}
+
 /** Whether a path that `document` names is there. */
 function isThere(document: string, path: string): boolean {
-  if (existsSync(new URL(encodeURI(path), ROOT))) return true;
   return (
-    document === "docs/writing-page.md" &&
-    existsSync(new URL(path, new URL("workers/write/", ROOT)))
+    exists(path) ||
+    (document === "docs/writing-page.md" && exists(`workers/write/${path}`))
   );
 }
 
@@ -73,7 +89,7 @@ describe.each(DOCUMENTS)("%s", (document) => {
       .map(({ pathname, hash }) => ({ path: pathname.slice(1), hash }));
     const broken = links.filter(
       ({ path, hash }) =>
-        !existsSync(new URL(path, ROOT)) ||
+        !exists(path) ||
         (hash !== "" && !anchors(path).includes(decodeURI(hash.slice(1)))),
     );
     expect(broken).toEqual([]);
