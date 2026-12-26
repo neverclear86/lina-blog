@@ -1,9 +1,12 @@
 import { bindings, defineConfig } from "cf/config";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   worker: {
     name: "lina-blog",
     compatibilityDate: "2026-09-25",
+    // A build serves files, so its Worker has only the routes of `src/lib/server/api.ts`. `astro dev`
+    // makes the pages in the Worker, with the entry of the Cloudflare adapter and `src/fetch.ts`.
+    ...(mode !== "development" && { entrypoint: "./src/worker.ts" }),
     assets: {
       // `/`, `/still` and `/api/*` run the Worker first. `/` and `/still` have no static page, and the
       // Hono route in `src/lib/server/api.ts` answers curl and other command-line clients with a show
@@ -13,8 +16,7 @@ export default defineConfig({
       // assets. Other static pages are served from assets without starting the Worker.
       runWorkerFirst: ["/", "/still", "/api/*"],
       // A GET for a path with no file gets `/404.html` (`src/pages/404.astro`) with status 404,
-      // without starting the Worker. A page that exports `prerender = false` has no file either,
-      // so it must be added to `runWorkerFirst` above.
+      // without starting the Worker.
       notFoundHandling: "404-page",
     },
     env: {
@@ -24,4 +26,4 @@ export default defineConfig({
     },
     observability: { enabled: true },
   },
-});
+}));

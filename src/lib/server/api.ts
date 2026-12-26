@@ -7,11 +7,11 @@ import { negotiateLocale } from "../../i18n/negotiate";
 import { unpackShow } from "../curl-show/pack";
 import { playShow } from "../curl-show/play";
 import { cardPath, drawTier, showPath } from "../curl-show/tiers";
-import { fetchNewestVideos, type NewestVideos } from "../youtube/newest-videos";
+import type { NewestVideos } from "../youtube/newest-videos";
 import { isCommandLineClient, isCurl } from "./user-agent";
 
 /**
- * Hono environment of the site Worker. `src/fetch.ts` passes the Worker's `env`.
+ * Hono environment of the site Worker. In `astro dev`, `src/fetch.ts` passes the `env` of the Worker.
  */
 export type ApiEnv = {
   Bindings: {
@@ -21,9 +21,9 @@ export type ApiEnv = {
 };
 
 /**
- * Routes that the Worker handles itself, mounted by `src/fetch.ts` before the Astro handlers.
- * Kept separate from the Astro pipeline so it can be tested with `app.request()`; tests pass
- * the bindings as its third argument.
+ * Routes that the Worker handles itself. They are all that the Worker of a build has
+ * (`src/worker.ts`), and `src/fetch.ts` mounts them before the Astro handlers. Tests call them with
+ * `app.request()` and pass the bindings as its third argument.
  */
 const api = new Hono<ApiEnv>();
 
@@ -58,7 +58,8 @@ api.get("/api/health", (c) => c.json({ ok: true }));
 // The newest videos for the top page. Each data center keeps an answer for five minutes, under one
 // key whatever the query, so YouTube is not asked more often than that. A failure is not kept, and
 // the page then goes on showing the videos of the build. `wait` is needed because `src/fetch.ts`
-// passes no execution context.
+// passes no execution context. The module is loaded here and not at the top, because it brings an XML
+// parser that no other route needs and that is more than half of the Worker.
 api.get(
   "/api/videos",
   cache({
@@ -68,6 +69,7 @@ api.get(
     onCacheNotAvailable: false,
   }),
   async (c) => {
+    const { fetchNewestVideos } = await import("../youtube/newest-videos");
     const newest = await fetchNewestVideos(glyphs);
     if (newest === null) {
       console.error("videos: the YouTube feed could not be read");

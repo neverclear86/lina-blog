@@ -11,8 +11,6 @@ import { defineConfig, fontProviders } from "astro/config";
 import { devPages, devPagesEnabled } from "./src/dev/dev-pages.ts";
 import { DEFAULT_LOCALE, LOCALES } from "./src/i18n/locales.ts";
 import { ui } from "./src/i18n/ui.ts";
-import { renderAnsiArt, renderPlainArt } from "./src/lib/ansi-art/ansi-art.ts";
-import { decodeAnsiArtSource } from "./src/lib/ansi-art/ansi-art-source.ts";
 import {
   loadHeadingTexts,
   loadPostTexts,
@@ -31,6 +29,7 @@ import {
   hasLargeThumbnail,
 } from "./src/lib/youtube/youtube-feed.ts";
 import { tableScroll, taskItemLabel } from "./src/markdown/a11y.ts";
+import { articleImages } from "./src/markdown/article-images.ts";
 import { codeFilename } from "./src/markdown/code-filename.ts";
 import { externalLinks } from "./src/markdown/external-links.ts";
 import { MARKDOWN_FEATURES } from "./src/markdown/features.ts";
@@ -40,23 +39,24 @@ import { youtubeEmbed } from "./src/markdown/youtube.ts";
 import { stageBootScript } from "./src/stage/boot.ts";
 import { stageGlyphs } from "./src/stage/glyphs.ts";
 
-/** Same pattern Astro uses to read a page's `export const prerender`. */
-const PRERENDER_EXPORT = /^\s*export\s+const\s+prerender\s*=\s*(true|false);?/m;
+/** A page that asks to be made on demand, in the pattern with which Astro reads `prerender`. */
+const ON_DEMAND = /^\s*export\s+const\s+prerender\s*=\s*false;?/m;
 
 /**
- * Prerenders every page that does not export `prerender` itself.
+ * Prerenders every page.
  *
- * `output: 'server'` makes Astro always build the Worker, which the Hono app in
- * `src/fetch.ts` needs even when every page is static. In that mode Astro defaults
- * pages to on-demand rendering, so this integration restores prerendering as the
- * default. A page opts out with `export const prerender = false`.
+ * `output: 'server'` makes Astro always build the Worker, which the routes of
+ * `src/lib/server/api.ts` need even when every page is static. In that mode Astro defaults
+ * pages to on-demand rendering, so this integration restores prerendering. A page with
+ * `export const prerender = false` fails the build: the Worker of a build (`src/worker.ts`)
+ * cannot make it, and the page would be a 404 on the site.
  * @returns {import('astro').AstroIntegration}
  */
-function prerenderByDefault() {
+function prerenderPages() {
   /** @type {URL} */
   let root;
   return {
-    name: "prerender-by-default",
+    name: "prerender-pages",
     hooks: {
       "astro:config:setup": ({ config }) => {
         root = config.root;
@@ -66,43 +66,13 @@ function prerenderByDefault() {
         // injects, keep their own setting.
         const file = new URL(route.component, root);
         if (!existsSync(file)) return;
-        const source = readFileSync(file, "utf8");
-        if (!PRERENDER_EXPORT.test(source)) {
-          route.prerender = true;
+        if (ON_DEMAND.test(readFileSync(file, "utf8"))) {
+          throw new Error(
+            `${route.component}: the Worker of a build (src/worker.ts) cannot make a page on demand.`,
+          );
         }
+        route.prerender = true;
       },
-    },
-  };
-}
-
-/** Virtual module with the text art of `/ansi/`, built by `linaAnsiArt()`. */
-const ANSI_ART_MODULE = "virtual:lina-ansi-art";
-
-/**
- * Builds the text art of Lina (`ANSI_ART_SOURCE` in `src/lib/ansi-art/ansi-art-source.ts`) for
- * terminals as the virtual module `virtual:lina-ansi-art`, which exports `ansiArt` (24-bit
- * color) and `plainArt` (no escape sequences).
- *
- * The endpoints in `src/pages/ansi/` are prerendered in workerd, which cannot load sharp, so
- * the illustration is decoded and resized here, in Node, and the endpoints only return the
- * strings. The image is resized to `ANSI_ART_MAX_COLUMNS` pixels wide, so every line of the
- * art fits in 80 columns.
- * @returns {import('vite').Plugin}
- */
-function linaAnsiArt() {
-  const resolvedId = `\0${ANSI_ART_MODULE}`;
-  return {
-    name: "lina-ansi-art",
-    resolveId(id) {
-      if (id === ANSI_ART_MODULE) return resolvedId;
-    },
-    async load(id) {
-      if (id !== resolvedId) return;
-      const image = await decodeAnsiArtSource();
-      return [
-        `export const ansiArt = ${JSON.stringify(renderAnsiArt(image))};`,
-        `export const plainArt = ${JSON.stringify(renderPlainArt(image))};`,
-      ].join("\n");
     },
   };
 }
@@ -114,7 +84,8 @@ const CURL_SHOW_MODULE = "virtual:lina-curl-show";
  * Draws the answer to curl (`src/lib/curl-show/`) as the virtual module `virtual:lina-curl-show`,
  * which exports `shows`, the sends of every outcome of the draw in every locale by
  * `<locale>-<tier>`, and `cards`, the card that does not move by locale. They are drawn here, in
- * Node, for the same reason as the text art of `linaAnsiArt()`.
+ * Node, because sharp cannot be loaded in workerd, where the endpoints in `src/pages/ansi/` are
+ * prerendered.
  * @returns {import('vite').Plugin}
  */
 function linaCurlShow() {
@@ -287,6 +258,7 @@ export default defineConfig({
         taskItemLabel,
         tableScroll,
         youtubeEmbed,
+        articleImages(new URL("./public/img/", import.meta.url)),
         externalLinks(new URL(SITE)),
         highlightCodeBlocks,
       ],
@@ -301,7 +273,7 @@ export default defineConfig({
     imageService: "compile",
   }),
   integrations: [
-    prerenderByDefault(),
+    prerenderPages(),
     devPages(),
     // `@astrojs/sitemap` writes /sitemap-index.xml at build time, linking each page to the same
     // page in the other locales; `src/lib/sitemap.ts` filters the pages and adds `x-default`.
@@ -315,7 +287,7 @@ export default defineConfig({
     }),
     ogImages(),
   ],
-  vite: { plugins: [linaAnsiArt(), linaCurlShow(), linaStage()] },
+  vite: { plugins: [linaCurlShow(), linaStage()] },
   // Astro writes each page's Content Security Policy into a <meta> at the end of <head>, with the
   // hashes of the scripts and styles it bundles and `font-src 'self'`. The boot script of the stage
   // is rendered with `is:inline`, which Astro does not hash, so its hash is computed from the same

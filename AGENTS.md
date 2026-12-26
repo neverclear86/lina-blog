@@ -1,6 +1,6 @@
 # lina-blog
 
-創好リナ（バーチャルイキリプログラマ）の個人サイト兼ブログ ikili.pro のリポジトリ。Astro 7 でほぼ全ページを静的に生成し、Cloudflare Workers（Static Assets と、`src/fetch.ts` の Hono）で配信する。記事は、書く画面（`workers/write/`、https://write.ikili.pro）か普通のエディターで書いて、非公開の別のリポジトリに置き、そこのワークフローが、このリポジトリの `.github/workflows/deploy.yml` を呼び出して、サイト、Nostr、Zenn に出す。計画は GitHub の issue にあり、公開までの残りは #60 にまとめてある。
+創好リナ（バーチャルイキリプログラマ）の個人サイト兼ブログ ikili.pro のリポジトリ。Astro 7 でほぼ全ページを静的に生成し、Cloudflare Workers（Static Assets と、`src/worker.ts` の Hono）で配信する。記事は、書く画面（`workers/write/`、https://write.ikili.pro）か普通のエディターで書いて、非公開の別のリポジトリに置き、そこのワークフローが、このリポジトリの `.github/workflows/deploy.yml` を呼び出して、サイト、Nostr、Zenn に出す。計画は GitHub の issue にあり、公開までの残りは #60 にまとめてある。
 
 ## 開発
 

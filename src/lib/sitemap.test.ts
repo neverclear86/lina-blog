@@ -37,8 +37,6 @@ describe("isSitemapPage", () => {
       "/llms.txt",
       "/rss.xml",
       "/text/ja.txt",
-      "/ansi/color.txt",
-      "/ansi/plain.txt",
       "/ansi/card/ja.txt",
       "/ansi/show/ja-r.bin",
     ]) {

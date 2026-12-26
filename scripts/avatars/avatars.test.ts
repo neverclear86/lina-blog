@@ -18,7 +18,6 @@ import {
  */
 const CROPS: Record<string, { width: number; height: number }> = {
   "lgtm-fullbody": { width: 1238, height: 3617 },
-  "main-visual": { width: 1383, height: 3586 },
 };
 
 const POSE_RATIO = 851 / 1500;
@@ -70,25 +69,17 @@ describe("alphaBounds", () => {
 });
 
 describe("AVATARS", () => {
-  it("2 枚で、名前が重ならない", () => {
-    expect(AVATARS).toHaveLength(2);
-    expect(new Set(AVATARS.map((avatar) => avatar.name)).size).toBe(2);
+  it("原本の寸法の表と、同じ名前が並ぶ", () => {
     expect(AVATARS.map((avatar) => avatar.name).sort()).toEqual(
       Object.keys(CROPS).sort(),
     );
   });
 
-  it("全身の 2 枚は同じ 851:1500 の枠で、高さが 2390 以下", () => {
-    const poses = AVATARS.filter((avatar) => avatar.fit === "contain");
-    expect(poses.map((avatar) => avatar.name)).toEqual([
-      "lgtm-fullbody",
-      "main-visual",
-    ]);
-    for (const pose of poses) {
-      expect(pose.width / pose.height).toBeCloseTo(POSE_RATIO, 3);
-      expect(pose.height).toBeLessThanOrEqual(2390);
-      const crop = CROPS[pose.name];
-      expect(crop.width / crop.height).toBeLessThan(POSE_RATIO);
+  it("全身は 851:1500 の枠で、高さが 2390 以下", () => {
+    for (const { name, width, height } of AVATARS) {
+      expect(width / height).toBeCloseTo(POSE_RATIO, 3);
+      expect(height).toBeLessThanOrEqual(2390);
+      expect(CROPS[name].width / CROPS[name].height).toBeLessThan(POSE_RATIO);
     }
   });
 });
@@ -132,8 +123,8 @@ describe("buildAvatar", () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  it("contain は余白を切り、比を保って縮め、枠の中央に置く", async () => {
-    const webp = await buildAvatar(source, spec("main-visual"));
+  it("余白を切り、比を保って縮め、枠の中央に置く", async () => {
+    const webp = await buildAvatar(source, spec("lgtm-fullbody"));
     const meta = await sharp(webp).metadata();
     expect([meta.width, meta.height]).toEqual([1356, 2390]);
     const bounds = await outputBounds(webp);
@@ -143,23 +134,6 @@ describe("buildAvatar", () => {
     expect(Math.abs(bounds.width - 896)).toBeLessThanOrEqual(1);
     const right = 1356 - bounds.left - bounds.width;
     expect(Math.abs(bounds.left - right)).toBeLessThanOrEqual(1);
-  });
-
-  it("fill は切り抜きを width × height に縮める", async () => {
-    const webp = await buildAvatar(source, {
-      name: "x",
-      width: 30,
-      height: 90,
-      fit: "fill",
-    });
-    const meta = await sharp(webp).metadata();
-    expect([meta.width, meta.height]).toEqual([30, 90]);
-    expect(await outputBounds(webp)).toEqual({
-      left: 0,
-      top: 0,
-      width: 30,
-      height: 90,
-    });
   });
 
   it("出力は可逆の WebP（最初のチャンクが VP8L）", async () => {
@@ -175,7 +149,7 @@ describe("buildAvatar", () => {
   });
 });
 
-describe("src/assets の 2 枚", () => {
+describe("src/assets の絵", () => {
   for (const avatar of AVATARS) {
     const file = fileURLToPath(
       new URL(`../../src/assets/${avatar.name}.webp`, import.meta.url),

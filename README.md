@@ -1,7 +1,7 @@
 # lina-blog
 
 The repository of [ikili.pro](https://ikili.pro), the personal site and blog of Tsukusu Lina, a self-proclaimed virtual ikiri programmer.
-Astro 7 prerenders almost every page, and Cloudflare Workers serves them from Workers Static Assets, with a Hono app in `src/fetch.ts` for the routes that run on the Worker, such as the newest videos and the text version of the site for curl.
+Astro 7 prerenders every page, and Cloudflare Workers serves them from Workers Static Assets, with a small Hono app (`src/worker.ts`) for the routes that run on the Worker, such as the newest videos and the answer to curl.
 Articles are written in a private repository, whose workflow builds and deploys the site with them and sends them to Nostr and Zenn (`docs/articles.md`).
 The page to write them with, https://write.ikili.pro, is a Worker of its own in `workers/write/` (see “The writing page”).
 
@@ -19,12 +19,12 @@ The page to write them with, https://write.ikili.pro, is a Worker of its own in 
 │   ├── a11y/           # `bun run a11y`: axe and a screenshot contrast check
 │   ├── audit/          # Audit scripts run by hand: what still moves under `prefers-reduced-motion: reduce`, and the links that leave the site
 │   ├── articles-repo/  # Prepares the private repository of the articles (`setup.sh`), with the workflow and the README it puts there
-│   ├── avatars/        # Makes the avatar images in `src/assets/` from the v2.1 originals (`bun run import:avatars`)
+│   ├── avatars/        # Makes the picture of Lina in `src/assets/` from the v2.1 originals (`bun run import:avatars`)
 │   ├── deliver/        # Makes Nostr and zenn-contents hold the public articles (`bun run deliver`): it reads what they hold and sends only what differs
 │   ├── import/         # Brings the published articles and their images into the site before the build (`bun run import:articles`)
 │   └── lighthouse/     # Job summary table of the Lighthouse CI scores
-├── src/                # The site; directly in this directory are only `fetch.ts`, the Worker entry, and `content.config.ts`, which Astro reads from fixed places
-│   ├── assets/         # Images processed by astro:assets: the ground of contour lines of the page head (`topo.svg`) and the two v2.1 avatars, made by `scripts/avatars/` (see “Images and caching”)
+├── src/                # The site; directly in this directory are only `worker.ts`, the Worker of a build, `fetch.ts`, which makes the pages in `astro dev` and while the site is built, and `content.config.ts`, which Astro reads from a fixed place like `fetch.ts`
+│   ├── assets/         # Images processed by astro:assets: the ground of contour lines of the page head (`topo.svg`) and a picture of Lina for the sample article, made by `scripts/avatars/` (see “Images and caching”)
 │   │   ├── curl-show/  # The outlines of the letters S S R for the answer to curl (see “The answer to curl”)
 │   │   ├── icon/       # Face mark SVGs of the brand kit, used as they are by the site header and the top page
 │   │   └── name-logo/  # Name logo of the brand kit, kept as it is, for `og-image.ts`, the site header and the bar of the top page, its version in two lines for the answer to curl, the same logo with a blinking cursor, and the names of Lina and Mia (`name-lina.svg`, `name-mia.svg`) in the lettering of the stage
@@ -42,7 +42,6 @@ The page to write them with, https://write.ikili.pro, is a Worker of its own in 
 │   ├── i18n/           # Locales (ja, en), the locale picked for /, the path of the same page in another locale, canonical and hreflang URLs, and the UI strings per locale
 │   ├── layouts/        # The layout of every page but the top page (the skip link, the site header and the site footer), the layout of the top page, and the meta tags of `<head>` that both use
 │   ├── lib/            # The site's modules that are not components or pages, each with its unit test `<name>.test.ts` beside it: dates, links, page meta, the characters of a font subset, the email address and the profile links, the sitemap, llms.txt and the text version of the site
-│   │   ├── ansi-art/   # The text art of the avatar main-visual and its source image
 │   │   ├── article/    # An article as text, before it becomes a post: its YAML, and its form on Nostr and on Zenn
 │   │   ├── blog/       # The blog: the frontmatter schema, the pages, RSS, the latest posts, the articles of the top page and the address of a post on Nostr
 │   │   ├── curl-show/  # The answer to curl: the drawing of the show and of its card, the draw, the file format and the stream that sends it on time
@@ -52,13 +51,14 @@ The page to write them with, https://write.ikili.pro, is a Worker of its own in 
 │   │   ├── server/     # The routes of the Hono app on the Worker and the check for command-line clients
 │   │   └── youtube/    # The YouTube feed and the videos of the top page
 │   ├── markdown/       # Markdown rendering with Sätteri: its plugins, the highlighting of code blocks, the CSS of an article and of its code blocks, and the sample article shown at /dev/markdown/
-│   ├── pages/          # A file for each URL, prerendered unless it exports `prerender = false`; a directory is a part of the path
+│   ├── pages/          # A file for each URL, all of them prerendered; a directory is a part of the path
 │   │   ├── [lang]/     # The pages that exist in every language, generated once for each locale in `src/i18n/locales.ts` (/ja/, /en/)
-│   │   ├── ansi/       # /ansi/color.txt and /ansi/plain.txt: the avatar main-visual as text art; /ansi/show/ and /ansi/card/: the files of the answer to curl
+│   │   ├── ansi/       # /ansi/show/ and /ansi/card/: the files of the answer to curl
 │   │   ├── blog/       # /blog/, the posts at /blog/<slug>/ and the pages of the tags, the series and the topics
 │   │   ├── og/         # /og/images.json: the OGP images to draw, read and deleted by `astro.config.mjs` after the build
 │   │   └── text/       # /text/ja.txt and /text/en.txt: the text version of the site
 │   ├── stage/          # The stage of the top page (see “The stage”): its script and CSS, the pose and the framing of each section, and what Lina and Mia say
+│   │   ├── css/        # The CSS of the stage, in the parts that `stage.css` puts together in order
 │   │   ├── fonts/      # The font of the large headings of the stage, with its license
 │   │   ├── gl/         # The drawing with WebGL2: the set, the films, the layered pictures, the shadow and the lettering
 │   │   ├── stills/     # Still pictures of the sections, for a browser that cannot run the stage, and the faces beside the lines
@@ -72,7 +72,7 @@ The page to write them with, https://write.ikili.pro, is a Worker of its own in 
         ├── public/     # Its security headers, icons and web app manifest, copied as they are
         └── src/        # The page; directly in it are its CSS, the token of the device, the messages, and `desk.ts`, which connects `ui/` to `sync/`
             ├── editor/ # The CodeMirror editor that shows Markdown in its form, its buttons and its photos
-            ├── photo/  # Shrinks a photo and drops its EXIF before it is added
+            ├── photo/  # Shrinks a photo and drops its EXIF before it is added; an animated one stays as it is
             ├── shell/  # The service worker, the version of the page, and the photos that Android shares with it
             ├── sync/   # The articles on the device, their sync with GitHub, and the publish buttons. It knows nothing of the DOM
             └── ui/     # The list, the article, its settings and the dialogs
@@ -80,19 +80,21 @@ The page to write them with, https://write.ikili.pro, is a Worker of its own in 
 
 The tree names directories only, so that it does not repeat the comment at the top of each file. `src/test/readme-tree.test.ts` fails when the tree names a directory that does not exist or leaves out one that holds files; `src/content/blog/`, which Git ignores, is listed all the same, and below `src/pages/<name>/` a directory is a part of a URL and is not listed.
 
-Pages are prerendered unless they export `prerender = false`. The Worker runs first only for `/`, `/still` and `/api/*` (`assets.runWorkerFirst` in `cloudflare.config.ts`); other static files are served from Workers Static Assets, and a `GET` for a path with no file gets `/404.html` (`src/pages/404.astro`) with status 404 without starting the Worker (`assets.not_found_handling`), so a page that exports `prerender = false` must also be added to `assets.run_worker_first`. `/` has no page: the route in `src/lib/server/api.ts` answers command-line clients such as curl (`src/lib/server/user-agent.ts`) with `text/plain` (see “The answer to curl”), and redirects other clients to `/en/` when `Accept-Language` prefers English over Japanese and to `/ja/` otherwise. `/still` is answered by the same route. All these responses carry `Vary: User-Agent, Accept-Language`. Every response of `/`, `/still` and `/api/*` also carries the security headers of Hono's `secureHeaders()`, added by middleware in `src/lib/server/api.ts`, because a `_headers` file applies to static assets only and not to responses from the Worker. `Content-Security-Policy` (`frame-ancestors 'none'` only), `X-Frame-Options`, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy` and `Strict-Transport-Security` take the values of the `/*` rule in `public/_headers`, and `src/lib/server/api.test.ts` checks that both agree; the other headers, such as `Cross-Origin-Opener-Policy`, keep Hono's defaults. Do not add `src/pages/index.astro`, because the adapter serves a prerendered page before the Hono app sees the request. Requests to `/`, `/still` and `/api/*` go to the Hono app in `src/fetch.ts`, which serves the routes in `src/lib/server/api.ts`; a request that no route matches, such as `/api/nope` or a `POST` to `/`, gets the same 404 page from Astro's handlers. Astro calls that app with the request only, so `src/fetch.ts` passes the Worker's bindings and secrets (`env` from `cloudflare:workers`) to it.
+Every page is prerendered. The Worker runs first only for `/`, `/still` and `/api/*` (`assets.runWorkerFirst` in `cloudflare.config.ts`); other paths are served from Workers Static Assets, and a `GET` for a path with no file gets `/404.html` (`src/pages/404.astro`) with status 404 without starting the Worker (`assets.notFoundHandling`). The Worker of a build (`src/worker.ts`) has only the routes of `src/lib/server/api.ts`. Astro is left out of it, because it would make the Worker three times as large and nine times as slow to load for pages that are files already, so a page that exports `prerender = false` could not be answered, and `prerenderPages()` in `astro.config.mjs` fails the build when there is one. `/` has no page: the route in `src/lib/server/api.ts` answers command-line clients such as curl (`src/lib/server/user-agent.ts`) with `text/plain` (see “The answer to curl”), and redirects other clients to `/en/` when `Accept-Language` prefers English over Japanese and to `/ja/` otherwise. `/still` is answered by the same route. All these responses carry `Vary: User-Agent, Accept-Language`. Every response of `/`, `/still` and `/api/*` also carries the security headers of Hono's `secureHeaders()`, added by middleware in `src/lib/server/api.ts`, because a `_headers` file applies to static assets only and not to responses from the Worker. `Content-Security-Policy` (`frame-ancestors 'none'` only), `X-Frame-Options`, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy` and `Strict-Transport-Security` take the values of the `/*` rule in `public/_headers`, and `src/lib/server/api.test.ts` checks that both agree; the other headers, such as `Cross-Origin-Opener-Policy`, keep Hono's defaults. Do not add `src/pages/index.astro`: the routes answer `/`. A request to the Worker that no route matches, such as `/api/nope` or a `POST` to `/`, gets the same 404 page, which `src/worker.ts` reads through the `ASSETS` binding. `astro dev` and the prerendering of a build run `src/fetch.ts` instead, which has the same routes in front of Astro's handlers. Astro calls that app with the request only, so `src/fetch.ts` passes the Worker's bindings and secrets (`env` from `cloudflare:workers`) to it.
 
-Pages that exist in every language go in `src/pages/[lang]/` and are generated once for each locale in `src/i18n/locales.ts` (`/ja/`, `/en/`); their UI strings come from `src/i18n/ui.ts`. Pages outside `[lang]/`, such as the Japanese-only blog under `/blog/`, have no language prefix. Astro's `i18n()` handler in `src/fetch.ts` is never reached, so `astro build` warns that the project does not call it; running it would answer 404 for those unprefixed paths. The layout links every page to the same path in the other locales (`src/i18n/paths.ts`); a page without a language prefix links to the other locale's top page. Every page also has a canonical link and hreflang alternates, as absolute URLs under `site` in `astro.config.mjs` (`canonicalUrl` and `alternateLinks` in `src/i18n/paths.ts`): a page under `[lang]/` lists itself in each locale and `x-default` pointing to `/`, and a page without a language prefix lists only itself, in Japanese.
+Pages that exist in every language go in `src/pages/[lang]/` and are generated once for each locale in `src/i18n/locales.ts` (`/ja/`, `/en/`); their UI strings come from `src/i18n/ui.ts`. Pages outside `[lang]/`, such as the Japanese-only blog under `/blog/`, have no language prefix. Astro's `i18n()` handler in `src/fetch.ts` is never reached, so `astro build` warns that the project does not call it; running it would answer 404 for those unprefixed paths. The bar of the top page links to the same page in the other locale (`languageLinks` in `src/components/site/site-nav.ts`); the pages without a language prefix have no such link. Every page also has a canonical link and hreflang alternates, as absolute URLs under `site` in `astro.config.mjs` (`absoluteUrl` and `alternateLinks` in `src/i18n/paths.ts`): a page under `[lang]/` lists itself in each locale and `x-default` pointing to `/`, and a page without a language prefix lists only itself, in Japanese.
 
 Blog posts are Markdown files in `src/content/blog/`, which `bun run import:articles --from <clone of the articles repository>` writes and Git ignores. Posts for checking how pages look go in `src/content/blog-dev/`: `astro dev` loads them into the same `blog` collection and checks them with the same schema. `astro build` leaves them out unless `LINA_DEV_PAGES=1` is set (see “CSS”); with it they reach the build output like other posts, in `/blog/`, the pages of the tags, the series and the topics, their own pages `/blog/<slug>/`, the latest posts on the home page, `/rss.xml`, the text version and the OGP images `/og/blog/<slug>.png`, so that build is only for screenshots and is never deployed.
 
 The author of a post can put it in a series (`series`) and give it topics (`topics`), which the pages show as `#Minecraft`; [docs/articles.md](docs/articles.md) says how they are written. `src/lib/blog/post-groups.ts` makes the pages `/blog/series/<slug>/` and `/blog/topics/<slug>/` from the posts, with the slug of `src/lib/blog/name-slug.ts`, and numbers the parts of a series by their dates. A list of posts shows only the newest part of each series; the rows of the others are in the HTML with `hidden`, because the search (`src/components/blog/PostSearch.astro`) works on the rows of the page and asks no server.
 
-The page of a post has the link `nostr ↗` in the row of the date and the author, to its article on njump, `https://njump.me/<naddr>` (`nostrArticleUrl` in `src/lib/blog/nostr-address.ts`, with the npub of `src/lib/profile-links.ts`), which opens in a new tab. Every post has it, because every published article is sent to Nostr too, after the deploy.
+The page of a post has the link `nostr ↗` in the row of the date and the reading time, to its article on njump, `https://njump.me/<naddr>` (`nostrArticleUrl` in `src/lib/blog/nostr-address.ts`, with the npub of `src/lib/profile-links.ts`), which opens in a new tab. Every post has it, because every published article is sent to Nostr too, after the deploy.
 
 Markdown is rendered by Sätteri with the plugins in `src/markdown/`. `/dev/markdown/`, a dev page (see “CSS”), shows `src/markdown/sample.md`, a sample article with every supported syntax. Code blocks are highlighted at build time by `src/markdown/highlight.ts`, which gives tokens role classes such as `hl-keyword` instead of inline styles; `markdown.syntaxHighlight` is off so Astro's own Shiki does not run. A paragraph that holds only a YouTube video URL (`https://youtu.be/<ID>` or `https://www.youtube.com/watch?v=<ID>`) becomes a lazily loaded `youtube-nocookie.com` player. An accordion is written as raw HTML (`<details>` and `<summary>`), and how to write one is in `docs/markdown.md`. An `<aside class="note">` or `<aside class="warning">` written as raw HTML in an article is styled as a message box (`docs/markdown.md` shows how to write one). The checkbox of a task list item gets an `aria-label` with the text of the item, and every table is wrapped in a `<div class="table-scroll" tabindex="0">` so that a table wider than the article can be scrolled, with the keyboard too (`src/markdown/a11y.ts`). A link in an article to another site opens in a new tab and ends with an arrow `↗` and a hidden text that says so; a link of only images has no arrow, and a link in a heading or written as raw HTML is left as it is (`src/markdown/external-links.ts`).
 
 `astro build` also writes the text version of the site for command-line clients to `/text/ja.txt` and `/text/en.txt` (`src/pages/text/[lang].txt.ts`, built by `src/lib/text-site.ts`): the about text, the five latest posts, the profile links and how to get in touch (the email address and a DM on Twitter (self-proclaimed X)), with every line in 80 terminal columns. The email address and the profile links come from `src/lib/profile-links.ts`, which `/llms.txt`, the sections of the top page and, for the links, the site footer use as well.
+
+A photo that `bun run import:articles` brought gets its width and height, so that the text does not move when it arrives, and is loaded when the reader comes near it (`src/markdown/article-images.ts`).
 
 Unit tests (`*.test.ts` next to the code) cover logic such as the Hono routes, the blog frontmatter schema, the RSS items and the Markdown plugins; `src/lib/server/api.ts` is tested with `app.request()`, and the plugins in `src/markdown/` with Sätteri's `markdownToHtml()`. `src/test/css-source.ts` reads the CSS of a `.css` file or of the `<style>` of an `.astro` file as rules with their `@media` and `@supports` conditions (`parseCss` and the other functions), so that a test can ask which rules set a property under which condition instead of matching the text of the CSS. Pages are checked by eye instead. What still moves under `prefers-reduced-motion: reduce` is measured in a browser: `node scripts/audit/reduced-motion.mjs --root . --port 4612` uses Playwright's Chromium (`bunx playwright install chromium` if it is not installed yet) and serves the build without building it again, so run `bun run build` first. It opens every page of the build but the top pages, whose stage still fades between its sections, and `/404` at 1440px and 390px, counts the running animations and transitions after the page opens, a Tab, hovers, a scroll and clicks, and exits with 1 when any is left (build with `LINA_DEV_PAGES=1` to include the sample posts and the dev pages); `--motion no-preference` only lists them. `src/styles/reduced-motion.test.ts` fails when a rule outside `@media (prefers-reduced-motion: reduce)` in a `.css` file or in a `<style>` element of an `.astro` file under `src/`, except the stage (see “The stage”), sets `transition` or a `transition-*` property to a value other than `none`, and one of its selectors is in no rule after it in the same source that is directly in `@media (prefers-reduced-motion: reduce)` and sets `transition: none`. `node scripts/audit/external-links.mjs` reads every HTML file in headless Chromium and exits with 1 when a link to another host lacks `target="_blank"`, `rel="noopener"` or the note that says it opens in a new tab, or when a link on the site has `target="_blank"` or the note; `--skip <css>` leaves out the links inside the elements it matches. It does not run in CI.
 
@@ -113,7 +115,7 @@ whose layout loads only `tokens.css`, `sr-only.css` and the CSS of the stage (se
 | `tokens.css` | Color tokens (CSS variables). The site is always dark, so there is one set: the colors of the brand and of the pages, most of which are other names of the colors of the stage (`--stage-*`), and those of code blocks (`--code-*`) |
 | `global.css` | The frame of the page (`html`, `body` and `.site-content`: no margin, the full height, and the footer at the bottom of a short page), the side padding of the page (`--page-gutter`, 16px to 64px with the width of the viewport) and the width of its content (`.page-width`: at most 1440px including the padding, centered, with `--page-gutter` on both sides, for the header, the head and the body of a page and the footer), the fonts and the variables of `html` (`--font-sans`, `--font-mono`, `--header-h`, the height of the sticky header, `--ease-out`, the easing of the movements, `--slant`, the angle of the slanted blocks, and `--cut` and `--cut-s`, the notched corners), the links (with `.link`, the underline of a link inside a text), the keyboard focus outline (none on `<main tabindex="-1">`, which the skip link focuses) and the scroll padding of the page (at the top the height of the sticky header and a gap, 8px at the bottom), which the anchors, `#main` and the focused element stop inside |
 | `sr-only.css` | The classes that hide text from the eyes: `.sr-only` and `.sr-only-focusable` (hidden until it has the focus, for the skip link) |
-| `parts.css` | The two shapes that the components and the articles share: the slanted label (`.slant-chip`), and an accordion (`<details>` of an article and of the table of contents on a narrow page) |
+| `parts.css` | The three shapes that the components and the articles share: the slanted label (`.slant-chip`), the slanted link at the end of a page (`.slant-button`), and an accordion (`<details>` of an article and of the table of contents on a narrow page) |
 
 A global file holds only what several components share.
 Styles that belong to one component go in that component's scoped `<style>`.
@@ -131,7 +133,7 @@ The breakpoints of the stage are in `em` and are not in the table (see “The st
 
 | Width    | From this width (`min-width: N`) |
 | :------- | :------------------------------- |
-| `768px`  | The site header has the name logo instead of the face mark, a post row has its date, title and tags on one line, the footer is one row, and the text of an article is 17px instead of 16px |
+| `768px`  | The site header has the name logo instead of the face mark, a post row has its date, title and tags on one line, and the text of an article is 17px instead of 16px |
 | `1024px` | The band of the page head stands inside the page with its hatched line, and an article has the column of its table of contents |
 
 `src/dev/components.astro` shows the components on one page, with a file for each section in `src/dev/sections/` and the data of the samples in `src/dev/samples.ts`, and `src/dev/markdown.astro` shows `src/markdown/sample.md` the way articles are rendered.
@@ -160,7 +162,7 @@ The files in `public/stage/`, the still pictures in `src/stage/stills/` and the 
 
 Still pictures (`src/stage/stills/`) stand in for the stage in a browser without WebGL2, without JavaScript, and on a machine that would render it in software. They are also shown when the stage has not started after 1.5 seconds, until it has. The text is the same in every case.
 
-The layout of the page is `src/layouts/StageLayout.astro`, and its CSS is `src/stage/stage.css`, which takes its colors from `tokens.css` like any other CSS.
+The layout of the page is `src/layouts/StageLayout.astro`, and its CSS is `src/stage/stage.css`, which puts the files of `src/stage/css/` together and takes its colors from `tokens.css` like any other CSS. The order of those files matters, because the rules for other screens come after the ones that they change.
 It sizes everything in `rem` and `em` and has its breakpoints in `em`, so that the page follows the text size that the reader has set, and it stops its movement in its own way, under `prefers-reduced-motion: reduce` and with a button on the page.
 The tests of the breakpoints, the page width, `--header-h` and `--ease-out`, and `transition: none` therefore leave out `src/stage/` (`src/test/stage.ts`). The other tests of the CSS cover it.
 
@@ -203,7 +205,8 @@ The titles of videos that are newer than the build bring their missing character
 The large headings of the top page have a font of their own, `src/stage/fonts/stage-title.woff2`:
 Zen Kaku Gothic New 900 with less space around kana and punctuation, and only the characters of the
 headings. It is made with the private tool of “The stage”, and its `@font-face` rule is in
-`src/stage/stage.css`. Any other character in a heading is drawn with `--font-stage`.
+`src/stage/css/base.css`. Any other character in a heading is drawn with `--font-stage`. The title of
+`/blog/` uses the same file, with a rule of its own in `src/components/blog/BlogIndex.astro`.
 
 The files that the Fonts API downloads are WOFF2 split into unicode-range chunks, which image
 renderers such as Satori cannot read. `src/lib/og/og-font.ts` downloads Zen Kaku Gothic New 900, the
@@ -212,9 +215,8 @@ written to the repository or to the build output.
 
 ## 🖼️ Images and caching
 
-Raster images in `src/assets/` are rendered with `Picture` from `astro:assets` on the pages, as
-AVIF and WebP at several widths. `astro build` converts them once (`imageService: "compile"`), so no
-image is transformed at request time.
+The pages have no raster image of `src/assets/` but the one of the sample article, which `astro build`
+converts (`imageService: "compile"`), so no image is transformed at request time.
 The favicons are files of the brand kit in `public/favicon/`, copied without changes, so their
 URLs do not change between builds.
 The face icons in `src/assets/icon/` are the SVG files of the brand kit, kept as they are:
@@ -239,33 +241,24 @@ the Fonts API already makes it. `astro dev` does not draw the images. The OGP im
 are not drawn: they are pictures of the stage, `ogp-ja.jpg` and `ogp-en.jpg` in `public/stage/`. Every
 page without an image of its own, such as the list of the posts, has the one of the top page.
 
-The avatar `src/assets/main-visual.webp` is turned into text art for terminals. The `linaAnsiArt()`
-Vite plugin in `astro.config.mjs` calls `decodeAnsiArtSource()` in
-`src/lib/ansi-art/ansi-art-source.ts`, which resizes it with sharp to 80 pixels wide, and the
-endpoints in `src/pages/ansi/` are prerendered to `/ansi/color.txt` (24-bit color) and
-`/ansi/plain.txt` (no escape sequences) in the build output. The figure is centred in a transparent
-frame, so it is indented by blank cells. Every line fits in 80 columns.
-
-The avatars of the character are cut from v2.1, a set of transparent PNGs of 2160 × 3840,
-3840 × 2160 and 4320 × 7680 pixels that is kept outside the repository (`~/Pictures/v2.1.zip`).
-Unzip the set into a new empty directory and run `bun run import:avatars <directory>/v2.1` to
-write two lossless WebP files to `src/assets/`: `lgtm-fullbody`, shown in the sample article, and
-`main-visual`, the source of the text art (both 1356 × 2390, centred in a frame of the ratio
-851:1500). `scripts/avatars/avatars.ts` crops each original to the bounds of
-its non-transparent pixels and shrinks it to that size, because the originals are too large to
-commit. The output is the same on every run. A component that shows one passes `Picture` the widths
-it is shown at, at 1x and 2x, as `widths`, and the matching `sizes`.
+The picture of the sample article, `src/assets/lgtm-fullbody.webp`, is cut from v2.1, a set of
+transparent PNGs of 2160 × 3840, 3840 × 2160 and 4320 × 7680 pixels that is kept outside the
+repository (`~/Pictures/v2.1.zip`). Unzip the set into a new empty directory and run
+`bun run import:avatars <directory>/v2.1` to write it again (`scripts/avatars/avatars.ts`). The
+script crops the original to the bounds of its non-transparent pixels and shrinks it to fit in
+1356 × 2390 in a lossless WebP file, because the originals are too large to commit. The output is the
+same on every run.
 
 Every file whose name carries a content hash, images and fonts included, is written to
 `/_astro/`. `astro build` copies `public/_headers` to the build output, and the
 Cloudflare adapter puts its `/_astro/*` rule before the rules of that file. `public/_headers`
-sets the security headers on `/*` (see Project Structure) and `Cache-Control` on the `.bin` files of `/stage/`; every
+sets the security headers on `/*` (see Project Structure) and `Cache-Control` on the `.bin` files of `/stage/` and on the images of `/img/`; every
 other `Cache-Control` comes from the adapter's rule and from the Workers Static Assets default.
 
 | Path        | `Cache-Control`                         | Set by                                  |
 | :---------- | :-------------------------------------- | :-------------------------------------- |
 | `/_astro/*` | `public, max-age=31536000, immutable`   | The Cloudflare adapter (`_headers` in the build output) |
-| `/stage/films/*`, `/stage/rigs/*`, `/stage/type.bin` | `public, max-age=604800, stale-while-revalidate=31536000` | `public/_headers` |
+| `/stage/films/*`, `/stage/rigs/*`, `/stage/type.bin`, `/img/*` | `public, max-age=604800, stale-while-revalidate=31536000` | `public/_headers` |
 | HTML pages  | `public, max-age=0, must-revalidate`    | The Workers Static Assets default (with an `ETag`) |
 | `/favicon/*`, `/stage/*.jpg` | `public, max-age=0, must-revalidate`   | The Workers Static Assets default (with an `ETag`) |
 
@@ -290,7 +283,7 @@ the article, so the URL stays when the conversion changes; Nostr and Zenn show t
 ## 🔎 Sitemap and robots.txt
 
 `astro build` writes `/sitemap-index.xml` and the sitemap it lists with `@astrojs/sitemap` (`sitemap()` in `astro.config.mjs`).
-The sitemap lists the pages of `src/pages/[lang]/` in every locale, and each entry links the same page in the other locales and `/` as `x-default` (`xhtml:link`).
+The sitemap lists `/blog/` and the pages below it, and the pages of `src/pages/[lang]/` in every locale, whose entries link the same page in the other locales and `/` as `x-default` (`xhtml:link`).
 `src/lib/sitemap.ts` leaves out the dev pages under `/dev/` and every URL that does not end with `/`, such as `/llms.txt` and `/rss.xml`; the integration leaves out the 404 page.
 `/robots.txt` (`src/pages/robots.txt.ts`) is prerendered like `/llms.txt`.
 It allows every crawler, AI crawlers such as GPTBot and ClaudeBot included, and points to the sitemap with an absolute URL.
@@ -378,7 +371,7 @@ All commands are run from the root of the project, from a terminal:
 | `bun run deliver run --known <file>` | Makes Nostr and zenn-contents hold the articles of `src/content/blog/` (`NOSTR_BUNKER_URL`, `NOSTR_CLIENT_KEY`, `NOSTR_INDEX_RELAYS`, `ZENN_GITHUB_TOKEN`; a place that is not set is left out). The result is JSON on stdout |
 | `bun run a11y [path...]` | Audits the build with axe and a contrast check (build with `LINA_DEV_PAGES=1` first) |
 | `bun run lighthouse`  | Measures four pages of the build with Lighthouse CI (see "CI and deployment") |
-| `bun run import:avatars <dir>` | Makes the four avatar images in `src/assets/` from the v2.1 originals in `<dir>` |
+| `bun run import:avatars <dir>` | Makes the picture of the sample article in `src/assets/` from the v2.1 originals in `<dir>` |
 | `bun astro ...`       | Runs CLI commands like `astro add`, `astro sync`    |
 
 Biome formats the expressions of an `.astro` file (`{items.map((item) => (…))}`) too: the elements inside one are indented from the line of its `{`.
