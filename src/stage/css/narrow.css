@@ -1,0 +1,752 @@
+/*
+ * --- Portrait and narrow screens. The content scrolls normally, and the characters stand in the
+ * upper half ---
+ */
+/* How far down the top edge of the text's backing plate sits */
+@property --veil {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+/*
+ * While the view is close in, the feet are cut off outside the screen, so keep it only slightly
+ * lowered until the view has pulled all the way back
+ */
+@keyframes lower {
+  0%,
+  55% {
+    --veil: 26svh;
+  }
+}
+@media (max-width: 56.25em), (max-aspect-ratio: 1 / 1), (max-height: 36em) {
+  .js .pin {
+    position: relative;
+  }
+  .js .in,
+  .js:not(.flying) section[data-on] .in {
+    opacity: 1;
+    clip-path: none;
+    transition: none;
+  }
+  .js section .col * {
+    pointer-events: auto !important;
+  }
+  /*
+   * When jumping to the contact section from the menu, hold back the text and keep the backing
+   * plate lowered until arrival, so that the walking feet can be seen
+   */
+  .js.flying section[data-on] .in {
+    opacity: 0;
+  }
+  .js.flying section[data-on] .col * {
+    pointer-events: none !important;
+  }
+  .flying section[data-on] .col::before {
+    --veil: 42svh;
+    transition: none;
+    animation: lower 0.62s linear;
+  }
+  .landed section[data-on] .in {
+    animation: cut 0.55s calc(0.06s + var(--i, 0) * 0.055s)
+      cubic-bezier(0.3, 0.85, 0.3, 1) backwards;
+  }
+  section,
+  section:last-of-type {
+    height: auto;
+  }
+  .pin {
+    height: auto;
+    min-height: 100svh;
+    align-items: flex-end;
+    padding: 54svh 0 0;
+  }
+  #hero .pin {
+    padding-top: 41svh;
+  }
+  #contact .pin {
+    padding-top: 30svh;
+  }
+  .col,
+  #watch .col {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 4.625rem max(var(--pad), calc(50vw - 19.375rem)) 8rem;
+    isolation: isolate;
+  }
+  /*
+   * The top padding of the text box overlaps the characters on the stage. Let a touch there reach
+   * the character
+   */
+  .js section[data-on] .col {
+    pointer-events: none;
+  }
+  .col::after {
+    content: "";
+    position: absolute;
+    inset: 4.25rem 0 0;
+    z-index: -1;
+    pointer-events: auto;
+  }
+  /*
+   * The backing plate of the text. It is not removed at the end of a section but at the start of
+   * the next one. Removed here, the cut-off legs and the floor would be seen again. In browsers
+   * that do not know @property (up to iOS 16.3 and Firefox 127), --veil is empty, so add 0px.
+   * Without it, the whole backing plate disappears and the text cannot be read
+   */
+  .col::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      transparent var(--veil, 0px),
+      var(--stage-veil-93) calc(var(--veil, 0px) + 4.25rem),
+      var(--stage-veil-98) calc(var(--veil, 0px) + 6.5rem)
+    );
+    transition: --veil 0.5s cubic-bezier(0.3, 0.85, 0.3, 1);
+  }
+  section + section .pin::before {
+    content: "";
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 9rem;
+    background: linear-gradient(var(--stage-veil-98), transparent);
+    pointer-events: none;
+  }
+  section:last-of-type .col {
+    margin-bottom: -2px;
+  }
+  /*
+   * The text is not over the person here, so it stays while she is turned. Without its backing
+   * plate, the cut-off legs would be seen
+   */
+  .turning .col {
+    opacity: 1;
+  }
+  .shade {
+    display: none;
+  }
+
+  .top {
+    padding: 0.5rem 0.5rem 1rem 0.875rem;
+    padding-left: max(0.875rem, env(safe-area-inset-left));
+    padding-right: max(0.5rem, env(safe-area-inset-right));
+    background: linear-gradient(var(--stage-veil-98) 3.375rem, transparent);
+  }
+  .logo {
+    flex: none;
+  }
+  .logo .full,
+  .prompt,
+  .brand::before {
+    display: none;
+  }
+  .logo .face {
+    display: block;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  /*
+   * Leave space on the left and right, so that the ends of the slanted mark are not clipped by
+   * the frame of the sideways scroll
+   */
+  .tabs {
+    font-size: 0.8125rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -0.5rem -0.375rem;
+    padding-inline: 0.5rem 0.375rem;
+  }
+  .tabs::before,
+  .menu .lang {
+    display: none;
+  }
+  .foot .lang {
+    display: inline-block;
+    padding-block: 0.625rem;
+  }
+  .menu {
+    min-width: 0;
+  }
+  .tabs a {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.625rem;
+  }
+
+  .name :is(img, svg),
+  #mia .name :is(img, svg) {
+    height: auto;
+    width: min(100%, 31rem);
+  }
+  .name {
+    width: auto;
+  }
+  .role b {
+    font-size: 1rem;
+    line-height: 1.625rem;
+  }
+  .yomi .job {
+    font-size: 1rem;
+  }
+  .say {
+    font-size: min(7.6vw, 2.5rem);
+    margin-top: 0.875rem;
+    white-space: normal;
+  }
+  /* Fits in one line, so that both buttons are on the first screen */
+  :lang(en) .say {
+    font-size: min(6.6vw, 2.5rem);
+  }
+  .say em {
+    white-space: nowrap;
+  }
+  .acts {
+    margin-top: 1rem;
+    gap: 0.75rem 1.375rem;
+  }
+  .btn {
+    min-height: 3.125rem;
+    padding: 0 1.25rem;
+  }
+  .link {
+    padding-block: 0.5rem 0.375rem;
+  }
+  .head {
+    font-size: min(14.2vw, 4rem);
+  }
+  .lead b {
+    font-size: 1.375rem;
+  }
+  .skills {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0.875rem 1.5rem;
+  }
+  #contact .btn {
+    min-height: 4rem;
+    font-size: min(1.375rem, 5.2vw);
+    white-space: nowrap;
+  }
+  .more {
+    gap: 0.5rem 1.625rem;
+  }
+  .more span a {
+    display: inline-block;
+    padding-block: 0.625rem;
+  }
+  .tv,
+  .tv + .more {
+    padding-right: 0;
+  }
+  /* What is below may move here, so a second row of the title does not cover the picture */
+  .feat {
+    padding-bottom: 0;
+  }
+  .cap {
+    position: static;
+  }
+  .vids {
+    position: static;
+    width: auto;
+    margin-top: 1rem;
+    gap: 0.75rem;
+  }
+  .vids a {
+    display: grid;
+    grid-template-columns: 8.75rem 1fr;
+    align-items: center;
+    column-gap: 0.875rem;
+  }
+  .vids a::before {
+    width: 8.75rem;
+  }
+  .vids img {
+    filter: none;
+  }
+  .vids .t {
+    grid-area: 1 / 2;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: inherit;
+    margin: 0;
+  }
+  .aside {
+    display: block;
+    margin-top: 0.25rem;
+    white-space: pre-line;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--stage-mia-text);
+  }
+  .aside em {
+    float: left;
+    margin-right: 0.75em;
+    font-style: normal;
+    font-weight: 700;
+    color: var(--stage-mia);
+  }
+  .links {
+    width: 100%;
+  }
+  .links a {
+    grid-template-columns: 11rem 1fr;
+    min-height: 2.875rem;
+    align-items: center;
+  }
+
+  /* The text is shown first, so the mark is placed above it, in the middle of the free space */
+  .boot {
+    place-content: start center;
+    padding-top: 19svh;
+  }
+  .boot b {
+    top: calc(19svh + 7.375rem);
+  }
+  /* The conversation between the two at the end of a section */
+  .chat {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 2.25rem;
+    padding-right: 5rem;
+  }
+  .chat p {
+    --cut: var(--cut-s);
+    justify-self: start;
+    display: grid;
+    grid-template-columns: 3.25rem 1fr;
+    column-gap: 0.75rem;
+    align-items: center;
+    padding: 0 0.875rem 0 0;
+    background: var(--stage-mia-chat);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    white-space: pre-line;
+    opacity: 0;
+    transform: translate3d(-0.75rem, 0, 0);
+  }
+  .chat .l {
+    background: var(--ivory);
+    color: var(--ink);
+  }
+  .chat .m + .l {
+    margin-left: 1rem;
+  }
+  /* A face to match the line */
+  .chat i {
+    grid-row: 1 / span 2;
+    align-self: end;
+    height: 3.25rem;
+    background:
+      var(--stage-mia) url("../stills/faces-mia.webp")
+      calc(var(--n, 0) * -4rem - 0.375rem) 100% / auto 4rem no-repeat;
+  }
+  .chat .l i {
+    background:
+      var(--keyword) url("../stills/faces-lina.webp")
+      calc(var(--n, 0) * -4rem - 0.375rem) 100% / auto 4rem no-repeat;
+  }
+  .chat span {
+    padding-bottom: 0.5625rem;
+  }
+  .chat b {
+    padding-top: 0.5rem;
+    font-weight: 700;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--stage-mia-text);
+  }
+  .chat .l b {
+    color: var(--stage-keyword-deep);
+  }
+  .chat[data-seen] p {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.2s linear,
+      transform 0.5s var(--out);
+  }
+  .chat[data-seen] p:nth-child(2) {
+    transition-delay: 0.9s;
+  }
+  .chat[data-seen] p:nth-child(3) {
+    transition-delay: 2.1s;
+  }
+
+  .poke,
+  .hint {
+    display: none;
+  }
+  /* At the top right, over the person, until the text comes up over her (cover in index.ts) */
+  .hud,
+  .hud[data-side="r"] {
+    /* Over the shade at the top of each section, under the bubbles */
+    z-index: 11;
+    height: 2rem;
+    padding: 0 0.25rem;
+    left: auto;
+    right: 0.875rem;
+    top: 3.875rem;
+    bottom: auto;
+  }
+  .reading .hud {
+    visibility: hidden;
+    opacity: 0;
+    transition: none;
+  }
+  .hud i {
+    display: none;
+  }
+
+  /*
+   * Mia is in a small window at the bottom right. Only when spoken to does she answer, in a
+   * bubble
+   */
+  .mia,
+  .mia[data-side],
+  .mia[data-shot] {
+    left: auto;
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    display: block;
+    width: 4.25rem;
+    height: 6.25rem;
+    transform: none;
+    transition:
+      opacity 0.5s linear,
+      height 0.32s var(--out),
+      transform 0.32s var(--out);
+    pointer-events: none;
+    --cut: var(--cut-s);
+  }
+  .mia::before,
+  .cam {
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut))
+    );
+  }
+  .cam {
+    position: absolute;
+    inset: 0 0 2rem;
+    min-height: 0;
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%
+    );
+  }
+  .cam canvas {
+    inset: 0 0 auto;
+    height: 4.25rem;
+  }
+  /*
+   * While she herself is out on the stage, and while the window would overlap the text, fold it
+   * and leave only the button. When folding, Mia crouches behind the button
+   */
+  .mia.away,
+  .tight .mia:not([data-talk], [data-open]) {
+    height: 2rem;
+  }
+  /*
+   * While reading further down, keep the whole tag lowered. Bring it out when scrolling back up,
+   * or on reaching free space
+   */
+  .tight.down .mia:not([data-talk], [data-open]) {
+    transform: translate3d(0, calc(100% + 1.5rem), 0);
+  }
+  .mia.away .cam,
+  .tight .mia:not([data-talk], [data-open]) .cam {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.1s 0.16s,
+      visibility 0s 0.26s;
+  }
+  .ask {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 2rem;
+    padding: 0;
+    font-size: 0.75rem;
+    pointer-events: auto;
+    background: none;
+    clip-path: none;
+  }
+  /* An area that can be pressed with a finger, wider than it looks */
+  .ask::after {
+    content: "";
+    position: absolute;
+    inset: -4.25rem 0 0;
+  }
+  .away .ask::after,
+  .tight .mia:not([data-talk], [data-open]) .ask::after {
+    inset: -0.5rem 0;
+  }
+  .ask::before {
+    display: none;
+  }
+  .talk {
+    position: absolute;
+    right: 4.875rem;
+    bottom: 0;
+    width: min(calc(100vw - 7rem), 22.5rem);
+    padding: 0.8125rem 1rem 0.875rem;
+    background: var(--stage-mia-bg);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut))
+    );
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0.75rem, 0, 0);
+    transition:
+      opacity 0.2s,
+      transform 0.35s var(--out),
+      visibility 0s 0.2s;
+  }
+  .talk::after {
+    background: var(--stage-mia);
+  }
+  .mia[data-talk] .talk {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .who {
+    font-size: 0.6875rem;
+    margin-bottom: 0.25rem;
+  }
+  .line {
+    font-size: 0.9375rem;
+    margin-top: 0;
+    min-height: 0;
+  }
+  .asks,
+  .mia[data-side="r"] .asks {
+    left: auto;
+    right: 0;
+    /* From just above the three lines of speech that appear next to it */
+    bottom: calc(100% + 1.25rem);
+    width: 14rem;
+    pointer-events: auto;
+  }
+  .mia.away .asks,
+  .mia.away[data-side="r"] .asks {
+    bottom: calc(100% + 5.25rem);
+  }
+  /* Mia's lines on the stage wrap where they fit within the width of the screen */
+  .bubble[data-who="mia"] {
+    max-width: calc(100vw - 1.5rem);
+    font-size: 0.9375rem;
+    white-space: pre-wrap;
+    text-wrap: pretty;
+    word-break: auto-phrase;
+    line-break: strict;
+  }
+}
+/*
+ * On a narrow screen, the title uses the full width of the line and the date goes on a separate
+ * line
+ */
+@media (max-width: 40em) {
+  .posts a {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0.1875rem;
+    padding-block: 0.75rem;
+  }
+  .posts strong {
+    grid-area: 1 / 1 / auto / -1;
+    text-wrap: pretty;
+  }
+  .posts time {
+    grid-area: 2 / 1;
+  }
+  .posts i {
+    grid-area: 2 / 2;
+  }
+  .posts .big a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.375rem;
+    padding-block: 1rem 1.125rem;
+  }
+  .big time {
+    grid-area: 1 / 1;
+  }
+  .big i {
+    grid-area: 1 / 2;
+  }
+  .big strong {
+    grid-area: 2 / 1 / auto / -1;
+    font-size: 1.625rem;
+  }
+  .big .sum {
+    -webkit-line-clamp: 3;
+  }
+}
+@media (max-width: 56.25em) and (max-height: 45em) and (max-aspect-ratio: 1 / 1) {
+  #hero .pin {
+    padding-top: min(33svh, 100svh - 27.125rem);
+  }
+}
+/*
+ * In a very small window, such as when viewing zoomed in, make the list of questions scrollable
+ * inside
+ */
+@media (max-width: 40em) and (max-height: 32em) {
+  .asks,
+  .mia[data-side="r"] .asks {
+    max-height: calc(100svh - 12rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+/*
+ * --- Phones held sideways, and very low windows. The text is placed on the side opposite the
+ * characters ---
+ */
+@media (min-width: 40em) and (max-height: 36em) and (min-aspect-ratio: 1 / 1) {
+  .pin,
+  :is(#hero, #contact) .pin {
+    padding: 0;
+    align-items: stretch;
+  }
+  .col,
+  #watch .col {
+    width: 56vw;
+    padding: 4.5rem 7vw 2.5rem max(1.125rem, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0;
+  }
+  section[data-side="r"] .col {
+    padding: 4.5rem max(6.5rem, calc(env(safe-area-inset-right) + 5.75rem))
+      2.5rem 7vw;
+  }
+  /* So that the shading is not cut off as a rectangle at the seam between sections */
+  .col::before,
+  section:last-of-type .col::before {
+    inset: -3.5rem 0;
+    background: linear-gradient(90deg, var(--stage-veil-92) 60%, transparent);
+    mask-image: linear-gradient(
+      transparent,
+      black 5rem calc(100% - 5rem),
+      transparent
+    );
+  }
+  section[data-side="r"] .col::before {
+    background: linear-gradient(270deg, var(--stage-veil-92) 60%, transparent);
+  }
+  section + section .pin::before {
+    content: none;
+  }
+  /* With the text on the right, below the person, as on a wide screen. The text would pass under it */
+  .hud[data-side="r"] {
+    left: max(0.875rem, env(safe-area-inset-left));
+    right: auto;
+    top: auto;
+    bottom: 1.125rem;
+  }
+  .name :is(img, svg),
+  #mia .name :is(img, svg) {
+    height: auto;
+    width: min(100%, 24rem);
+  }
+  .say {
+    font-size: min(3.6vw, 9vh);
+    margin-top: 0.5rem;
+  }
+  :lang(en) .say {
+    font-size: min(3.2vw, 8vh);
+  }
+  .head {
+    font-size: min(6.4vw, 3.5rem);
+  }
+  .chat {
+    padding-right: 0;
+    margin-top: 1.25rem;
+  }
+  .asks,
+  .mia[data-side="r"] .asks {
+    grid-template-columns: 1fr 1fr;
+    width: 22rem;
+  }
+  .asks button:nth-child(2) {
+    border-top: 0;
+  }
+  .asks button:nth-child(even) {
+    border-left: 1px solid var(--stage-line);
+  }
+}
+/* On the smallest ones the first line of the text would break */
+@media (min-width: 40em) and (max-width: 48em) and (max-height: 36em) and (
+    min-aspect-ratio: 1 / 1
+  ) {
+  .lead b {
+    font-size: 1.125rem;
+  }
+}
+@media (max-width: 23.375em) {
+  .tabs {
+    font-size: 0.75rem;
+  }
+  .tabs a {
+    padding-inline: 0.4375rem;
+  }
+}
+/* When reading greatly zoomed in. Of Mia, only the part to press is left */
+@media (max-width: 20em), (max-height: 24em) {
+  .mia,
+  .mia[data-side],
+  .mia[data-shot] {
+    height: 2.25rem;
+  }
+  .cam {
+    display: none;
+  }
+  .ask {
+    height: 100%;
+  }
+  .ask::after {
+    inset: 0;
+  }
+  /* As the window is low, raise the list above the lines of speech that appear next to it */
+  .asks,
+  .mia[data-side="r"] .asks {
+    bottom: calc(100% + 5rem);
+  }
+}
+/*
+ * Such as when zoomed to 400% on a notebook PC. Lay it over the lines of speech, to keep the
+ * height of the list
+ */
+@media (max-height: 17em) {
+  .asks,
+  .mia[data-side="r"] .asks,
+  .mia.away .asks,
+  .mia.away[data-side="r"] .asks {
+    z-index: 1;
+    bottom: calc(100% + 0.5rem);
+    max-height: calc(100svh - 7.25rem);
+    overflow-y: auto;
+  }
+}

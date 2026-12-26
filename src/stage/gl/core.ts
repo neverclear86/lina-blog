@@ -53,6 +53,21 @@ export function program(
   };
 }
 
+/** One triangle that covers the whole screen, for a program whose only attribute is `a`, its corners. */
+export function fullScreen(gl: WebGL2RenderingContext): WebGLVertexArrayObject {
+  const vao = gl.createVertexArray()!;
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 3, -1, -1, 3]),
+    gl.STATIC_DRAW,
+  );
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  return vao;
+}
+
 export const sub = (a: V3, b: V3): V3 => [
   a[0] - b[0],
   a[1] - b[1],
@@ -75,6 +90,11 @@ export const norm = (a: V3): V3 => {
   return [a[0] / l, a[1] / l, a[2] / l];
 };
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+export const mix3 = (a: V3, b: V3, t: number): V3 => [
+  mix(a[0], b[0], t),
+  mix(a[1], b[1], t),
+  mix(a[2], b[2], t),
+];
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const smooth = (x: number) => {
   x = clamp(x);
@@ -90,15 +110,10 @@ export interface Cam {
 }
 /** The camera between two cameras. */
 export function mixCam(a: Cam, b: Cam, t: number): Cam {
-  const v = (p: V3, q: V3): V3 => [
-    mix(p[0], q[0], t),
-    mix(p[1], q[1], t),
-    mix(p[2], q[2], t),
-  ];
   return {
-    eye: v(a.eye, b.eye),
-    target: v(a.target, b.target),
-    up: norm(v(a.up, b.up)),
+    eye: mix3(a.eye, b.eye, t),
+    target: mix3(a.target, b.target, t),
+    up: norm(mix3(a.up, b.up, t)),
     fov: mix(a.fov, b.fov, t),
   };
 }

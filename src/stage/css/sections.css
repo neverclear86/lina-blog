@@ -1,0 +1,414 @@
+/*
+ * --- Sections. Scrolling only decides where you are; the content stays on the screen and is
+ * swapped ---
+ */
+main {
+  position: relative;
+  z-index: 10;
+  pointer-events: none;
+}
+section {
+  height: 100vh;
+}
+section:last-of-type {
+  height: 100vh;
+}
+.pin {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  padding: var(--head) var(--pad) 8.5rem;
+}
+/*
+ * On a phone, fit the height that is left while the top and bottom bars are showing. Only the
+ * stage is laid down to the height with the bars drawn back
+ */
+@supports (height: 100svh) {
+  #stage {
+    height: 100lvh;
+  }
+  section:last-of-type,
+  .pin {
+    height: 100svh;
+  }
+}
+.js .pin {
+  position: fixed;
+  inset: 0;
+}
+/*
+ * Widen the touchable area to the left and right, so that text can be selected even when the
+ * selection starts a little outside a line
+ */
+.col {
+  box-sizing: content-box;
+  width: var(--col);
+  padding-inline: 1.75rem;
+  margin-inline: -1.75rem;
+}
+section[data-side="r"] .pin {
+  justify-content: flex-end;
+}
+.col > :nth-child(1) {
+  --i: 0;
+}
+.col > :nth-child(2) {
+  --i: 1;
+}
+.col > :nth-child(3) {
+  --i: 2;
+}
+.col > :nth-child(4) {
+  --i: 3;
+}
+.col > :nth-child(5) {
+  --i: 4;
+}
+.col > :nth-child(6) {
+  --i: 5;
+}
+/*
+ * While a character is grabbed and turned, take away the text on the screen and show only the
+ * stage
+ */
+.col,
+.hint {
+  transition: opacity 0.25s linear 0.1s;
+}
+.turning :is(.col, .mia, .hint) {
+  opacity: 0;
+  transition: opacity 0.16s linear;
+}
+/*
+ * The text is cut out by a blade with the same slant as the slash in the logo. --lean is the
+ * slant of the blade to suit the height of the element (measured in index.ts). Room is left
+ * outside for what sticks out and must not be clipped (the mark of the selected item, the fill of
+ * a row, the list of videos below the large window)
+ */
+.js .in {
+  opacity: 0;
+  clip-path: polygon(
+    -10% -30%,
+    -10% -30%,
+    calc(-10% - var(--lean, 2rem)) 200%,
+    calc(-10% - var(--lean, 2rem)) 200%
+  );
+  transition:
+    opacity 0.12s linear,
+    clip-path 0s 0.12s;
+}
+@keyframes cut {
+  from {
+    clip-path: polygon(
+      -10% -30%,
+      -10% -30%,
+      calc(-10% - var(--lean, 2rem)) 200%,
+      calc(-10% - var(--lean, 2rem)) 200%
+    );
+  }
+  to {
+    clip-path: polygon(
+      -10% -30%,
+      calc(120% + var(--lean, 2rem)) -30%,
+      120% 200%,
+      calc(-10% - var(--lean, 2rem)) 200%
+    );
+  }
+}
+/*
+ * Do not show the text of the next section until the stage has almost arrived (flying). Shown
+ * earlier, it would compete with the flying camera
+ */
+.js:not(.flying) section[data-on] .in {
+  opacity: 1;
+  clip-path: polygon(
+    -10% -30%,
+    calc(120% + var(--lean, 2rem)) -30%,
+    120% 200%,
+    calc(-10% - var(--lean, 2rem)) 200%
+  );
+  transition:
+    opacity 0s,
+    clip-path 0.55s cubic-bezier(0.3, 0.85, 0.3, 1);
+  transition-delay: calc(0.06s + var(--i, 0) * 0.055s);
+}
+/* Keep the other text waiting until the lights come on and the name appears */
+.js.opening section[data-on] .in {
+  opacity: 0;
+  clip-path: polygon(
+    -10% -30%,
+    -10% -30%,
+    calc(-10% - var(--lean, 2rem)) 200%,
+    calc(-10% - var(--lean, 2rem)) 200%
+  );
+  transition: none;
+}
+.opening :is(.hud, .hint) {
+  opacity: 0;
+  transition: none;
+}
+/* Mia's window stays closed while the camera is moving, and opens when she starts to speak */
+.mute .mia {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.1s linear,
+    visibility 0s 0.1s;
+}
+:root:not(.mute) .mia {
+  animation: window 0.32s var(--out);
+}
+@keyframes window {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.hud.swap {
+  opacity: 0;
+  transition: opacity 0.1s linear;
+}
+section[data-on] .col,
+html:not(.js) .col {
+  pointer-events: auto;
+}
+.js section:not([data-on]) .col * {
+  pointer-events: none;
+}
+
+/*
+ * The title read together with the name. The shape of the tag is the same as that of the
+ * specialties in the profile
+ */
+.role {
+  margin-bottom: 0.25rem;
+}
+.cmd,
+.head code {
+  display: block;
+  /* No wider than its letters, as bubbles look for free space (ui/touch.ts) */
+  width: fit-content;
+  font: 500 0.875rem / 1.4 var(--mono);
+  letter-spacing: 0;
+  color: var(--comment);
+  margin-bottom: 0.5rem;
+}
+:is(.cmd, .head code)::before {
+  content: "$ ";
+  color: var(--keyword);
+}
+/*
+ * On a wide screen, text is floated inside the stage, in the same place and at the same size as
+ * this image (plates in index.ts). The characters stand in front of it
+ */
+.name {
+  width: max-content;
+  margin-bottom: 0.75rem;
+}
+/*
+ * An image that is only laid over the name on the stage. It also covers the characters' heads, so
+ * it is kept from being touched
+ */
+.name,
+.name :is(img, svg) {
+  pointer-events: none;
+}
+.name :is(img, svg) {
+  width: auto;
+  height: min(17.2vw, 36.5vh);
+}
+#mia .name :is(img, svg) {
+  height: min(13.4vw, 25vh);
+}
+.plated:not(.poster) .name :is(img, svg) {
+  opacity: 0;
+}
+/*
+ * Where the still picture gives way to the moving one. The small name is removed first, then the
+ * large name is written out inside the stage
+ */
+.plated.swap .name :is(img, svg) {
+  opacity: 0;
+  transition: opacity 0.14s linear;
+}
+/*
+ * On the still picture, the name comes in front of the characters. Keep it at a size that does
+ * not cover their faces
+ */
+@media (min-width: 56.3125em) and (min-height: 36.01em) and (
+    min-aspect-ratio: 1 / 1
+  ) {
+  :is(html:not(.js), .nogl) :is(.name, #mia .name) :is(img, svg) {
+    height: min(11vw, 25vh);
+  }
+  /*
+   * When this is only for the time until the moving picture takes over, shrink it without
+   * changing its place, so that the lines below do not move
+   */
+  :is(.poster, .live:not(.plated)):not(.nogl) .name :is(img, svg) {
+    transform: scale(0.66);
+    transform-origin: 0 100%;
+  }
+  :is(.poster, .live:not(.plated)):not(.nogl) #mia .name :is(img, svg) {
+    transform: scale(0.82);
+  }
+}
+.yomi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  row-gap: 0.25rem;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.3em;
+  color: var(--comment);
+  line-height: 1.4;
+}
+.yomi b {
+  font: 800 1.625rem / 1 var(--mono);
+  letter-spacing: 0.01em;
+  color: var(--ivory);
+  margin-right: 1rem;
+}
+.yomi .job {
+  font-size: 1.125rem;
+  color: var(--ivory);
+  letter-spacing: 0.02em;
+  margin-left: 0.875rem;
+  padding-left: 1.125rem;
+  border-left: 1px solid var(--stage-line-strong);
+}
+/* A little wider than the column, so that the job stays beside the name */
+@media (min-width: 75.0625em) {
+  .yomi {
+    margin-right: -6rem;
+  }
+}
+/* Under the name, where a line to divide the two would stand at the head of the row */
+@media (max-width: 75em) {
+  .yomi .job {
+    flex-basis: 100%;
+    margin-left: 0;
+    padding-left: 0;
+    border: 0;
+  }
+}
+.say {
+  font-family: var(--title);
+  font-weight: 900;
+  font-size: clamp(1.5rem, min(3vw, 5.4vh), 3.5rem);
+  line-height: 1.3;
+  margin-top: var(--gap-s);
+  white-space: nowrap;
+}
+.say em {
+  font-style: normal;
+  color: var(--keyword);
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+  margin-top: var(--gap-l);
+}
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.375rem;
+  padding: 0 1.625rem;
+  font-weight: 900;
+  font-size: 1rem;
+  line-height: 1;
+  background: var(--keyword);
+  color: var(--ink);
+  isolation: isolate;
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12%;
+  z-index: -1;
+  background: var(--ivory);
+  transform: skewX(calc(var(--slant) * -1)) scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.45s var(--out);
+}
+.btn:is(:hover, :focus-visible)::before {
+  transform: skewX(calc(var(--slant) * -1)) scaleX(1);
+}
+/* The button on Mia's side. It does not lead outside, so it gets no arrow */
+.btn.cool {
+  background: var(--stage-mia-deep);
+  color: var(--stage-white);
+}
+.btn.cool::after {
+  content: none;
+}
+/* To a page within this site */
+.btn.go::after {
+  content: "";
+  display: inline-block;
+  width: 0.72em;
+  height: 0.58em;
+  margin-left: 0.5em;
+  background: currentColor;
+  clip-path: polygon(0 40%, 62% 40%, 62% 0, 100% 50%, 62% 100%, 62% 60%, 0 60%);
+}
+.btn.cool:hover {
+  color: var(--ink);
+}
+/* Sinks when pressed. Only the return is slightly delayed */
+:is(.btn, .link, .feat, .vids a, .ask, .pause, .orbit, .logo) {
+  transition:
+    translate 0.18s var(--out),
+    background-size 0.4s var(--out),
+    color 0.2s;
+}
+:is(.btn, .feat, .vids a):active {
+  translate: 0.1875rem 0.1875rem;
+  transition-duration: 0s;
+}
+:is(.link, .ask, .pause, .orbit, .logo):active {
+  translate: 0.0625rem 0.0625rem;
+  transition-duration: 0s;
+}
+.btn:active::before {
+  background: var(--stage-ivory-press);
+}
+:is(.posts, .links, .tabs) a:active::before {
+  background: var(--ivory) !important;
+  transition: none;
+}
+.tabs a:active {
+  color: var(--ink) !important;
+}
+:is(.pause, .orbit):active svg {
+  scale: 0.84;
+}
+/*
+ * The mark of the selected item. A frame of the same shape is left, following the notched corners
+ */
+.btn:focus-visible {
+  outline: none;
+  background: var(--ivory);
+  color: var(--ivory);
+}
+.btn:focus-visible::before {
+  --c: calc(var(--cut) - 1.76px);
+  inset: 3px;
+  background: var(--ink);
+  transform: none;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c))
+  );
+}

@@ -1,0 +1,306 @@
+/*
+ * The sign that the page goes on, right above the controls: a mouse whose wheel turns, or, for a
+ * finger, the word and two arrows that run upwards
+ */
+.hint {
+  position: fixed;
+  right: calc(var(--pad) - 0.66rem);
+  bottom: 3.9375rem;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 3.25rem;
+  padding: 0 1.25rem 0 1.125rem;
+  font: 700 0.75rem / 1 var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+  isolation: isolate;
+}
+.hint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--stage-plate);
+  transform: skewX(calc(var(--slant) * -1));
+}
+.hint i {
+  width: 1.125rem;
+  height: 1.75rem;
+  border: 2px solid var(--ivory);
+  border-radius: 0.5625rem;
+}
+/* Move transform, not position (this causes no repaint). Stops after six times */
+.hint i::before {
+  content: "";
+  display: block;
+  width: 0.1875rem;
+  height: 0.4375rem;
+  margin: 0.25rem auto 0;
+  background: var(--keyword);
+  animation: wheel 1.8s 1.5s cubic-bezier(0.6, 0, 0.2, 1) 6;
+}
+@keyframes wheel {
+  45% {
+    transform: translateY(0.5rem);
+    opacity: 0;
+  }
+  46% {
+    transform: translateY(-0.25rem);
+    opacity: 0;
+  }
+  75% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (pointer: coarse) {
+  .hint i {
+    width: 0.75rem;
+    height: auto;
+    border: 0;
+  }
+  .hint i::before,
+  .hint i::after {
+    content: "";
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: 0 auto;
+    background: none;
+    border: solid var(--keyword);
+    border-width: 2px 0 0 2px;
+    transform: rotate(45deg);
+    animation: up 1.8s 1.5s cubic-bezier(0.6, 0, 0.2, 1) 6;
+  }
+  .hint i::after {
+    margin-top: 0.0625rem;
+    animation-delay: 1.38s;
+  }
+}
+@keyframes up {
+  45% {
+    transform: translateY(-0.5rem) rotate(45deg);
+    opacity: 0;
+  }
+  46% {
+    transform: translateY(0.375rem) rotate(45deg);
+    opacity: 0;
+  }
+  75% {
+    transform: rotate(45deg);
+    opacity: 1;
+  }
+}
+.moved .hint {
+  opacity: 0;
+  transition-delay: 0s;
+}
+.moved .hint i::before,
+.moved .hint i::after {
+  animation: none;
+}
+
+/*
+ * --- Startup. Covers only the stage. The mark is placed where Lina's face appears in the
+ * opening. When the lights come on, the mark turns into the face ---
+ */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: var(--stage-bg);
+  display: grid;
+  place-content: center;
+  animation: boot 0.2s 5s linear forwards;
+}
+@keyframes boot {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.boot img {
+  width: 5.75rem;
+  height: 5.75rem;
+}
+.boot b {
+  position: absolute;
+  top: calc(50% + 4.5rem);
+  left: calc(50% - 5.625rem);
+  width: 11.25rem;
+  height: 2px;
+  background: var(--stage-rail);
+  overflow: hidden;
+}
+.boot b i {
+  display: block;
+  height: 100%;
+  background: var(--keyword);
+  transform: scaleX(var(--v, 0));
+  transform-origin: 0 50%;
+  transition: transform 0.25s linear;
+}
+.ready .boot {
+  opacity: 0;
+  visibility: hidden;
+  animation: none;
+  transition:
+    opacity 0.12s linear,
+    visibility 0s 0.12s;
+}
+/*
+ * Until the lights of the opening are fully up, keep the mark in front of the stage. It shows
+ * only while it is dark, and is swapped for Lina's face (dawn in index.ts)
+ */
+.dawn .boot {
+  opacity: 1;
+  visibility: visible;
+  background: none;
+  transition: none;
+}
+.dawn .boot b {
+  opacity: 0;
+}
+/*
+ * While the still picture is awaited, keep the mark behind it. Once the picture arrives, it
+ * covers the mark and hides it
+ */
+.poster .boot {
+  z-index: -1;
+  background: none;
+  animation: none;
+  transition: none;
+}
+.poster:not(.live) .boot {
+  opacity: 1;
+  visibility: visible;
+}
+html:not(.js) .boot,
+.nogl .boot {
+  display: none;
+}
+
+/*
+ * --- Where 3D cannot be used, and until the assets arrive. A still picture taken in advance is
+ * laid down ---
+ */
+html:not(.js) :is(#stage, .shade, .hud, .hint, .poke, .mia, .wipe),
+.nogl :is(#stage, .hud, .hint, .poke),
+.plain .hud .orbit {
+  display: none;
+}
+html:not(.js) section {
+  background: var(--stage-bg) 72% 50% / cover no-repeat;
+}
+:is(.nogl, .poster) body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: 72% 50% / cover no-repeat;
+}
+html:not(.js) #hero,
+:is(.nogl, .poster) body[data-shot="hero"]::before {
+  background-image: url("../stills/hero.webp");
+}
+html:not(.js) #about,
+:is(.nogl, .poster) body[data-shot="about"]::before {
+  background-image: url("../stills/about.webp");
+  /*
+   * In a window narrower than the picture, slide it until the hand (51.5% from the left of the
+   * picture) is clear of the text
+   */
+  background-position-x: min(
+    26%,
+    100vw -
+    var(--pad) -
+    var(--col) -
+    1.25rem -
+    0.515 *
+    177.78vh
+  );
+}
+html:not(.js) #blog,
+:is(.nogl, .poster) body[data-shot="blog"]::before {
+  background-image: url("../stills/blog.webp");
+}
+html:not(.js) #watch,
+:is(.nogl, .poster) body[data-shot="watch"]::before {
+  background-image: url("../stills/watch.webp");
+  background-position-x: 26%;
+}
+html:not(.js) #mia,
+:is(.nogl, .poster) body[data-shot="mia"]::before {
+  background-image: url("../stills/mia.webp");
+}
+html:not(.js) #contact,
+:is(.nogl, .poster) body[data-shot="contact"]::before {
+  background-image: url("../stills/contact.webp");
+}
+/* On a phone held sideways the picture just fits the width, so enlarge it to have room to slide */
+@media (max-height: 36em) and (min-aspect-ratio: 1 / 1) {
+  html:not(.js) #about,
+  :is(.nogl, .poster) body[data-shot="about"]::before {
+    background-size: max(110vw, 177.78vh) auto;
+    background-position-x: 100%;
+  }
+}
+@media (max-aspect-ratio: 1 / 1) {
+  html:not(.js) #hero,
+  :is(.nogl, .poster) body[data-shot="hero"]::before {
+    background-image: url("../stills/hero-tall.webp");
+    background-position: 50% 0;
+  }
+  html:not(.js) #about,
+  :is(.nogl, .poster) body[data-shot="about"]::before {
+    background-image: url("../stills/about-tall.webp");
+    background-position: 100% 0;
+  }
+  html:not(.js) #blog,
+  :is(.nogl, .poster) body[data-shot="blog"]::before {
+    background-image: url("../stills/blog-tall.webp");
+    background-position: 50% 0;
+  }
+  html:not(.js) #watch,
+  :is(.nogl, .poster) body[data-shot="watch"]::before {
+    background-image: url("../stills/watch-tall.webp");
+    background-position: 50% 0;
+  }
+  html:not(.js) #mia,
+  :is(.nogl, .poster) body[data-shot="mia"]::before {
+    background-image: url("../stills/mia-tall.webp");
+    background-position: 50% 0;
+  }
+  html:not(.js) #contact,
+  :is(.nogl, .poster) body[data-shot="contact"]::before {
+    background-image: url("../stills/contact-tall.webp");
+    background-position: 50% 0;
+  }
+}
+.nogl .mia:not(.away) .cam {
+  background: url("../stills/mia-cam.webp") center / cover;
+}
+.nogl .cam canvas {
+  display: none;
+}
+.poster:not(.swap) #stage {
+  opacity: 0;
+}
+/* Not shown while nothing has been drawn */
+:root:not(.live) #stage {
+  opacity: 0;
+  transition: none;
+}
+/*
+ * The images of sections that are stacked and waiting are not loaded until they come near. On a
+ * scrolling page this is left to loading="lazy" (hiding them would shift what is below when they
+ * appear)
+ */
+@media (min-width: 56.3125em) and (min-height: 36.01em) and (
+    min-aspect-ratio: 1 / 1
+  ) {
+  .js:not(.near-watch) #watch img {
+    display: none;
+  }
+}

@@ -248,7 +248,7 @@ export class Guide {
       const key = a.dataset.note!,
         l = SCRIPT.notes[key];
       if (!l) continue;
-      // A narrow screen has no cursor, so put the same line below the text (.aside in stage.css)
+      // A narrow screen has no cursor, so put the same line below the text (.aside in css/base.css)
       const under = a.querySelector("dd");
       if (under) {
         const p = document.createElement("small"),

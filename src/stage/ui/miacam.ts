@@ -1,6 +1,6 @@
 // The secretary's window: a small canvas animating only Mia's upper body.
 
-import { type Prog, program } from "../gl/core";
+import { fullScreen, type Prog, program } from "../gl/core";
 import { Rig, RigRenderer } from "../gl/rig";
 import { Life, lids, Mouth } from "../life";
 import type { Face } from "../lines";
@@ -44,18 +44,7 @@ export class MiaCam {
         o = vec4(mix(c, c*.5 + vec3(.012,.018,.03) + h(floor(v*56.) + floor(t*8.))*.012, away), 1.); }`,
       ["a"],
     );
-    const vao = gl.createVertexArray()!;
-    gl.bindVertexArray(vao);
-    const b = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, b);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 3, -1, -1, 3]),
-      gl.STATIC_DRAW,
-    );
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    this.bg = { p, vao };
+    this.bg = { p, vao: fullScreen(gl) };
   }
   async load() {
     await this.rig?.load();

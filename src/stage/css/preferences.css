@@ -1,0 +1,173 @@
+@media (prefers-reduced-motion: reduce) {
+  .hint i::before,
+  .hint i::after,
+  .bubble[data-on],
+  :root:not(.mute) .mia,
+  .asks,
+  .prompt::after {
+    animation: none;
+  }
+  .js .in,
+  .mia,
+  .chat p {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+  /* What answers the pointer changes at once. Only the fades between the sections stay */
+  :is(.btn, .link, .feat, .vids a, .ask, .pause, .orbit, .logo, .talk),
+  :is(.posts, .links) a,
+  :is(.tabs a, .btn, .ask, .asks button, .posts a, .links a)::before {
+    transition: none;
+  }
+  /* The view does not turn, so nothing offers it */
+  .hud .orbit {
+    display: none;
+  }
+}
+/* While motion is paused */
+.paused .hint i::before,
+.paused .hint i::after,
+.paused .prompt::after {
+  animation: none;
+}
+
+/*
+ * --- A narrow screen read with enlarged text (200% on a 390px device). Side by side, the letters
+ * would be squeezed into one column, so stack them vertically ---
+ */
+@media (max-width: 16em) {
+  #hero .pin {
+    padding-top: 41svh;
+  }
+  .vids a,
+  .links a,
+  .spec > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vids a::before {
+    width: 100%;
+  }
+  .vids .t {
+    grid-area: auto;
+    margin-top: 0.5rem;
+  }
+  .chat {
+    padding-right: 0;
+  }
+  .chat p {
+    overflow-wrap: anywhere;
+  }
+}
+
+/*
+ * --- Displays that replace colors (high contrast). The marks drawn as shapes, and the mark of
+ * the current section, disappear along with their background color, so repaint them ---
+ */
+@media (forced-colors: active) {
+  :is(.btn, .link, .links b, .posts strong, .feat .t)::after {
+    forced-color-adjust: none;
+    background: LinkText !important;
+    opacity: 1;
+  }
+  .tabs a[aria-current],
+  .tabs a[href="#mia"][aria-current] {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
+  .tabs a[aria-current]::before {
+    background: Highlight !important;
+  }
+  /* The focus is drawn with backgrounds and shadows, which these displays take away */
+  :is(.tabs a, .btn, .feat, .vids a, .asks button):focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * --- Printing. The stage and the controls fixed to the screen are left out, and only the text is
+ * laid out on a white background ---
+ */
+@media print {
+  :root {
+    --ivory: var(--stage-print-text);
+    --stage-soft: var(--stage-print-soft);
+    --comment: var(--stage-print-comment);
+    --stage-line: var(--stage-print-line);
+  }
+  html,
+  body {
+    background: var(--stage-white);
+    color: var(--stage-print-text);
+  }
+  #stage,
+  .shade,
+  .wipe,
+  .boot,
+  .top,
+  .mia,
+  .hud,
+  .hint,
+  .poke,
+  .bubble,
+  .skip,
+  .chat,
+  .col::before,
+  section + section .pin::before,
+  :is(.nogl, .poster) body::before {
+    display: none !important;
+  }
+  .js .pin {
+    position: static !important;
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+  .js section {
+    height: auto !important;
+    background: none !important;
+    break-inside: avoid;
+    margin-bottom: 1.75rem;
+  }
+  .js .col {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .js section .in {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  /* On white paper the white letters of the name would disappear, so make them black */
+  .js .name :is(img, svg) {
+    height: 3.5rem !important;
+    width: auto !important;
+    opacity: 1 !important;
+    filter: brightness(0);
+  }
+  .js .head {
+    font-size: 2.25rem;
+  }
+  .btn,
+  :is(.skills, .role) b,
+  .cap,
+  .d {
+    color: var(--stage-print-text) !important;
+  }
+  /*
+   * So that black letters do not end up on black tags even when printing backgrounds is turned on
+   */
+  :is(.skills, .role) b,
+  .cap,
+  .vids .d {
+    background: none !important;
+    clip-path: none;
+    padding-left: 0;
+  }
+  .aside,
+  :is(.posts, .links, .more) span {
+    color: var(--stage-soft) !important;
+  }
+}

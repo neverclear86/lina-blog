@@ -31,7 +31,7 @@ const read = (link: HTMLAnchorElement): TopVideo => ({
   mark: link.querySelector(".d")!.textContent!,
 });
 
-/** Adds a font for the titles under the name that `stage.css` has for it. */
+/** Adds a font for the titles under the name that `css/contents.css` has for it. */
 async function learn({ weight, range, data }: TitleFont) {
   const font = new FontFace(
     "Stage Videos",
