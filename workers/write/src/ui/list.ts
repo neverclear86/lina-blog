@@ -121,14 +121,10 @@ export class ListView {
         ),
     );
     // Drawing the list again must not take the focus from the row it was on.
-    if (slug !== undefined) {
-      this.#rows
-        .querySelector<HTMLElement>(`[data-slug="${CSS.escape(slug)}"]`)
-        ?.focus({ preventScroll: true });
-    }
+    if (slug !== undefined) this.focus(slug);
   }
 
-  /** Puts the focus on an article, after it was closed. */
+  /** Puts the focus on the row of an article, such as the one that was just closed. */
   focus(slug: string): void {
     this.#rows
       .querySelector<HTMLElement>(`[data-slug="${CSS.escape(slug)}"]`)

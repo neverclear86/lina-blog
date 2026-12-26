@@ -50,7 +50,8 @@ export type Desk = {
   begin(): Shift;
   /**
    * Saves, and leaves the screen and the storage alone from then on, so that another desk can take
-   * over the same screen. Every function then answers `not_owner`.
+   * over the same screen. Every function then answers `not_owner`. Only {@link Writer.close} calls
+   * it, which the page itself does not use.
    */
   close(): Promise<StoreResult<null>>;
 };

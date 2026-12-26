@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { FakeClock } from "./fake-page";
 import { createSchedule, type Sent } from "./schedule";
 
@@ -11,10 +11,8 @@ function start(takes = 0) {
   const began = clock.now();
   const starts: number[] = [];
   const results: Sent[] = [];
-  const planned = vi.fn<(at: number | null) => void>();
   const schedule = createSchedule({
     clock,
-    planned: (at) => planned(at && (at - began) / 1000),
     send: () => {
       starts.push((clock.now() - began) / 1000);
       return new Promise((resolve) => {
@@ -23,7 +21,7 @@ function start(takes = 0) {
     },
   });
   const pass = (seconds: number) => clock.pass(seconds * 1000);
-  return { clock, schedule, starts, results, planned, pass, began };
+  return { clock, schedule, starts, results, pass, began };
 }
 
 describe("createSchedule", () => {
@@ -78,21 +76,21 @@ describe("createSchedule", () => {
     expect(starts).toEqual([0, 65, 70]);
   });
 
-  it("失敗したら 1 分後にもう一度送り、その時刻を知らせる", async () => {
-    const { schedule, starts, results, planned, pass } = start();
+  it("失敗したら 1 分後にもう一度送り、送れたら終わる", async () => {
+    const { schedule, starts, results, pass } = start();
     results.push(FAILED, FAILED);
     schedule.now();
     await pass(0);
-    expect(planned.mock.lastCall).toEqual([60]);
     await pass(60);
-    expect(planned.mock.lastCall).toEqual([120]);
+    expect(starts).toEqual([0, 60]);
     await pass(60);
     expect(starts).toEqual([0, 60, 120]);
-    expect(planned.mock.lastCall).toEqual([null]);
+    await pass(600);
+    expect(starts).toEqual([0, 60, 120]);
   });
 
   it("GitHub が待つように言った時刻より前には、何があっても送らない", async () => {
-    const { schedule, starts, results, planned, pass, began } = start();
+    const { schedule, starts, results, pass, began } = start();
     results.push({ again: true, notBefore: began + 300_000 });
     schedule.now();
     await pass(1);
@@ -100,7 +98,6 @@ describe("createSchedule", () => {
     schedule.now();
     await pass(298);
     expect(starts).toEqual([0]);
-    expect(planned.mock.lastCall).toEqual([300]);
     await pass(1);
     expect(starts).toEqual([0, 300]);
   });

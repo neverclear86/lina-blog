@@ -5,7 +5,6 @@ import {
   indentLess,
   indentMore,
 } from "@codemirror/commands";
-import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import {
   Compartment,
   EditorState,
@@ -21,6 +20,7 @@ import {
 } from "@codemirror/view";
 import { commands } from "./commands";
 import { looks } from "./looks";
+import { articleMarkdown } from "./markdown";
 import { type LoadPhoto, PhotoShelf, photos, SCROLL_MARGIN } from "./photos";
 import { textChanges } from "./text-changes";
 
@@ -108,7 +108,7 @@ export class Editor {
           this.#keys.of([]),
           this.#editable.of([]),
           history(),
-          markdown({ base: markdownLanguage }),
+          articleMarkdown,
           keymap.of([
             { key: "Mod-b", run: runs(commands.bold) },
             { key: "Mod-k", run: runs(commands.link) },

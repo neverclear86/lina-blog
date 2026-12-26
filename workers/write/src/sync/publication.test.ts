@@ -36,7 +36,6 @@ async function open() {
   ) =>
     hub.setStatus(sha, {
       ...{ context, state, description },
-      url: "https://example.com/run",
       date: clock.now(),
     });
   return { hub, clock, github, desk, listCommits, commit, check, setStatus };
@@ -57,7 +56,6 @@ describe("checkPublication", () => {
     for (const name of DESTINATIONS) setStatus(watched, name, "success", name);
     expect(await check()).toMatchObject({
       commit: watched,
-      subject: "20261225-aaaaaa",
       state: "done",
       destinations: { zenn: { state: "done", description: "zenn" } },
     });
@@ -99,7 +97,6 @@ describe("checkPublication", () => {
         nostr: {
           state: "failed",
           description: "リレーに届かない",
-          url: "https://example.com/run",
         },
       },
     });

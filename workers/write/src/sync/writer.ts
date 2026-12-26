@@ -1,6 +1,5 @@
 /** What the screen calls: the articles of the device, their sync with GitHub, and the buttons. */
 
-import { isPublished } from "../../../../src/lib/article/article-text";
 import { createDesk } from "./desk";
 import { findImage, nameImage } from "./images";
 import { countUnsent, type ListedArticle, listArticles } from "./overview";
@@ -11,7 +10,6 @@ import type {
   ReleaseKind,
   Screen,
   Store,
-  StoredArticle,
   StoreFailure,
 } from "./ports";
 import { type Problem, problemOf } from "./problem";
@@ -24,7 +22,7 @@ import {
 } from "./publish";
 import { createRepository, type LoadedImage } from "./repository";
 import { createSchedule, type Sent } from "./schedule";
-import { freshSlug, resumeHeld } from "./settle";
+import { freshSlug, isOut, resumeHeld } from "./settle";
 import { createSync, type StartOver, type SyncResult } from "./sync";
 
 /** How long changes are collected before the listeners are told. */
@@ -47,8 +45,6 @@ export type Overview = {
   activity: "idle" | "syncing" | "releasing";
   /** How the last sync ended, or `null` when there was none. */
   lastSync: SyncResult | null;
-  /** When the next try after a failure is, in milliseconds of the epoch. */
-  retryAt: number | null;
   /** What {@link Writer.checkPublication} read last. */
   publication: Publication | null;
 };
@@ -175,9 +171,11 @@ export type Writer = {
   >;
 
   /**
-   * Saves and ends for good. It is for a new token: once this has ended, another {@link Writer} can
-   * be made for the same screen, and `take` is called there. A page that is hidden or left needs
-   * {@link Writer.save} and {@link Writer.wake} instead.
+   * Saves and ends for good. Once this has ended, another {@link Writer} can be made for the same
+   * screen, and `take` is called there. Only the tests do that. The page keeps one writer as long
+   * as it lives, also when the token changes: its {@link GitHub} passes every request on to the one
+   * with the newest token. A page that is hidden or left needs {@link Writer.save} and
+   * {@link Writer.wake}.
    */
   close(): Promise<Done>;
 };
@@ -217,7 +215,6 @@ export function createWriter(options: {
   /** Set while a button has the sync to itself. */
   let releasing: { slug: string | null } | null = null;
   let lastSync: SyncResult | null = null;
-  let retryAt: number | null = null;
   let publication: Publication | null = null;
   let isOwner = false;
 
@@ -286,10 +283,6 @@ export function createWriter(options: {
   const schedule = createSchedule({
     clock,
     send: async () => sentOf(await runSync(engine.sync)),
-    planned(at) {
-      retryAt = at;
-      changed();
-    },
   });
 
   /** Waits for the sync that is running, and then keeps others from starting. */
@@ -338,11 +331,6 @@ export function createWriter(options: {
       : desk.view().articles.get(slug)?.text;
   }
 
-  /** Whether GitHub has the article published, as far as the device knows. */
-  function isOut({ base, held }: StoredArticle): boolean {
-    return isPublished((held === null ? base : held.base) ?? "");
-  }
-
   return {
     overview() {
       if (overview !== null) return overview;
@@ -360,7 +348,6 @@ export function createWriter(options: {
               ? "syncing"
               : "idle",
         lastSync,
-        retryAt,
         publication,
       };
       return overview;

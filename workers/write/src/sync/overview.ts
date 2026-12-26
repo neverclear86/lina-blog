@@ -1,11 +1,8 @@
 import { isEmptyValue } from "../../../../src/lib/article/article-defaults";
-import {
-  getField,
-  isPublished,
-} from "../../../../src/lib/article/article-text";
+import { getField } from "../../../../src/lib/article/article-text";
 import type { DeskView } from "./desk";
 import type { ReleaseKind, StoredArticle } from "./ports";
-import { isUnsent } from "./settle";
+import { isOut, isUnsent } from "./settle";
 
 /** An article in the list. */
 export type ListedArticle = {
@@ -27,8 +24,6 @@ export type ListedArticle = {
   unsent: boolean;
   /** The button whose outcome is not known yet. The article cannot be deleted or published. */
   checking: ReleaseKind | null;
-  /** The article that it is a copy of, when the copy was made on this device. */
-  copyOf: string | null;
 };
 
 const listed = new WeakMap<StoredArticle, ListedArticle>();
@@ -38,18 +33,16 @@ function listArticle(article: StoredArticle, text: string): ListedArticle {
   // replaced when it changes, so what was made from it stays right.
   const known = listed.get(article);
   if (known !== undefined) return known;
-  const { slug, base, held, copyOf } = article;
+  const { slug } = article;
   const title = getField(text, "title");
   const unsent = isUnsent(article);
-  const isOut = isPublished((held === null ? base : held.base) ?? "");
   const made: ListedArticle = {
     slug,
     title: isEmptyValue(title) ? null : String(title),
     text,
-    state: isOut ? (unsent ? "edited" : "published") : "draft",
+    state: isOut(article) ? (unsent ? "edited" : "published") : "draft",
     unsent,
     checking: null,
-    copyOf,
   };
   listed.set(article, made);
   return made;

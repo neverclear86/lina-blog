@@ -32,17 +32,13 @@ export type Sent = {
  * second sender, and only Android has one.
  *
  * @param options.send Runs a sync. It does not throw, and is not called again before it has ended.
- * @param options.planned Told when the next try after a failure is, or `null` when there is none.
  */
 export function createSchedule(options: {
   clock: Pick<Clock, "now" | "after">;
   send: () => Promise<Sent>;
-  planned?: (at: number | null) => void;
 }): Schedule {
-  const { clock, send, planned } = options;
+  const { clock, send } = options;
   let cancel: (() => void) | null = null;
-  /** When the timer goes off. */
-  let due = Number.POSITIVE_INFINITY;
   let ended = Number.NEGATIVE_INFINITY;
   let notBefore = Number.NEGATIVE_INFINITY;
   let running = false;
@@ -53,11 +49,9 @@ export function createSchedule(options: {
   function plan(time: number): void {
     if (stopped) return;
     cancel?.();
-    due = Math.max(time, notBefore);
-    const at = due;
+    const at = Math.max(time, notBefore);
     cancel = clock.after(Math.max(0, at - clock.now()), () => {
       cancel = null;
-      due = Number.POSITIVE_INFINITY;
       void run();
     });
   }
@@ -74,8 +68,6 @@ export function createSchedule(options: {
     else if (happened === "now") plan(ended);
     else if (happened === "typed") typed();
     else if (sent.again) plan(ended + RETRY_MS);
-    if (stopped) return;
-    planned?.(sent.again || sent.notBefore !== null ? due : null);
   }
 
   function typed(): void {

@@ -172,7 +172,7 @@ type Page = {
   name: string;
   device: Device;
   screen: FakeScreen;
-  /** Makes a writer for the screen, as after another token was set. */
+  /** Makes another writer for the screen. */
   openWriter: () => Writer;
   writer: Writer;
   handling: Handling;
@@ -526,9 +526,9 @@ export async function runWorld(
     if (screen.open === null && !page.editing) await openAny(page);
   }
 
-  /** The author sets another token. A sync with the old one may still be running. */
+  /** Another writer takes the screen over. A sync of the old one may still be running. */
   async function renew(page: Page): Promise<void> {
-    note(page.name, "gets another token");
+    note(page.name, "gets another writer");
     const renewed = page.writer.close().then(() => {
       if (!page.alive) return null;
       page.writer = page.openWriter();
@@ -954,7 +954,7 @@ export async function runWorld(
       if (commit === undefined) return null;
       if (!commit.message.includes("[skip ci]")) {
         for (const context of DESTINATIONS) {
-          const status = { context, state, description: "", url: null };
+          const status = { context, state, description: "" };
           github.setStatus(at, { ...status, date: time });
         }
         return at;
