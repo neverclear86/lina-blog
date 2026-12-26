@@ -55,7 +55,6 @@ The documents about the code are in English, and those for writing articles are 
 ```text
 /
 ├── docs/               # The documents above
-│   └── images/         # The pictures of the README
 ├── public/             # Files copied as they are, with `_headers`, the headers of the static files
 │   ├── favicon/        # The favicons of the brand kit
 │   └── stage/          # What the stage fetches, the OGP images of the top page, and the licenses of its fonts
