@@ -1,6 +1,6 @@
 # 書く画面
 
-https://write.ikili.pro は、スマートフォンと PC で記事を書くための画面である。
+https://edit.ikili.pro は、スマートフォンと PC で記事を書くための画面である。
 コードは `workers/write/` にある。
 
 サーバーで動くコードは無い。

@@ -1,8 +1,12 @@
 # CI とデプロイ
 
-**まだ一度もデプロイしていない。**
+サイトは https://ikili.pro に、書く画面は https://edit.ikili.pro に出ている（2026-12-26 に公開）。
+ドメインは、それぞれの `cloudflare.config.ts` の `domains` に書いてあり、`cf deploy` がつなぐ。
+
+**ワークフローからのデプロイは、まだ止めてある。**
 `scripts/articles-repo/publish.yml` の `deploy` を `true` にして、`scripts/articles-repo/setup.sh` で記事のリポジトリに置き直すまで、ワークフローは build までで止まる。
-鍵の一覧と、記事のリポジトリの準備は [articles.md](articles.md#準備) に、公開までに残っていることは issue #60 にある。
+それまでは、[手元からデプロイする](#手元からデプロイする)。
+鍵の一覧と、記事のリポジトリの準備は [articles.md](articles.md#準備) にある。
 
 ## ワークフロー
 
@@ -43,10 +47,24 @@ Nostr の鍵が片方だけのときは失敗する。
 静的なファイルも Worker も、デプロイしたときと同じものが動く。
 `bun preview` は、build し直さずに、最後に build したものを出す。
 
+## 手元からデプロイする
+
+`bunx cf auth login` でログインしてから、次を実行する。
+
+```sh
+bun run build && bunx cf deploy --prebuilt
+bun run build:write && (cd workers/write && bunx cf deploy --prebuilt)
+```
+
+- `LINA_DEV_PAGES=1` を付けて build したものは出さない。見本のページが公開される
+- 記事は、build の前に取り込んだものだけが出る（[articles.md](articles.md)）。取り込まずにデプロイすると、公開中の記事がサイトから消える
+
 ## Cloudflare の設定
 
 Cloudflare は、Worker の手前で AI のクローラーを止めたり、`/robots.txt` を書き換えたりすることがある。
-サイトを公開する前に、ダッシュボードで `ikili.pro` のゾーンを開き、次のものを切る。
+`ikili.pro` のゾーンでは、1 と 2 を切ってある（2026-12-26）。
+今の設定は `bunx cf bot-management get -z ikili.pro` で見られる。
+クローラーが止められたり、`robots.txt` が変わったりしたときは、ダッシュボードで次のものを確かめる。
 
 1. Security > Settings を「Bot traffic」で絞り込み、「Set your preference to block training in robots.txt」を切る（[managed robots.txt](https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/)）
 2. 同じ画面の「Configure AI bot policies」で、全部の種類を許す。前からある「Block AI bots」がまだ出ていれば、それも切る（[Block AI bots](https://developers.cloudflare.com/bots/additional-configurations/block-ai-bots/)）
