@@ -426,7 +426,7 @@ The deploy needs secrets for Cloudflare, Nostr and Zenn, which are registered in
 
 ## 🎰 The answer to curl
 
-`curl ikili.pro` plays a show of about five seconds in the terminal: the name logo is typed and shatters, the camera flies through the mouth of the face mark, the card of Lina lands line by line, and a draw decides between R (80%), SR (17%) and SSR (3%). It ends as a card that stays on the screen.
+`curl ikili.pro` plays a show of about five seconds in the terminal: the name logo is typed and shatters, the camera flies through the mouth of the face mark, the card of Lina lands line by line, and a draw decides between R (80%), SR (19.5%) and SSR (0.5%). It ends as a card that stays on the screen.
 
 Nothing runs on the side of the visitor. curl writes what it receives to the terminal as it arrives, so the response is a list of escape sequences with a pause after each. The parts are:
 

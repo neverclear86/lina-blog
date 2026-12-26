@@ -10,13 +10,13 @@ describe("drawTier", () => {
   it("0 以上 1 未満を等間隔に引くと、TIER_ODDS のとおりの割合で出る", () => {
     const count = { r: 0, sr: 0, ssr: 0 };
     for (let i = 0; i < 1000; i++) count[drawTier((i + 0.5) / 1000)] += 1;
-    expect(count).toEqual({ r: 800, sr: 170, ssr: 30 });
+    expect(count).toEqual({ r: 800, sr: 195, ssr: 5 });
   });
 
   it.each([
     [0, "ssr"],
-    [0.0299, "ssr"],
-    [0.0301, "sr"],
+    [0.0049, "ssr"],
+    [0.0051, "sr"],
     [0.1999, "sr"],
     [0.2001, "r"],
     [0.9999, "r"],

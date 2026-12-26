@@ -258,7 +258,7 @@ describe("GET / と GET /still のコマンドラインのクライアント向�
   });
 
   it.each([
-    [0.02, "ja-ssr"],
+    [0.001, "ja-ssr"],
     [0.1, "ja-sr"],
     [0.9, "ja-r"],
   ])("乱数が %d なら %s の演出を返す", async (roll, name) => {
