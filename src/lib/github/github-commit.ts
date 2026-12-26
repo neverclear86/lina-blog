@@ -1,12 +1,10 @@
 import { asSha, gitApiUrl, requestGitHub } from "./github-request";
 
-const DEFAULT_BRANCH = "main";
-
 /** One file that {@link commitFiles} writes: its path in the repository and its whole text. */
 export type CommitFile = { path: string; content: string };
 
-/** Result of {@link getMainHead}. `message` explains a failure for the log. */
-export type MainHeadResult =
+/** Result of {@link getBranchHead}. `message` explains a failure for the log. */
+export type BranchHeadResult =
   { ok: true; sha: string } | { ok: false; message: string };
 
 /**
@@ -28,29 +26,21 @@ export type CommitFilesResult =
  * - When the answer has no `object.sha` of 40 lowercase hexadecimal digits, it fails.
  *
  * @param options.token GitHub token sent as `Authorization: Bearer <token>`.
- * @param options.apiUrl Base URL of the GitHub API. `https://api.github.com` when not given.
- * @param options.repo Repository to read, as `owner/name`. `neverclear86/lina-blog` when not
- *   given. It is put into the URL as it is, so a caller passes a constant of its own.
- * @param options.branch Branch to read, without `refs/heads/`. `main` when not given. It is put
- *   into the URL as it is, so a caller passes a constant of its own.
- * @param fetchImpl The `fetch` to call. It is called as a plain function, never as a method,
- *   because workerd rejects `fetch` called with another `this`. Tests pass a stub so that
- *   they never reach the network.
+ * @param options.repo Repository to read, as `owner/name`. It is put into the URL as it is, so
+ *   a caller passes a constant of its own.
+ * @param options.branch Branch to read, without `refs/heads/`. It is put into the URL as it is,
+ *   so a caller passes a constant of its own.
+ * @param fetchImpl The `fetch` to call. Tests pass a stub so that they never reach the network.
  * @returns The SHA, or a failure with a message. It never throws.
  */
-export async function getMainHead(
-  {
-    token,
-    apiUrl,
-    repo,
-    branch = DEFAULT_BRANCH,
-  }: { token: string; apiUrl?: string; repo?: string; branch?: string },
+export async function getBranchHead(
+  { token, repo, branch }: { token: string; repo: string; branch: string },
   fetchImpl: typeof fetch = fetch,
-): Promise<MainHeadResult> {
+): Promise<BranchHeadResult> {
   const what = `reading refs/heads/${branch}`;
   const res = await requestGitHub(
     fetchImpl,
-    `${gitApiUrl(apiUrl, repo)}/ref/heads/${branch}`,
+    `${gitApiUrl(repo)}/ref/heads/${branch}`,
     token,
     what,
   );
@@ -71,80 +61,64 @@ export async function getMainHead(
 
 /**
  * Writes files on `{branch}` of a repository in one commit, through the Git
- * database API of GitHub. It sends at most 5 requests, in this order:
+ * database API of GitHub. It sends at most 4 requests, in this order:
  *
- * 1. `GET git/ref/heads/{branch}` for the parent commit, skipped when `parent` is given.
- * 2. `GET git/commits/{parent}` for the tree of the parent.
- * 3. `POST git/trees` with that tree as `base_tree` and each file as a blob entry of mode
+ * 1. `GET git/commits/{parent}` for the tree of the parent.
+ * 2. `POST git/trees` with that tree as `base_tree` and each file as a blob entry of mode
  *    `100644` with its `content`. Files of the parent that are not given stay as they are.
- * 4. `POST git/commits` with `message`, the new tree and the parent.
- * 5. `PATCH git/refs/heads/{branch}` with the new commit and `force: false`.
+ * 3. `POST git/commits` with `message`, the new tree and the parent.
+ * 4. `PATCH git/refs/heads/{branch}` with the new commit and `force: false`.
  *
- * - When there is no file to write, it sends no request 3 and makes no commit.
- * - When the new tree is the tree of the parent, it stops after request 3 and makes no commit.
- * - When request 5 is answered 422, GitHub refused an update that is not a fast forward:
+ * - When there is no file to write, it sends no request 2 and makes no commit.
+ * - When the new tree is the tree of the parent, it stops after request 2 and makes no commit.
+ * - When request 4 is answered 422, GitHub refused an update that is not a fast forward:
  *   the branch has moved after the parent, and it fails with `conflict`. The new commit is
  *   left unreferenced.
- * - When GitHub cannot be reached, answers another non-2xx status (a 422 of requests 1 to 4
+ * - When GitHub cannot be reached, answers another non-2xx status (a 422 of requests 1 to 3
  *   included), or answers one of them without the SHA it needs, it fails with
  *   `upstream_error`.
  *
  * @param options.token GitHub token sent as `Authorization: Bearer <token>`. It needs write
  *   access to the contents of the repository.
- * @param options.apiUrl Base URL of the GitHub API. `https://api.github.com` when not given.
- * @param options.repo Repository to write to, as `owner/name`. `neverclear86/lina-blog` when
- *   not given. It is put into the URL as it is, so a caller passes a constant of its own.
- * @param options.branch Branch to write to, without `refs/heads/`. `main` when not given. It is
- *   put into the URL as it is, so a caller passes a constant of its own.
+ * @param options.repo Repository to write to, as `owner/name`. It is put into the URL as it is,
+ *   so a caller passes a constant of its own.
+ * @param options.branch Branch to write to, without `refs/heads/`. It is put into the URL as it
+ *   is, so a caller passes a constant of its own.
  * @param options.message Commit message.
  * @param options.files Files to write. A path that the parent already has is replaced.
- * @param options.parent Commit SHA to commit on, as {@link getMainHead} returned it. When it is
- *   not given, the SHA that the branch points to is read first.
- * @param fetchImpl The `fetch` to call. It is called as a plain function, never as a method,
- *   because workerd rejects `fetch` called with another `this`. Tests pass a stub so that
- *   they never reach the network.
+ * @param options.parent Commit SHA to commit on, as {@link getBranchHead} returned it.
+ * @param fetchImpl The `fetch` to call. Tests pass a stub so that they never reach the network.
  * @returns The SHA of the new commit, `null` when no commit was made, or a failure with its
  *   code and message. It never throws.
  */
 export async function commitFiles(
   {
     token,
-    apiUrl,
     repo,
-    branch = DEFAULT_BRANCH,
+    branch,
     message,
     files,
     parent,
   }: {
     token: string;
-    apiUrl?: string;
-    repo?: string;
-    branch?: string;
+    repo: string;
+    branch: string;
     message: string;
     files: CommitFile[];
-    parent?: string;
+    parent: string;
   },
   fetchImpl: typeof fetch = fetch,
 ): Promise<CommitFilesResult> {
-  const base = gitApiUrl(apiUrl, repo);
+  const base = gitApiUrl(repo);
   const upstream = (text: string) =>
     ({ ok: false, code: "upstream_error", message: text }) as const;
   const unexpected = (what: string) =>
     upstream(`GitHub answered an unexpected body when ${what}.`);
 
-  let parentSha = parent;
-  if (parentSha === undefined) {
-    const head = await getMainHead({ token, apiUrl, repo, branch }, fetchImpl);
-    if (!head.ok) {
-      return upstream(head.message);
-    }
-    parentSha = head.sha;
-  }
-
-  let what = `reading commit ${parentSha}`;
+  let what = `reading commit ${parent}`;
   const parentCommit = await requestGitHub(
     fetchImpl,
-    `${base}/commits/${parentSha}`,
+    `${base}/commits/${parent}`,
     token,
     what,
   );
@@ -190,7 +164,7 @@ export async function commitFiles(
     `${base}/commits`,
     token,
     what,
-    { method: "POST", payload: { message, tree, parents: [parentSha] } },
+    { method: "POST", payload: { message, tree, parents: [parent] } },
   );
   if (!commit.ok) {
     return upstream(commit.message);
@@ -213,7 +187,7 @@ export async function commitFiles(
       return {
         ok: false,
         code: "conflict",
-        message: `refs/heads/${branch} on GitHub is no longer ${parentSha}; another commit moved it.`,
+        message: `refs/heads/${branch} on GitHub is no longer ${parent}; another commit moved it.`,
       };
     }
     return upstream(updated.message);

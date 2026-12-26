@@ -3,8 +3,7 @@
  * are built from.
  */
 
-const DEFAULT_API_URL = "https://api.github.com";
-const DEFAULT_REPO = "neverclear86/lina-blog";
+const API_URL = "https://api.github.com";
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
 
 /**
@@ -18,8 +17,7 @@ export type GitHubResponse =
 /**
  * Sends one request to the Git database API of a repository and reads its JSON body.
  *
- * @param fetchImpl The `fetch` to call, as a plain function (see `commitFiles` in
- *   `github-commit.ts`).
+ * @param fetchImpl The `fetch` to call.
  * @param url Full URL of the request.
  * @param token GitHub token sent as `Authorization: Bearer <token>`.
  * @param what What the request does, as a phrase for the messages, such as `creating a tree`.
@@ -82,11 +80,8 @@ export async function requestGitHub(
 }
 
 /** Base URL of the Git database API of `repo` (`owner/name`), without a trailing slash. */
-export function gitApiUrl(
-  apiUrl: string | undefined,
-  repo: string | undefined,
-): string {
-  return `${apiUrl ?? DEFAULT_API_URL}/repos/${repo ?? DEFAULT_REPO}/git`;
+export function gitApiUrl(repo: string): string {
+  return `${API_URL}/repos/${repo}/git`;
 }
 
 /** Returns `value` when it is a SHA of 40 lowercase hexadecimal digits, otherwise `null`. */

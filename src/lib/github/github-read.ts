@@ -4,7 +4,7 @@ import { asSha, gitApiUrl, requestGitHub } from "./github-request";
 export type TreeFile = { path: string; sha: string };
 
 /** Which repository to read, and with which token. */
-type Source = { token: string; apiUrl?: string; repo: string };
+type Source = { token: string; repo: string };
 
 /** A failure. `message` never holds the token or the content of a file. */
 type Failure = { ok: false; message: string };
@@ -21,15 +21,15 @@ function unexpected(what: string): Failure {
  * `GET git/commits/{commit}` for its tree, and `GET git/trees/{tree}?recursive=1`. Symbolic
  * links and submodules are left out.
  *
- * @param options.commit SHA of the commit, as `getMainHead` returned it.
+ * @param options.commit SHA of the commit, as `getBranchHead` returned it.
  * @param fetchImpl The `fetch` to call. Tests pass a stub.
  * @returns The files, or a failure, also when GitHub cut the list (`truncated`). It never throws.
  */
 export async function readTreeFiles(
-  { token, apiUrl, repo, commit }: Source & { commit: string },
+  { token, repo, commit }: Source & { commit: string },
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ ok: true; files: TreeFile[] } | Failure> {
-  const base = gitApiUrl(apiUrl, repo);
+  const base = gitApiUrl(repo);
   let what = `reading commit ${commit}`;
   const read = await requestGitHub(
     fetchImpl,
@@ -73,13 +73,13 @@ export async function readTreeFiles(
  * @returns The content read as UTF-8, or a failure. It never throws.
  */
 export async function readBlobText(
-  { token, apiUrl, repo, sha }: Source & { sha: string },
+  { token, repo, sha }: Source & { sha: string },
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ ok: true; text: string } | Failure> {
   const what = `reading blob ${sha}`;
   const read = await requestGitHub(
     fetchImpl,
-    `${gitApiUrl(apiUrl, repo)}/blobs/${sha}`,
+    `${gitApiUrl(repo)}/blobs/${sha}`,
     token,
     what,
   );
