@@ -21,7 +21,7 @@ Some parts have tests of their own kind:
 
 - the stage: [stage.md](stage.md#tests)
 - the sync of the writing page: [writing-page.md](writing-page.md#the-random-test-of-the-sync)
-- the documents: `src/test/docs.test.ts` fails when `README.md`, `AGENTS.md` or a file of `docs/` names a path such as `src/…` that does not exist, or links to a document or a heading that does not, and `src/test/readme-tree.test.ts` when the tree in the README differs from the directories
+- the documents: `src/test/docs.test.ts` fails when `README.md`, `AGENTS.md` or a file of `docs/` names a path such as `src/…` that does not exist, or links to a document or a heading that does not, and `src/test/structure.test.ts` when the tree in [development.md](development.md#project-structure) differs from the directories
 
 ### The tests of the CSS
 

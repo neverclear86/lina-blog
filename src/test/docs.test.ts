@@ -82,9 +82,12 @@ describe.each(DOCUMENTS)("%s", (document) => {
     expect(missing).toEqual([]);
   });
 
-  it("リンク先の文書と見出しがある", () => {
+  it("リンク先のファイルと見出しがある", () => {
     const prose = read(document).replace(/`[^`\n]+`/g, "");
-    const links = [...prose.matchAll(/\]\((?!https?:)([^)\s]+)\)/g)]
+    const links = [
+      ...prose.matchAll(/\]\((?!https?:)([^)\s]+)\)/g),
+      ...prose.matchAll(/ (?:src|href)="(?!https?:)([^"]+)"/g),
+    ]
       .map(([, href]) => new URL(href, new URL(document, "file:///")))
       .map(({ pathname, hash }) => ({ path: pathname.slice(1), hash }));
     const broken = links.filter(

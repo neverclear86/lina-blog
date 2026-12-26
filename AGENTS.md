@@ -11,6 +11,7 @@
 
 | 作業 | 読むもの |
 | --- | --- |
+| コマンド、ディレクトリの構成、文書の一覧 | [docs/development.md](docs/development.md) |
 | ページ、ルート、Worker、画像、キャッシュ、CSP | [docs/site.md](docs/site.md) |
 | 見た目、CSS、部品、フォント | [docs/css.md](docs/css.md) |
 | トップページ（`src/components/home/`、`src/stage/`） | [docs/stage.md](docs/stage.md) |
@@ -46,6 +47,8 @@ Bun と Node.js の版は `flake.nix` で決め、CI も同じ版を使う。dir
 
 - 色は `src/styles/tokens.css`。CSS 変数を読めない所の写しは、[docs/css.md](docs/css.md#rules) の表にある
 - 画面の文言は `src/i18n/ui.ts`、リナとミアのセリフは `src/stage/lines-ja.ts` と `src/stage/lines-en.ts`
+- プロフィールとリンクは `src/i18n/ui.ts` と `src/lib/profile-links.ts`。README にも同じ文があるので、一緒に直す
+- README は、創好リナのサイトの紹介として書く。実装の説明は `docs/` に書き、隠し機能（curl への返事など）は README に書かない
 - 記事の frontmatter の項目、検査、結果の説明、鍵を変えたら、`docs/articles.md` も直す
 - 書く画面の保存と同期の決まり（`workers/write/src/sync/`）を変えたら、無作為のテストに、その決まりが守られているかの確かめも足す
 

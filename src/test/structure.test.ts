@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = new URL("../../", import.meta.url);
 
-/** The top-level directories that the tree of `README.md` covers. */
+/** The top-level directories that the tree of `docs/development.md` covers. */
 const COVERED = ["docs", "public", "scripts", "src", "workers"];
 
 /**
@@ -14,14 +14,12 @@ const COVERED = ["docs", "public", "scripts", "src", "workers"];
 const WRITTEN_BY_THE_IMPORT = ["src/content/blog"];
 
 /**
- * Returns the lines of the tree under "Project Structure" in `README.md`, without the first line
+ * Returns the lines of the tree under "Project structure" in `docs/development.md`, without the first line
  * (`/`) and the closing fence.
  */
 function treeLines(): string[] {
-  const readme = readFileSync(new URL("README.md", ROOT), "utf8");
-  const tree = readme
-    .split("## 🚀 Project Structure")[1]
-    ?.split("```text\n")[1];
+  const text = readFileSync(new URL("docs/development.md", ROOT), "utf8");
+  const tree = text.split("## Project structure")[1]?.split("```text\n")[1];
   return (tree?.split("```")[0] ?? "").split("\n").slice(1).filter(Boolean);
 }
 
@@ -80,7 +78,7 @@ function directoriesWithFiles(): Set<string> {
   return directories;
 }
 
-describe("README の Project Structure の木", () => {
+describe("docs/development.md の Project structure の木", () => {
   it("木に載るのはディレクトリだけである", () => {
     const names = treeEntries().map((entry) => entry.name);
     expect(names.filter((name) => !name.endsWith("/"))).toEqual([]);

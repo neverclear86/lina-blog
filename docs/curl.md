@@ -41,3 +41,7 @@ The CPU time was measured on Cloudflare on 2026-12-26, with about 50 requests fo
 | An earlier version, 205 sends | 16 ms | Over the limit every time |
 
 8 of the requests for the current shows went over 10 ms, and all of them were sent to the end. Cloudflare lets a Worker go over the limit now and then but ends it when that happens all the time, so there is no room for more sends.
+
+## License of the letters
+
+The outlines in `src/assets/curl-show/ssr.svg` are the letters S and R of Noto Sans CJK JP Black, which is under the SIL Open Font License 1.1. They are not covered by the MIT License of the code.
