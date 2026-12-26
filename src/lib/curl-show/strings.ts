@@ -63,6 +63,9 @@ export const SHOW_STRINGS: Record<Locale, ShowStrings> = {
       name: "ミア",
       quotes: ["「", "」"],
       lines: ["curlで叩く人、", "ほんとにいたんですね。"],
+      linesAt: {
+        ssr: ["え、出たんですか。", "スクショ、撮ったほうがいいですよ。"],
+      },
     },
     again: "もう1回",
     odds: "の確率",
@@ -86,6 +89,9 @@ export const SHOW_STRINGS: Record<Locale, ShowStrings> = {
       name: "Mia",
       quotes: ['"', '"'],
       lines: ["Huh. So people really do", "curl this site."],
+      linesAt: {
+        ssr: ["Wait, you actually got one?", "You should screenshot this."],
+      },
     },
     again: "Again",
     odds: "odds",

@@ -11,7 +11,7 @@ export const TIERS = ["r", "sr", "ssr"] as const;
 export type Tier = (typeof TIERS)[number];
 
 /** How often each outcome is drawn, in percent. The end of the show prints the number. */
-export const TIER_ODDS: Record<Tier, number> = { r: 60, sr: 30, ssr: 10 };
+export const TIER_ODDS: Record<Tier, number> = { r: 80, sr: 17, ssr: 3 };
 
 /** Returns the outcome for `roll`, a number from 0 up to but not including 1. */
 export function drawTier(roll: number): Tier {

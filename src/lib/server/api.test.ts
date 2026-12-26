@@ -258,8 +258,8 @@ describe("GET / と GET /still のコマンドラインのクライアント向�
   });
 
   it.each([
-    [0.05, "ja-ssr"],
-    [0.2, "ja-sr"],
+    [0.02, "ja-ssr"],
+    [0.1, "ja-sr"],
     [0.9, "ja-r"],
   ])("乱数が %d なら %s の演出を返す", async (roll, name) => {
     vi.mocked(Math.random).mockReturnValue(roll);
