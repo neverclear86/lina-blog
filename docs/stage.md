@@ -91,7 +91,7 @@ Zen Kaku Gothic New の 900 で、かなと約物の周りを詰めてあり、�
 | 503 | `{"ok":false,"error":"unavailable"}` | フィードを読めなかった。ページは、build のときの動画をそのまま出す |
 
 返事は、Cloudflare のデータセンターごとに 5 分、ブラウザーに 1 分ためる。
-フィードには、ショート動画も入っている。
+フィードに入っているショート動画は、縦長で枠に合わないので出さない。
 `fonts` は、動画の題のうち `--font-stage` に無い字を、太さごとに Google Fonts から取った小さな書体である。
 
 Workers Caching（`cloudflare.config.ts` の `cache`）は使わない。

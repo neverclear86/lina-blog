@@ -7,7 +7,7 @@ import { negotiateLocale } from "../../i18n/negotiate";
 import { unpackShow } from "../curl-show/pack";
 import { playShow } from "../curl-show/play";
 import { cardPath, drawTier, showPath } from "../curl-show/tiers";
-import type { NewestVideos } from "../youtube/newest-videos";
+import { fetchNewestVideos, type NewestVideos } from "../youtube/newest-videos";
 import { isCommandLineClient, isCurl } from "./user-agent";
 
 /**
@@ -58,8 +58,7 @@ api.get("/api/health", (c) => c.json({ ok: true }));
 // The newest videos for the top page. Each data center keeps an answer for five minutes, under one
 // key whatever the query, so YouTube is not asked more often than that. A failure is not kept, and
 // the page then goes on showing the videos of the build. `wait` is needed because `src/fetch.ts`
-// passes no execution context. The module is loaded here and not at the top, because it brings an XML
-// parser that no other route needs and that is more than half of the Worker.
+// passes no execution context.
 api.get(
   "/api/videos",
   cache({
@@ -69,7 +68,6 @@ api.get(
     onCacheNotAvailable: false,
   }),
   async (c) => {
-    const { fetchNewestVideos } = await import("../youtube/newest-videos");
     const newest = await fetchNewestVideos(glyphs);
     if (newest === null) {
       console.error("videos: the YouTube feed could not be read");

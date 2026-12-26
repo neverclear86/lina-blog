@@ -37,7 +37,6 @@
     "@scure/base": "^2.5.1",
     "astro": "^7.5.3",
     "budoux": "^0.11.0",
-    "fast-xml-parser": "^5.12.2",
     "hono": "^5.0.5",
     "node-diff3": "^4.0.0",
     "nostr-tools": "^2.26.1",
@@ -62,5 +61,10 @@
     "playwright": "1.66.1",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
   }
 }

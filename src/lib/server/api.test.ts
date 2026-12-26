@@ -8,6 +8,7 @@ import {
   type Mock,
   vi,
 } from "vitest";
+import { stubWorkersGlobals } from "../../test/workers-globals";
 import { packShow } from "../curl-show/pack";
 import { fetchNewestVideos, type NewestVideos } from "../youtube/newest-videos";
 import api, { type ApiEnv } from "./api";
@@ -242,10 +243,12 @@ describe("GET / と GET /still のコマンドラインのクライアント向�
   beforeEach(() => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.spyOn(Math, "random").mockReturnValue(0.5);
+    stubWorkersGlobals();
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("curl の / には演出を text/plain の 200 で返し、保存と変換をさせない", async () => {
