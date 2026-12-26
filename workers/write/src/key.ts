@@ -65,7 +65,7 @@ export async function tryConnection(
   const commit = await github.readCommit(main.value);
   if (!commit.ok) return [readingProblem(repository, commit.failure)];
   const [uploaded, statuses] = await Promise.all([
-    github.createBlob(new TextEncoder().encode("write.ikili.pro\n")),
+    github.createBlob(new TextEncoder().encode("edit.ikili.pro\n")),
     github.readStatuses(main.value),
   ]);
   const problems: string[] = [];

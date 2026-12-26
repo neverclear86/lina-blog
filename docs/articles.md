@@ -4,7 +4,7 @@
 `main` に push すると、そのリポジトリのワークフローが、`published: true` の記事をサイト、Nostr、Zenn に揃える。
 このリポジトリ（lina-blog）には、記事をコミットしない。
 
-原稿は、書く画面（https://write.ikili.pro）か、clone と普通のエディターで書く。
+原稿は、書く画面（https://edit.ikili.pro）か、clone と普通のエディターで書く。
 どちらで書いても、ファイルの形と公開の決まりは同じである。
 本文に使える記法は [記事の本文の書き方](markdown.md) にある。
 

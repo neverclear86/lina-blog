@@ -8,7 +8,7 @@ export function keyPageUrl(repository: string): string {
   const [owner] = repository.split("/");
   const url = new URL("https://github.com/settings/personal-access-tokens/new");
   url.search = new URLSearchParams({
-    name: `write.ikili.pro ${new Date().toISOString().slice(0, 10)}`,
+    name: `edit.ikili.pro ${new Date().toISOString().slice(0, 10)}`,
     description: "書く画面の、この端末の鍵",
     target_name: owner,
     expires_in: "none",
