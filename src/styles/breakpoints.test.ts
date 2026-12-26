@@ -6,7 +6,7 @@ import { isStage } from "../test/stage";
 const SRC = new URL("../", import.meta.url);
 
 /**
- * The widths at which the layout changes (the table in the "CSS" section of `README.md`). The
+ * The widths at which the layout changes (the table in `docs/css.md`). The
  * wide side of a width N is `min-width: N` and the narrow side is `max-width: N-1`, so the
  * viewport of exactly N px is on the wide side. The stage of the top page has its own (`isStage`).
  */
@@ -108,12 +108,12 @@ describe("ブレークポイントの境界", () => {
     expect(BREAKPOINTS.filter((width) => !used.includes(width))).toEqual([]);
   });
 
-  it("README の表の幅は BREAKPOINTS と同じ並びである", () => {
-    const readme = readFileSync(
-      new URL("../../README.md", import.meta.url),
+  it("docs/css.md の表の幅は BREAKPOINTS と同じ並びである", () => {
+    const css = readFileSync(
+      new URL("../../docs/css.md", import.meta.url),
       "utf8",
     );
-    const widths = [...readme.matchAll(/^\| `(\d+)px`\s*\|/gm)].map((row) =>
+    const widths = [...css.matchAll(/^\| `(\d+)px`\s*\|/gm)].map((row) =>
       Number(row[1]),
     );
     expect(widths).toEqual(BREAKPOINTS);

@@ -288,7 +288,7 @@ export default defineConfig({
     ogImages(),
   ],
   vite: { plugins: [linaCurlShow(), linaStage()] },
-  // Astro writes each page's Content Security Policy into a <meta> at the end of <head>, with the
+  // Astro writes each page's Content Security Policy into a <meta> in its <head>, with the
   // hashes of the scripts and styles it bundles and `font-src 'self'`. The boot script of the stage
   // is rendered with `is:inline`, which Astro does not hash, so its hash is computed from the same
   // text. No `style` attribute is allowed. `frame-ancestors` has no effect in a <meta> and is sent as a
