@@ -1,129 +1,161 @@
-# The site
+# サイトのしくみ
 
-How the pages of [ikili.pro](https://ikili.pro) are made and served. How they look is in [css.md](css.md), and the top page is in [stage.md](stage.md).
+[ikili.pro](https://ikili.pro) のページの作り方と配り方を説明する。
+見た目は [css.md](css.md)、トップページは [stage.md](stage.md) にある。
 
-## What answers a request
+## リクエストに答えるもの
 
-Every page is prerendered, so most requests are answered with a file and never start the Worker.
+ページは全部、build のときにファイルにする。
+そのため、ほとんどのリクエストにはファイルをそのまま返し、Worker は起動しない。
 
-| Request | Answered by |
+| リクエスト | 答えるもの |
 | :-- | :-- |
-| `/`, `/still` and `/api/*` | The Worker (`assets.runWorkerFirst` in `cloudflare.config.ts`) |
-| Any other path with a file | Workers Static Assets |
-| A `GET` for a path with no file | Workers Static Assets, with `/404.html` (`src/pages/404.astro`) and the status 404 (`assets.notFoundHandling`) |
+| `/`、`/still`、`/api/*` | Worker（`cloudflare.config.ts` の `assets.runWorkerFirst`） |
+| ファイルのある、ほかのパス | Workers Static Assets |
+| ファイルの無いパスへの `GET` | Workers Static Assets が、`/404.html`（`src/pages/404.astro`）を状態 404 で返す（`assets.notFoundHandling`） |
 
-There are two Hono apps, and both have the routes of `src/lib/server/api.ts`:
+Hono のアプリは 2 つあり、どちらも `src/lib/server/api.ts` の経路を持つ。
 
-- `src/worker.ts` is the Worker of a build. It has nothing but the routes.
-- `src/fetch.ts` has Astro's handlers behind the routes. `astro dev` and the prerendering of a build run it, because they make the pages. Astro calls it with the request only, so it passes on the bindings and secrets (`env` from `cloudflare:workers`).
+- `src/worker.ts` は、build した Worker の入口である。この経路のほかには何も持たない
+- `src/fetch.ts` は、この経路の後ろに Astro の処理をつなぐ。ページを作る必要のある `astro dev` と、build 中のページの生成で使う。Astro はリクエストだけを渡して呼ぶので、バインディングとシークレット（`cloudflare:workers` の `env`）は、このファイルが経路に渡す
 
-Astro is left out of `src/worker.ts` because the pages are files by then. With Astro the Worker was three times as large and took nine times as long to load (measured in Node on 2026-12-26). Two rules follow:
+デプロイした後のページはファイルなので、`src/worker.ts` に Astro は要らない。
+Astro を入れると、Worker は 3 倍の大きさになり、読み込みに 9 倍の時間がかかった（2026-12-26 に Node で測定）。
+ここから、次の 2 つが決まる。
 
-- **No page can export `prerender = false`.** The Worker could not make it, so `prerenderPages()` in `astro.config.mjs` fails the build.
-- **`/` has no page in `src/pages/`.** The route answers it.
+- **`prerender = false` のページは作れない。** Worker がそのページを作れないので、`astro.config.mjs` の `prerenderPages()` が build を失敗させる
+- **`src/pages/` に `/` のページは無い。** `/` には Worker の経路が答える
 
-## The routes of the Worker
+## Worker の経路
 
-| Route | Answer |
+| 経路 | 返すもの |
 | :-- | :-- |
-| `/` and `/still` for a browser | A redirect to `/en/` when `Accept-Language` prefers English over Japanese, and to `/ja/` otherwise |
-| `/` and `/still` for a command-line client | A picture for the terminal (see [curl.md](curl.md)) |
-| `/api/videos` | The newest videos of the top page (see [stage.md](stage.md#newest-videos)) |
+| ブラウザーからの `/` と `/still` | リダイレクト。`Accept-Language` が日本語より英語を優先していれば `/en/` へ、そうでなければ `/ja/` へ送る |
+| コマンドラインの道具からの `/` と `/still` | 端末用の絵（[curl.md](curl.md)） |
+| `/api/videos` | トップページに出す新しい動画（[stage.md](stage.md#新しい動画)） |
 | `/api/health` | `{"ok":true}` |
-| Any other request that reaches the Worker, such as `/api/nope` or a `POST` to `/` | The 404 page, read through the `ASSETS` binding |
+| Worker に届いた、ほかのリクエスト（`/api/nope` や、`/` への `POST` など） | 404 のページ。`ASSETS` バインディングから読む |
 
-The answers of `/` and `/still` depend on `User-Agent` (`src/lib/server/user-agent.ts`) and `Accept-Language`, so they carry `Vary` with both.
+`/` と `/still` の返事は、`User-Agent`（`src/lib/server/user-agent.ts`）と `Accept-Language` で変わる。
+そのため、`Vary` にこの 2 つを付ける。
 
-### Security headers
+### セキュリティのヘッダー
 
-The rule for `/*` in `public/_headers` sets the security headers of the static files. It does not reach the Worker, so `src/lib/server/api.ts` adds the same values to every answer of its routes with Hono's `secureHeaders()`. `src/lib/server/api.test.ts` checks that both agree. The other headers that `secureHeaders()` sets, such as `Cross-Origin-Opener-Policy`, keep Hono's defaults.
+静的なファイルのヘッダーは、`public/_headers` の `/*` の規則で付ける。
+この規則は Worker の返事には効かないので、`src/lib/server/api.ts` が Hono の `secureHeaders()` で同じ値を付ける。
+2 つの値が揃っていることは、`src/lib/server/api.test.ts` が確かめる。
+`Cross-Origin-Opener-Policy` など、`secureHeaders()` が付けるほかのヘッダーは、Hono の既定値のままにしている。
 
-## Languages
+## 言語
 
-A page that exists in every language is in `src/pages/[lang]/` and is generated once for each locale in `src/i18n/locales.ts` (`/ja/`, `/en/`). Its texts come from `src/i18n/ui.ts`. The top page is the only one now, and its bar links to the other language.
+どの言語にもあるページは `src/pages/[lang]/` に置き、`src/i18n/locales.ts` の言語ごとに 1 つずつ作る（`/ja/`、`/en/`）。
+文言は `src/i18n/ui.ts` から取る。
+今あるのはトップページだけで、上のバーからもう一方の言語へ移れる。
 
-The blog is only in Japanese. It is under `/blog/`, without a language prefix.
+ブログは日本語だけである。
+言語の接頭辞を付けずに、`/blog/` の下に置く。
 
-Every page has a canonical link and hreflang alternates as absolute URLs (`src/i18n/paths.ts`). A page under `[lang]/` lists itself in each locale and `/` as `x-default`. A page without a prefix lists only itself, in Japanese.
+どのページにも、canonical と hreflang のリンクを絶対 URL で付ける（`src/i18n/paths.ts`）。
+`[lang]/` のページは、各言語の自分と、`x-default` の `/` を並べる。
+接頭辞の無いページは、日本語の自分だけを載せる。
 
-`astro build` warns that the project does not call Astro's `i18n()` handler. It is in `src/fetch.ts`, but it is never reached. That is on purpose, because it would answer 404 for the paths without a prefix.
+`astro build` は、Astro の `i18n()` を呼んでいないと警告する。
+`i18n()` は `src/fetch.ts` にあるが、そこまで処理が届かない。
+接頭辞の無いパスに 404 を返してしまうため、わざと届かないようにしている。
 
-## The blog
+## ブログ
 
-The posts are Markdown files in `src/content/blog/`. `bun run import:articles` writes them there from the private repository of the articles, and Git ignores them. [articles.md](articles.md) (in Japanese) says how they are written and published.
+記事は `src/content/blog/` の Markdown ファイルである。
+`bun run import:articles` が、記事の非公開リポジトリから取り込んで書く。Git は、このディレクトリを無視する。
+記事の書き方と公開のしかたは [articles.md](articles.md) にある。
 
-- **Tags.** There are only two, 技術 and 日記, and each has a page, `/blog/tags/tech/` and `/blog/tags/diary/`, also while it has no post.
-- **Series and topics.** A post can be a part of a series and have topics, which are free words shown as `#Minecraft`. `src/lib/blog/post-groups.ts` makes the pages `/blog/series/<slug>/` and `/blog/topics/<slug>/` from the posts and numbers the parts of a series by their dates.
-- **The list.** It shows only the newest part of each series. The rows of the others are in the HTML with `hidden`, because the search (`src/components/blog/PostSearch.astro`) works on the rows of the page and asks no server.
-- **The link to Nostr.** The head of a post has the link `nostr ↗` after the date and the reading time. It opens the article on njump (`nostrArticleUrl` in `src/lib/blog/nostr-address.ts`).
+- **種類**：技術と日記の 2 つだけで、`/blog/tags/tech/` と `/blog/tags/diary/` のページを持つ。記事が 1 つも無くてもページは作る
+- **シリーズとタグ**：記事はシリーズに入れられ、`#Minecraft` のような自由な言葉のタグも付けられる。`src/lib/blog/post-groups.ts` が、`/blog/series/<slug>/` と `/blog/topics/<slug>/` のページを記事から作り、シリーズの回の番号を日付の順に付ける
+- **一覧**：シリーズの記事は、いちばん新しい回だけを出す。ほかの回の行も、`hidden` を付けて HTML に入れておく。検索（`src/components/blog/PostSearch.astro`）が、サーバーに聞かずにページの中の行から探すためである
+- **Nostr へのリンク**：記事の頭の、日付と読む時間の後ろに `nostr ↗` を置く。njump で記事を開く（`src/lib/blog/nostr-address.ts` の `nostrArticleUrl`）
 
-`src/content/blog-dev/` holds posts for checking how the pages look. They are loaded only by `astro dev` and by a build with `LINA_DEV_PAGES=1` (see [css.md](css.md#samples)).
+`src/content/blog-dev/` は、見た目を確かめるための記事である。
+`astro dev` と、`LINA_DEV_PAGES=1` の build だけが読み込む（[css.md](css.md#見本のページ)）。
 
-## Markdown
+## Markdown の変換
 
-Sätteri renders the articles, with the plugins in `src/markdown/` (`markdown` in `astro.config.mjs`). [markdown.md](markdown.md) (in Japanese) says what an article can hold.
+記事は Sätteri が HTML に変える。
+プラグインは `src/markdown/` にあり、`astro.config.mjs` の `markdown` に並べている。
+本文に使える記法は [markdown.md](markdown.md) にある。
 
-| File | What it does |
+| ファイル | すること |
 | :-- | :-- |
-| `highlight.ts` | Highlights the code at build time, with role classes such as `hl-keyword` instead of inline styles. Astro's own Shiki is off |
-| `code-filename.ts` | Shows the file name that is written after the language of a code block |
-| `youtube.ts` | Turns a paragraph that holds only the URL of a YouTube video into a player that loads as the reader comes near it |
-| `article-images.ts` | Gives the photos that the import wrote their size, so that the text does not move when they arrive, and loads them as the reader comes near |
-| `external-links.ts` | Opens a link to another site in a new tab, with an arrow and a note for screen readers |
-| `table-align.ts` | Turns the alignment of a table column from a `style` attribute, which the Content Security Policy blocks, into a class |
-| `a11y.ts` | Names the checkboxes of a task list, and wraps every table so that it can be scrolled with the keyboard |
+| `highlight.ts` | コードの色分けを build のときに済ませる。インラインの style ではなく、`hl-keyword` のような役割のクラスを付ける。Astro の Shiki は使わない |
+| `code-filename.ts` | コードブロックの言語の後ろに書いたファイル名を出す |
+| `youtube.ts` | YouTube の動画の URL だけの段落を、近づいてから読み込むプレーヤーに替える |
+| `article-images.ts` | 取り込んだ写真に大きさを付け、届いたときに文章が動かないようにする。写真は、近づいてから読み込む |
+| `external-links.ts` | ほかのサイトへのリンクを新しいタブで開き、矢印と、読み上げ用の注記を付ける |
+| `table-align.ts` | 表の列の揃えを、`style` 属性からクラスに替える。`style` 属性は Content Security Policy が止める |
+| `a11y.ts` | タスクリストのチェックボックスに名前を付け、表をキーボードでもスクロールできる枠で包む |
 
-`src/markdown/sample.md` is an article with every supported syntax. The dev page `/dev/markdown/` shows it.
+`src/markdown/sample.md` は、使える記法を全部入れた見本の記事である。
+開発用のページ `/dev/markdown/` で見られる。
 
-## Files for machines
+## 機械が読むファイル
 
-The build writes them, like the pages.
+どれも、ページと同じように build のときに書く。
 
-| URL | Made by | Holds |
+| URL | 作るもの | 中身 |
 | :-- | :-- | :-- |
-| `/rss.xml` | `src/lib/blog/blog-rss.ts` | The posts |
-| `/llms.txt` | `src/lib/llms.ts` | What the site is, for language models |
-| `/text/ja.txt`, `/text/en.txt` | `src/lib/text-site.ts` | The site as text of 80 columns: the profile, the five latest posts, the links and how to get in touch. It is what command-line clients get when the card cannot be read |
-| `/sitemap-index.xml` | `@astrojs/sitemap` | The pages of the blog, and the top pages with the same page in the other language and `/` as `x-default`. `src/lib/sitemap.ts` leaves out the dev pages and every URL that does not end with `/` |
-| `/robots.txt` | `src/pages/robots.txt.ts` | Allows every crawler, those of AI included, and names the sitemap. Cloudflare can change it (see [deployment.md](deployment.md#settings-of-cloudflare)) |
+| `/rss.xml` | `src/lib/blog/blog-rss.ts` | 記事 |
+| `/llms.txt` | `src/lib/llms.ts` | 言語モデルに向けた、サイトの説明 |
+| `/text/ja.txt`、`/text/en.txt` | `src/lib/text-site.ts` | 80 桁のテキストにしたサイト。プロフィール、新しい記事 5 本、リンク、連絡先を載せる。端末用の絵を読めなかったときは、これを返す |
+| `/sitemap-index.xml` | `@astrojs/sitemap` | ブログのページと、トップページ。トップページには、もう一方の言語と、`x-default` の `/` を添える。開発用のページと、`/` で終わらない URL は `src/lib/sitemap.ts` が外す |
+| `/robots.txt` | `src/pages/robots.txt.ts` | AI のものも含めて、クローラーを全部許し、sitemap の場所を示す。Cloudflare が中身を変えることがある（[deployment.md](deployment.md#cloudflare-の設定)） |
 
-The email address and the profile links are in `src/lib/profile-links.ts`. Only the commands `github` and `zenn` of the prompt on the top page have their addresses in `src/stage/lines.ts`.
+メールアドレスとプロフィールへのリンクは、`src/lib/profile-links.ts` に置く。
+例外は、トップページのプロンプトの `github` と `zenn` で、行き先を `src/stage/lines.ts` に書いている。
 
-## Images
+## 画像
 
-- **The photos of the articles** are in `/img/<hash>.webp`. `scripts/import/` writes them to `public/img/` before the build. The hash is that of the image as the author put it in the article, so the URL stays when the conversion changes. Nostr and Zenn show the same URLs.
-- **The OGP images of the posts** are in `/og/blog/<slug>.png`. `src/lib/og/og-image.ts` draws them with Satori and sharp, to look like the head of the page of the post. sharp cannot be loaded in workerd, where the pages are prerendered, so `src/pages/og/images.json.ts` only lists the images, and `ogImages()` in `astro.config.mjs` draws them in Node when the build is done and deletes the list. `astro dev` does not draw them.
-- **The OGP images of the other pages** are `ogp-ja.jpg` and `ogp-en.jpg` in `public/stage/`, pictures of the stage.
-- **The favicons** in `public/favicon/` and the face mark in `src/assets/icon/` are files of the brand kit, kept as they are.
-- **The picture of the sample article**, `src/assets/lgtm-fullbody.webp`, is cut from v2.1, a set of transparent PNGs that is too large to commit (`~/Pictures/v2.1.zip`). To make it again, unzip the set into a new directory and run `bun run import:avatars <directory>/v2.1`.
+- **記事の写真**：`/img/<hash>.webp` に出す。build の前に、`scripts/import/` が `public/img/` に書く。ハッシュは、作者が記事に入れた元の画像から取るので、変換のしかたを変えても URL は変わらない。Nostr と Zenn も同じ URL を使う
+- **記事の OGP 画像**：`/og/blog/<slug>.png` に出す。`src/lib/og/og-image.ts` が、記事のページの頭に似せて、Satori と sharp で描く。ページは workerd の中で作るが、workerd は sharp を読み込めない。そこで、`src/pages/og/images.json.ts` は描く画像の一覧だけを書き、build の終わりに `astro.config.mjs` の `ogImages()` が Node で描いて、一覧を消す。`astro dev` では描かない
+- **ほかのページの OGP 画像**：`public/stage/` の `ogp-ja.jpg` と `ogp-en.jpg` で、舞台を写したものである
+- **favicon と顔のマーク**：`public/favicon/` と `src/assets/icon/` にある。ブランドキットのファイルを、手を加えずに置いている
+- **見本の記事の絵**：`src/assets/lgtm-fullbody.webp` は、背景の透けた PNG の一式（v2.1）から切り出した。一式は大きすぎてコミットできないので、手元の `~/Pictures/v2.1.zip` にある。作り直すときは、新しいディレクトリに展開して `bun run import:avatars <directory>/v2.1` を実行する
 
-## Caching
+## キャッシュ
 
-| Path | `Cache-Control` | Set by |
+| パス | `Cache-Control` | 決めるもの |
 | :-- | :-- | :-- |
-| `/_astro/*`, the files with a hash in their name | `public, max-age=31536000, immutable` | The Cloudflare adapter |
-| `/stage/films/*`, `/stage/rigs/*`, `/stage/type.bin`, `/img/*` | `public, max-age=604800, stale-while-revalidate=31536000` | `public/_headers` |
-| Every other file, such as the pages | `public, max-age=0, must-revalidate` | The default of Workers Static Assets, with an `ETag` |
+| `/_astro/*`（名前にハッシュの入ったファイル） | `public, max-age=31536000, immutable` | Cloudflare のアダプター |
+| `/stage/films/*`、`/stage/rigs/*`、`/stage/type.bin`、`/img/*` | `public, max-age=604800, stale-while-revalidate=31536000` | `public/_headers` |
+| ページなど、ほかのファイル | `public, max-age=0, must-revalidate` | Workers Static Assets の既定値。`ETag` も付く |
 
-The Worker sets the header of its own answers (`src/lib/server/api.ts`).
+Worker の返事のヘッダーは、Worker が自分で決める（`src/lib/server/api.ts`）。
 
-A page is asked for again on every visit, so a deploy shows at once and a page never names a hashed file that is gone.
+ページは、開くたびに新しいかどうかを確かめる。
+そのため、デプロイはすぐに反映され、消えたファイルの名前がページに残ることもない。
 
-`public/_headers` must not set `Cache-Control` on `/*`. The adapter would then leave out its rule for `/_astro/*`. A test in `src/lib/server/api.test.ts` fails when it does.
+`public/_headers` の `/*` に `Cache-Control` を書いてはいけない。
+書くと、アダプターが `/_astro/*` の規則を付けなくなる。
+書いてしまったときは、`src/lib/server/api.test.ts` のテストが落ちる。
 
-The films and pictures of the stage keep their names when they change, so their URLs carry a version, such as `/stage/films/hero_about.bin?1a2b3c4d` (`stageAsset` in `src/stage/assets.ts`). It is the start of a hash of all `.bin` files in `public/stage/` (`stageFilesVersion()` in `astro.config.mjs`). They are not `immutable`, because a visitor who comes while a deploy is spreading can get the old file, or a 404, at the new URL.
+舞台の映像と絵は、中身が変わっても名前が変わらない。
+そこで、`/stage/films/hero_about.bin?1a2b3c4d` のように、URL に版を付ける（`src/stage/assets.ts` の `stageAsset`）。
+版は、`public/stage/` の `.bin` ファイル全部から取ったハッシュの先頭である（`astro.config.mjs` の `stageFilesVersion()`）。
+`immutable` は付けない。
+デプロイが行き渡る途中に来た人は、新しい URL で古いファイルや 404 を受け取ることがあり、それが残り続けてしまうためである。
 
 ## Content Security Policy
 
-`security.csp` in `astro.config.mjs` makes `astro build` write the policy of each page into a `<meta>` in its `<head>`. Astro fills in the hashes of the scripts and styles that it bundles, and `font-src 'self'`. The config adds the rest:
+`astro.config.mjs` の `security.csp` を見て、`astro build` がページごとの方針を `<head>` の `<meta>` に書く。
+Astro が、自分でまとめたスクリプトとスタイルのハッシュと、`font-src 'self'` を入れる。
+残りは設定で足している。
 
-| Directive | Added value | For |
+| ディレクティブ | 足した値 | 使うもの |
 | :-- | :-- | :-- |
-| `img-src` | `'self' https://ikili.pro https://i.ytimg.com` | The photos of the articles and the thumbnails of YouTube |
-| `frame-src` | `https://www.youtube-nocookie.com` | The videos in the articles |
-| `script-src` | The hash of `stageBootScript()` (`src/stage/boot.ts`) | The script that starts the top page. Astro does not hash an `is:inline` script. It runs before the `<meta>`, so the hash matters only if the policy becomes a header |
+| `img-src` | `'self' https://ikili.pro https://i.ytimg.com` | 記事の写真と、YouTube のサムネイル |
+| `frame-src` | `https://www.youtube-nocookie.com` | 記事の中の動画 |
+| `script-src` | `stageBootScript()`（`src/stage/boot.ts`）のハッシュ | トップページを始めるスクリプト。`is:inline` のスクリプトのハッシュは、Astro が入れない。今は `<meta>` より前で動くので、このハッシュが効くのは、方針をヘッダーに移したときである |
 
-- **No element can have a `style` attribute.** The policy allows none, so values are passed with classes. `src/styles/style-attributes.test.ts` fails on a `style` attribute and on `define:vars`, which Astro renders as one.
-- `frame-ancestors` has no effect in a `<meta>`, so it is in the header `Content-Security-Policy` (see [Security headers](#security-headers)), which holds nothing else.
+- **`style` 属性は、どの要素にも書けない。** 方針が許していないので、値はクラスで渡す。`style` 属性と、`style` 属性として出力される `define:vars` があると、`src/styles/style-attributes.test.ts` が落ちる
+- `frame-ancestors` は `<meta>` では効かないので、`Content-Security-Policy` ヘッダーで送る（[セキュリティのヘッダー](#セキュリティのヘッダー)）。このヘッダーに、ほかの方針は入れない
 
-To check the policy, run `bun run preview:worker` and open the pages. The console of the browser lists what was blocked.
+方針を確かめるときは、`bun run preview:worker` を実行してページを開く。
+止められたものは、ブラウザーのコンソールに出る。

@@ -1,74 +1,103 @@
-# The stage
+# 舞台
 
-The top page (`/ja/`, `/en/`) is a stage that fills the window. Tsukusu Lina stands on it, Tsukusu Mia in `#mia`, and both of them in `#contact`. Each section (`#hero`, `#about`, `#blog`, `#watch`, `#mia` and `#contact`) has a pose of its own, and the camera moves from one to the next.
+トップページ（`/ja/`、`/en/`）は、窓いっぱいの舞台である。
+舞台には 6 つの場面（`#hero`、`#about`、`#blog`、`#watch`、`#mia`、`#contact`）があり、場面ごとに決まった姿勢がある。
+`#mia` には創好ミアが、`#contact` には 2 人が、ほかの場面には創好リナが立つ。
+場面を移ると、カメラも次の場面まで動く。
 
-The people are not 3D models in the browser. They are pictures made beforehand, which the script fetches from `public/stage/` and puts into a set that it draws with WebGL2, without a library.
+ブラウザーの中に、人物の 3D モデルは無い。
+前もって描いた絵を `public/stage/` から読み込み、WebGL2 で描いた背景に重ねている。
+描画のライブラリは使っていない。
 
-## Where things are
+## ファイルの場所
 
-| Path | Holds |
+| パス | 中身 |
 | :-- | :-- |
-| `src/components/home/` | The HTML: the bar, the six sections, the canvas, the controls and Mia's window |
-| `src/layouts/StageLayout.astro` | The layout of the page |
-| `src/i18n/ui.ts` | The texts |
-| `src/stage/lines-ja.ts`, `src/stage/lines-en.ts` | What Lina and Mia say |
-| `src/stage/boot.ts` | The inline script in the `<head>`. It chooses the versions of the files and asks for the first ones |
-| `src/stage/index.ts` | The script of the page, which starts everything else |
-| `src/stage/director.ts` | Which film or picture is shown when, also while the reader keeps scrolling |
-| `src/stage/blend.ts` | What is between two views: the cameras, the looks and the lettering |
-| `src/stage/shots.ts` | The pose and the framing of each section |
-| `src/stage/life.ts` | How the people breathe, blink, look around and move their lips |
-| `src/stage/gl/` | The drawing: the set, the films, the layered pictures, the shadow and the lettering |
-| `src/stage/ui/` | What the reader operates: the sections, the person, Mia's window, the prompt after the logo and the list of videos |
-| `src/stage/stage.css`, `src/stage/css/` | The CSS (see [CSS](#css)) |
+| `src/components/home/` | HTML。バー、6 つの場面、canvas、操作のボタン、ミアの窓 |
+| `src/layouts/StageLayout.astro` | ページのレイアウト |
+| `src/i18n/ui.ts` | 文言 |
+| `src/stage/lines-ja.ts`、`src/stage/lines-en.ts` | リナとミアのセリフ |
+| `src/stage/boot.ts` | `<head>` に入れるスクリプト。読み込むファイルの細かさを選び、最初の数個を取りに行く |
+| `src/stage/index.ts` | ページのスクリプトの入口。ほかのものを全部始める |
+| `src/stage/director.ts` | どの映像と絵をいつ出すか。読む人がスクロールを続けている間も決める |
+| `src/stage/blend.ts` | 2 つの見え方の間の計算。カメラ、色合い、壁の文字をつなぐ |
+| `src/stage/shots.ts` | 場面ごとの姿勢と構図 |
+| `src/stage/life.ts` | 人物の呼吸、まばたき、視線、口の動き |
+| `src/stage/gl/` | 描画。背景、映像、重ねた絵、影、壁の文字 |
+| `src/stage/ui/` | 読む人が触るもの。場面、人物、ミアの窓、ロゴの後ろのプロンプト、動画の一覧 |
+| `src/stage/stage.css`、`src/stage/css/` | CSS（[CSS](#css)） |
 
-## The pictures
+## 絵と映像
 
-| Path in `public/stage/` | Holds |
+| `public/stage/` のパス | 中身 |
 | :-- | :-- |
-| `films/` | Films, with the opacity beside the color: the opening, the way from one section to the next, such as `hero_about.bin`, and one lap around the person in each section, such as `turn_hero.bin` |
-| `rigs/` | Layered pictures of the person in each section, and of Mia in her window. The layers bend, so that the person breathes, blinks and looks around while the section is open |
-| `type.bin` | The outlines of the lettering on the walls. `src/stage/gl/type-index.json` says where each one is in it, so the two change together |
+| `films/` | 映像。色の横に、透け具合も入っている。幕開け、場面から次の場面への移動（`hero_about.bin` など）、場面ごとに人物を 1 周するもの（`turn_hero.bin` など）がある |
+| `rigs/` | 場面ごとの人物と、窓の中のミアの、重ねた絵。1 枚ずつ曲げて、場面が出ている間の呼吸、まばたき、視線の動きを作る |
+| `type.bin` | 壁の文字の輪郭。どこに何があるかは `src/stage/gl/type-index.json` に書いてあるので、2 つを一緒に替える |
 
-`@2` and `@3` in a name are finer versions of the same file. `src/stage/boot.ts` chooses between them by the screen, the machine and the connection.
+名前に `@2` と `@3` の付いたものは、同じ絵の細かい版である。
+画面、機械、回線に合わせて、`src/stage/boot.ts` が選ぶ。
 
-**These files are not edited here.** They are made with a private tool outside this repository, like the still pictures in `src/stage/stills/` and the font in `src/stage/fonts/`. To change one, replace it with a new output of that tool. The 3D models are not in this repository, and they must never be added to it.
+**これらのファイルは、ここでは直さない。**
+`src/stage/stills/` の静止画や `src/stage/fonts/` の書体と同じく、このリポジトリの外にある、公開していない道具で作っている。
+変えるときは、その道具で作り直したものに置き換える。
+3D モデルはこのリポジトリに無く、入れてはいけない。
 
-## Without the stage
+## 舞台が動かないとき
 
-The still pictures stand in for the stage in a browser without WebGL2, without JavaScript, and on a machine that would render it in software. They are also shown when the stage has not started after 1.5 seconds, until it has. The text is the same in every case.
+WebGL2 か JavaScript の使えないブラウザーと、WebGL をソフトウェアで描くことになる機械では、舞台の代わりに静止画を出す。
+1.5 秒たっても舞台が始まらないときも、始まるまで静止画を出す。
+どの場合も、文章は同じである。
 
 ## CSS
 
-`src/stage/stage.css` puts the files of `src/stage/css/` together. **Their order matters:** the rules for other screens and for the settings of the reader come after the ones that they change. The colors of the CSS come from `src/styles/tokens.css`, as on every page. Those that WebGL draws are written in `src/stage/gl/stage.ts` and `src/stage/shots.ts`, and no test compares them.
+`src/stage/stage.css` が、`src/stage/css/` のファイルを順に読み込む。
+**この順番には意味がある。** ほかの大きさの画面と、読む人の設定のための規則は、それが書き換える規則より後に置く。
 
-The stage sizes everything in `rem` and `em` and has its breakpoints in `em`, so that the page follows the text size that the reader has set. It stops its movement in its own way, under `prefers-reduced-motion: reduce` and with a button on the page.
+CSS の色は、ほかのページと同じく `src/styles/tokens.css` から取る。
+WebGL で描くものの色は `src/stage/gl/stage.ts` と `src/stage/shots.ts` に書いてあり、トークンと揃っているかを確かめるテストは無い。
 
-The tests of the breakpoints, the page width, `--header-h` and `--ease-out`, and `transition: none` therefore leave out `src/stage/` (`src/test/stage.ts`). The other tests of the CSS cover it.
+舞台では、大きさを `rem` と `em` で、ブレークポイントを `em` で書く。
+読む人が決めた文字の大きさに、ページ全体を合わせるためである。
+動きは、`prefers-reduced-motion: reduce` のときと、ページのボタンを押したときに、舞台の側のやり方で止める。
 
-## Fonts
+そのため、ブレークポイント、ページの幅、`--header-h` と `--ease-out`、`transition: none` のテストは、`src/stage/` を調べない（`src/test/stage.ts`）。
+CSS のほかのテストは、舞台も調べる。
 
-**`--font-stage`** is one file for each weight, with only the characters that the page can show. The `@font-face` rules of the whole font would be 270KB in every page, too much for a page that has to be on screen before its films. `stageGlyphs()` in `src/stage/glyphs.ts` collects the characters for the build: the texts of the page, what Lina and Mia say, the titles of the videos, and the titles and descriptions of the newest posts. A character that is missing there is drawn with a font of the reader's system, so **a new kind of text on the page has to be added to it**.
+## 書体
 
-**`src/stage/fonts/stage-title.woff2`** is for the large headings: Zen Kaku Gothic New 900 with less space around kana and punctuation, and only the characters of the headings. Any other character in a heading is drawn with `--font-stage`. Its `@font-face` rule is in `src/stage/css/base.css`.
+**`--font-stage`** は、太さごとに 1 つのファイルで、ページに出る字だけが入っている。
+書体を丸ごと使うと、`@font-face` だけで 270KB がページに入る。映像より先に画面に出したいページには重すぎる。
+入れる字は、build のときに `src/stage/glyphs.ts` の `stageGlyphs()` が集める。
+ページの文言、リナとミアのセリフ、動画の題、新しい記事の題と説明である。
+無い字は端末の書体で描かれるので、**ページに新しい種類の文を足すときは、ここにも足す**。
 
-## Newest videos
+**`src/stage/fonts/stage-title.woff2`** は、大きな見出しの書体である。
+Zen Kaku Gothic New の 900 で、かなと約物の周りを詰めてあり、見出しの字だけが入っている。
+無い字は `--font-stage` で描かれる。
+`@font-face` は `src/stage/css/base.css` にある。
 
-The page shows the four newest videos of the channel. They are in it twice over:
+## 新しい動画
 
-1. `astro build` reads the RSS feed of YouTube and writes the videos into the page. When the feed cannot be read, it writes the ones chosen by hand in `src/lib/youtube/featured-videos.ts`.
-2. When the page is opened, it asks `GET /api/videos` and replaces them with those that the channel has now (`src/stage/ui/tv.ts`), so a new video needs no deploy. The page cannot read the feed itself, because YouTube does not allow the pages of other sites to.
+ページには、チャンネルの新しい動画を 4 本出す。
+動画は 2 回に分けて入れる。
 
-| Status | Body | When |
+1. `astro build` が、YouTube の RSS フィードを読んで、動画をページに書く。読めないときは、`src/lib/youtube/featured-videos.ts` にある、手で選んだ動画を書く
+2. ページを開いたときに `GET /api/videos` を呼び、今の動画に差し替える（`src/stage/ui/tv.ts`）。新しい動画を出すたびにデプロイしなくて済む。YouTube がほかのサイトのページから読むことを許していないので、ページが直接フィードを読むことはできない
+
+| 状態 | 本文 | どんなとき |
 | :-- | :-- | :-- |
-| 200 | `{"videos":[…],"large":true,"fonts":[…]}` | The videos (`NewestVideos` in `src/lib/youtube/newest-videos.ts`) |
-| 503 | `{"ok":false,"error":"unavailable"}` | The feed could not be read. The page keeps the videos of the build |
+| 200 | `{"videos":[…],"large":true,"fonts":[…]}` | 動画を返す（`src/lib/youtube/newest-videos.ts` の `NewestVideos`） |
+| 503 | `{"ok":false,"error":"unavailable"}` | フィードを読めなかった。ページは、build のときの動画をそのまま出す |
 
-Each data center of Cloudflare keeps the answer for five minutes and a browser for one. The feed also lists Shorts. `fonts` holds the characters of the titles that `--font-stage` does not have, for each weight, as a small font from Google Fonts.
+返事は、Cloudflare のデータセンターごとに 5 分、ブラウザーに 1 分ためる。
+フィードには、ショート動画も入っている。
+`fonts` は、動画の題のうち `--font-stage` に無い字を、太さごとに Google Fonts から取った小さな書体である。
 
-Workers Caching (`cache` in `cloudflare.config.ts`) is not used for this. It would also bill the requests for static files, which are free without it.
+Workers Caching（`cloudflare.config.ts` の `cache`）は使わない。
+使うと、今は無料の、静的なファイルへのリクエストにも課金されるためである。
 
-## Tests
+## テスト
 
-- `src/stage/director.test.ts` runs the director in Node with a stand-in for the browser (`src/test/fake-browser.ts`) and the real files of `public/stage/`. It fails when the director would freeze the page or stop in the wrong section.
-- `src/stage/contracts.test.ts` checks the names that the components, the scripts and the inline script share only in writing, such as the ids of the sections.
+- `src/stage/director.test.ts` は、ブラウザーの代わり（`src/test/fake-browser.ts`）と、`public/stage/` の本物のファイルを使って、`director.ts` を Node で動かす。画面が固まるときと、違う場面で止まるときに落ちる
+- `src/stage/contracts.test.ts` は、場面の id のように、部品とスクリプトが文字で書いて揃えているだけの名前を確かめる

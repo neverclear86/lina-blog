@@ -1,49 +1,63 @@
-# The writing page
+# 書く画面
 
-https://write.ikili.pro is the page that articles are written with, on the phone and on the PC. It is in `workers/write/`.
+https://write.ikili.pro は、スマートフォンと PC で記事を書くための画面である。
+コードは `workers/write/` にある。
 
-It has no code on a server. The browser keeps the articles in IndexedDB and exchanges them with the private repository through the API of GitHub, with a fine-grained token that is pasted into the page once per device. It is on an origin of its own so that nothing on ikili.pro can read the token.
+サーバーで動くコードは無い。
+記事はブラウザーの IndexedDB に置き、GitHub の API を通して、記事の非公開リポジトリとやり取りする。
+このとき使う fine-grained トークンは、端末ごとに 1 回、画面に貼る。
+ikili.pro のページからトークンを読めないように、別のオリジンに置いている。
 
-What a published article is, and the tokens, are in [articles.md](articles.md) (in Japanese).
+記事の決まりとトークンの作り方は [articles.md](articles.md) にある。
 
-## How it behaves
+## ふるまい
 
-- **Without a network** it opens and saves, and it syncs when the network is back. A service worker keeps its files.
-- **Drafts are committed by themselves**, with `[skip ci]`. A published article is committed only by its buttons, which start the workflow.
-- **Two devices may edit the same article.** The fields and lines are merged, and a clash makes a copy.
-- **The text is always the Markdown itself.** Its marks are hidden until the cursor comes to them (`src/editor/looks.ts`), and nothing in the text is drawn as HTML.
-- **An open page is not replaced by a new version.** Before a button takes effect, the page compares its version with `/version.json` and loads the newest one, because it has to check an article with the same code as `scripts/import/`.
+- **ネットワークが無くても、開いて保存できる。** つながったときに同期する。画面のファイルは service worker がためておく
+- **下書きは、自動でコミットする。** コミットには `[skip ci]` を付ける。公開した記事をコミットするのはボタンを押したときだけで、そのコミットが公開のワークフローを起動する
+- **2 台の端末で同じ記事を直してもよい。** 項目ごと、行ごとに合わせる。ぶつかったときは写しを作る
+- **本文は、いつも Markdown そのものである。** 記号は、カーソルが来るまで隠す（`src/editor/looks.ts`）。本文を HTML として描くことはない
+- **開いている画面を、勝手に新しい版に替えない。** ボタンが効く前に、画面の版を `/version.json` と比べ、古ければ新しい版を読み込む。記事の検査を、`scripts/import/` と同じコードで行うためである
 
-## Where things are
+## ファイルの場所
 
-The paths are under `workers/write/`.
+パスは `workers/write/` の下のものである。
 
-| Path | Holds |
+| パス | 中身 |
 | :-- | :-- |
-| `src/desk.ts` | Connects `src/ui/` to `src/sync/` |
-| `src/sync/` | The rules: the articles on the device, their sync with GitHub, and the publish buttons |
-| `src/ui/` | The list, the article, its settings and the dialogs |
-| `src/editor/` | The CodeMirror editor. `src/editor/markdown.ts` loads only the Markdown of CodeMirror, because its HTML, CSS and JavaScript parsers were a fifth of the page |
-| `src/photo/` | Shrinks a photo and drops its EXIF before it is added. An animated one stays as it is |
-| `src/shell/` | The service worker, the version of the page, and the photos that Android shares with it |
-| `build/` | The Vite plugin that gives a build its version and tells the service worker which files to keep |
+| `src/desk.ts` | `src/ui/` と `src/sync/` をつなぐ |
+| `src/sync/` | 決まりごと。端末の中の記事、GitHub との同期、公開のボタン |
+| `src/ui/` | 一覧、記事、記事の設定、ダイアログ |
+| `src/editor/` | CodeMirror のエディター。HTML、CSS、JavaScript の構文解析は画面の大きさの 5 分の 1 を占めていたので、`src/editor/markdown.ts` で Markdown のものだけを読み込む |
+| `src/photo/` | 入れる前の写真を縮め、EXIF を消す。動く画像は、そのまま入れる |
+| `src/shell/` | service worker、画面の版、Android の共有から渡された写真 |
+| `build/` | Vite のプラグイン。build に版を付け、ためておくファイルを service worker に教える |
 
-The functions of `src/sync/` know nothing of the DOM. They get GitHub, the storage, the screen and the clock from outside (`src/sync/ports.ts`), so that the tests can run them with stand-ins.
+`src/sync/` の関数は、DOM を知らない。
+GitHub、保存場所、画面、時計を外から受け取るので（`src/sync/ports.ts`）、テストでは代わりのものを渡して動かせる。
 
-## Trying it
+## 試し方
 
-`bun run dev:write` starts it at `localhost:8788`. It asks for a token there too. Use one for a repository that you can throw away, never for the repository of the articles. **The page suggests that one** (`src/key.ts`), so open 「別のリポジトリにつなぐ」 in the dialog and write the name of yours.
+`bun run dev:write` で、`localhost:8788` に立つ。
+ここでもトークンを聞かれる。
+消えてもよいリポジトリのトークンを使い、記事のリポジトリのものは使わない。
 
-## The random test of the sync
+**接続先には、はじめから記事のリポジトリが入っている**（`src/key.ts`）。
+ダイアログの「別のリポジトリにつなぐ」を開いて、試験用のリポジトリの名前に書き換える。
 
-`src/sync/random.test.ts` runs the real code with stand-ins (`src/sync/fake-world.ts`): devices with several pages, a clone that pushes, requests that fail or arrive late, and pages that die at any step. It checks that no text is lost, and that nothing is published or withdrawn without the button.
+## 同期の無作為のテスト
 
-`bun run test` tells only a few stories. After a change to the sync, tell many, with other seeds:
+`src/sync/random.test.ts` は、本物のコードを、代わりの環境（`src/sync/fake-world.ts`）の中で動かす。
+何枚も画面を開いた端末、push してくる clone、失敗したり遅れたりする通信、途中で落ちる画面を、無作為に組み合わせる。
+文章が 1 つも消えないことと、ボタンを押さずに公開や取り下げが起きないことを確かめる。
+
+`bun run test` で試すのは、少しの組み合わせだけである。
+同期を変えたら、種を変えてたくさん試す。
 
 ```sh
 SYNC_SEED=1000000 SYNC_RUNS=5000 bunx vitest run workers/write/src/sync/random.test.ts
 ```
 
-A story that fails is printed with its seed. `SYNC_SEED=<seed> SYNC_RUNS=1` tells it again.
+失敗した組み合わせは、種と一緒に表示される。
+`SYNC_SEED=<seed> SYNC_RUNS=1` で、同じ組み合わせをもう一度試せる。
 
-A new rule of the sync needs a check in this test too.
+同期の決まりを増やしたら、その決まりの確かめも、このテストに足す。

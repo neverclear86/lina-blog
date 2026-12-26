@@ -1,63 +1,90 @@
-# Tests and checks
+# テストと検査
 
-| Command | Checks | In CI |
+| コマンド | 確かめること | CI |
 | :-- | :-- | :-- |
-| `bunx biome ci` | Formatting, lint and the order of imports | Yes |
-| `bun run typecheck` | The types of `.ts` and `.astro` files | Yes |
-| `bun run test` | The unit tests | Yes |
-| `bun run build`, `bun run build:write` | That the site and the writing page can be built | Yes |
-| `bun run lighthouse` | The Lighthouse scores of four pages | Yes |
-| `bun run a11y` | Accessibility, in a browser | No |
-| `node scripts/audit/reduced-motion.mjs --root . --port 4612` | What still moves under `prefers-reduced-motion: reduce` | No |
-| `node scripts/audit/external-links.mjs` | The links that leave the site | No |
+| `bunx biome ci` | 整形、lint、import の順番 | 動く |
+| `bun run typecheck` | `.ts` と `.astro` の型 | 動く |
+| `bun run test` | 単体テスト | 動く |
+| `bun run build`、`bun run build:write` | サイトと書く画面を build できること | 動く |
+| `bun run lighthouse` | 4 つのページの Lighthouse の点数 | 動く |
+| `bun run a11y` | アクセシビリティ（ブラウザーで調べる） | 動かない |
+| `node scripts/audit/reduced-motion.mjs --root . --port 4612` | `prefers-reduced-motion: reduce` でも動いてしまうもの | 動かない |
+| `node scripts/audit/external-links.mjs` | ほかのサイトへのリンク | 動かない |
 
-Run the first four rows before opening a pull request. They are what `.github/workflows/ci.yml` runs.
+PR を作る前に、上の 4 行を通す。
+`.github/workflows/ci.yml` が動かすものと同じである。
 
-## Unit tests
+## 単体テスト
 
-A test is beside the code that it tests, as `<name>.test.ts`. The routes of the Worker are tested with `app.request()` and the Markdown plugins with Sätteri's `markdownToHtml()`. How a page looks is checked by eye, on the dev pages (see [css.md](css.md#samples)).
+テストは、確かめるコードの隣に `<name>.test.ts` の名前で置く。
+Worker の経路は `app.request()` で、Markdown のプラグインは Sätteri の `markdownToHtml()` で試す。
+ページの見た目は、開発用のページを目で見て確かめる（[css.md](css.md#見本のページ)）。
 
-Some parts have tests of their own kind:
+次のものには、専用のテストがある。
 
-- the stage: [stage.md](stage.md#tests)
-- the sync of the writing page: [writing-page.md](writing-page.md#the-random-test-of-the-sync)
-- the documents: `src/test/docs.test.ts` fails when `README.md`, `AGENTS.md` or a file of `docs/` names a path such as `src/…` that does not exist, or links to a document or a heading that does not, and `src/test/structure.test.ts` when the tree in [development.md](development.md#project-structure) differs from the directories
+- 舞台：[stage.md](stage.md#テスト)
+- 書く画面の同期：[writing-page.md](writing-page.md#同期の無作為のテスト)
+- 文書：`src/test/docs.test.ts` は、`README.md`、`AGENTS.md`、`docs/` に書いた `src/…` のようなパスが無いときと、リンク先の文書や見出しが無いときに落ちる。`src/test/structure.test.ts` は、[development.md](development.md#ディレクトリの構成) の木が実際のディレクトリと違うときに落ちる
 
-### The tests of the CSS
+### CSS のテスト
 
-`src/test/css-source.ts` reads the CSS of a `.css` file or of the `<style>` of an `.astro` file as rules with their conditions, so that a test can ask which rules set a property instead of matching the text.
+`src/test/css-source.ts` が、`.css` ファイルと `.astro` の `<style>` を、条件の付いた規則として読む。
+文字列を探すのではなく、「どの規則がこのプロパティを決めているか」を調べられる。
 
-| Test in `src/styles/` | Fails when |
+| `src/styles/` のテスト | 落ちるとき |
 | :-- | :-- |
-| `tokens.test.ts` | A pair of colors used for text is under 4.5:1 (WCAG AA), or a line or mark that carries a meaning is under 3:1 |
-| `hardcoded-colors.test.ts` | A color is written outside `tokens.css` |
-| `token-references.test.ts` | A `var(--name)` without a fallback reads a custom property that nothing defines. A browser does not report that |
-| `breakpoints.test.ts` | A `min-width` or `max-width` is not one of the table in [css.md](css.md#breakpoints) |
-| `reduced-motion.test.ts` | A `transition` is not turned off under `prefers-reduced-motion: reduce` |
-| `page-width.test.ts`, `header-ease-variables.test.ts` | The width of the content, the height of the header or the easing is written again outside `global.css` |
-| `style-attributes.test.ts` | An `.astro` file has a `style` attribute or `define:vars` |
+| `tokens.test.ts` | 文字に使う色の組が 4.5:1（WCAG AA）を、意味を持つ線や印の色が 3:1 を下回る |
+| `hardcoded-colors.test.ts` | `tokens.css` の外に色を書いた |
+| `token-references.test.ts` | 代わりの値の無い `var(--name)` が、定義の無い変数を読んでいる。ブラウザーは、これを知らせない |
+| `breakpoints.test.ts` | `min-width` か `max-width` が、[css.md](css.md#ブレークポイント) の表に無い |
+| `reduced-motion.test.ts` | `prefers-reduced-motion: reduce` で止めていない `transition` がある |
+| `page-width.test.ts`、`header-ease-variables.test.ts` | 中身の幅、ヘッダーの高さ、動きの緩急の値を、`global.css` の外に書き直した |
+| `style-attributes.test.ts` | `.astro` に `style` 属性か `define:vars` がある |
 
-## Checks in a browser
+## ブラウザーでの検査
 
-They open the build in Playwright's Chromium (`bunx playwright install chromium` if it is not installed yet). Build first, with `LINA_DEV_PAGES=1` to include the sample posts and the dev pages.
+build したページを、Playwright の Chromium で開いて調べる。
+Chromium が無ければ、`bunx playwright install chromium` で入れる。
+先に build しておく。`LINA_DEV_PAGES=1` を付けると、見本の記事と開発用のページも調べられる。
 
-**`bun run a11y`** opens every page at 1440px and 390px. It fails on an axe result with `serious` or `critical` impact and on any `color-contrast` result. Axe cannot decide the contrast of some text, for example over a gradient or an image, so `scripts/a11y/run.ts` measures that text on a screenshot with the glyphs hidden. It fails under 4.5:1, or 3:1 for large text. Pass paths or `--widths` to narrow it. The pages are opened without their Content Security Policy, which would block the style that hides the glyphs.
+**`bun run a11y`** は、全ページを 1440px と 390px で開く。
+axe の結果に `serious` か `critical` のものがあるときと、`color-contrast` のものがあるときに落ちる。
+グラデーションや画像に重なる文字など、axe がコントラストを決められないものは、`scripts/a11y/run.ts` が、字を隠して撮った画面から測る。
+4.5:1（大きな文字は 3:1）を下回ると落ちる。
+パスか `--widths` を付けると、範囲を絞れる。
+字を隠すスタイルを止めてしまうので、Content Security Policy は外して開く。
 
-**`node scripts/audit/reduced-motion.mjs --root . --port 4612`** opens every page but the top pages, whose stage still fades between its sections. It counts the animations and transitions that run after the page opens, a Tab, hovers, a scroll and clicks, and fails when any is left. `--motion no-preference` only lists them.
+**`node scripts/audit/reduced-motion.mjs --root . --port 4612`** は、トップページのほかの全ページを開く。
+トップページを外すのは、動きを減らす設定でも、場面の切り替えのフェードが残るためである。
+ページを開いたとき、Tab を押したとき、ポインターを重ねたとき、スクロールしたとき、クリックしたときに動くアニメーションと transition を数え、1 つでも残っていれば落ちる。
+`--motion no-preference` を付けると、一覧を出すだけになる。
 
-**`node scripts/audit/external-links.mjs`** fails when a link to another host lacks `target="_blank"`, `rel="noopener"` or the note that says it opens in a new tab, and when a link within the site has `target="_blank"` or the note. `--skip <css>` leaves out the links inside the elements that it matches.
+**`node scripts/audit/external-links.mjs`** は、ほかのサイトへのリンクに、`target="_blank"`、`rel="noopener"`、新しいタブで開くという注記のどれかが無いときに落ちる。
+サイトの中へのリンクに `target="_blank"` か注記があるときも落ちる。
+`--skip <css>` を付けると、そのセレクターに合う要素の中のリンクを飛ばす。
 
 ## Lighthouse
 
-`bun run lighthouse` measures `/ja/`, `/en/`, `/blog/` and `/blog/dev-preview-sample/` as on a phone, three runs each (`lighthouserc.cjs`). Build with `LINA_DEV_PAGES=1` first.
+`bun run lighthouse` は、`/ja/`、`/en/`、`/blog/`、`/blog/dev-preview-sample/` を、スマートフォンの条件で 3 回ずつ測る（`lighthouserc.cjs`）。
+先に `LINA_DEV_PAGES=1` で build しておく。
 
-- A Performance score under the target of its page fails. The target of `/blog/` is 95, and those of the other pages are lower.
-- Any other category under 95 only gives a warning.
+- Performance がページごとの目標を下回ると落ちる。目標は `/blog/` が 95 で、ほかのページはそれより低い
+- ほかの項目は、95 を下回っても警告だけを出す
 
-It starts `astro preview` itself, on port 4321 or on `LHCI_PORT`, and keeps the reports in `.lighthouseci/`. Set `CHROME_PATH` if Chrome is not found. `bun scripts/lighthouse/report.ts` prints the table that CI writes to the job summary.
+`astro preview` は、自分で立てる。
+ポートは 4321 で、`LHCI_PORT` で変えられる。
+結果は `.lighthouseci/` に残る。
+Chrome が見つからないときは、`CHROME_PATH` で場所を教える。
+`bun scripts/lighthouse/report.ts` は、CI がジョブの要約に書くものと同じ表を出す。
 
-## Formatting and types
+## 整形と型
 
-Biome also formats the expressions of an `.astro` file (`{items.map((item) => (…))}`). The elements inside one are indented from the line of its `{`. `bun run check --write` rewrites any other form. Biome leaves Markdown alone (`biome.json`), because its formatter breaks the nested keys of a frontmatter (`sponsor`).
+Biome は、`.astro` の中の式（`{items.map((item) => (…))}`）も整形する。
+式の中の要素は、`{` のある行を基準に字下げする。
+違う書き方は、`bun run check --write` が直す。
+Markdown は整形しない（`biome.json`）。Biome の整形が、frontmatter の入れ子の項目（`sponsor`）を壊すためである。
 
-`bun run typecheck` runs `tsc` of TypeScript 7 instead of `astro check`, which needs TypeScript 6. `tsc` reads `.astro` files through `@astrojs/ts-content-mapper` (`contentMappers` in `tsconfig.json`), and it ignores that package without `--runExternalCode`.
+`bun run typecheck` は、`astro check` ではなく、TypeScript 7 の `tsc` を動かす。
+`astro check` には TypeScript 6 が要る。
+`.astro` ファイルは、`@astrojs/ts-content-mapper`（`tsconfig.json` の `contentMappers`）を通して読む。
+`--runExternalCode` を付けないと、`tsc` はこのパッケージを無視する。
