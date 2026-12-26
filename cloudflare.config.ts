@@ -4,6 +4,8 @@ export default defineConfig(({ mode }) => ({
   worker: {
     name: "lina-blog",
     compatibilityDate: "2026-09-25",
+    // With a domain, the Worker is not on workers.dev, so the site has one address.
+    domains: ["ikili.pro"],
     // A build serves files, so its Worker has only the routes of `src/lib/server/api.ts`. `astro dev`
     // makes the pages in the Worker, with the entry of the Cloudflare adapter and `src/fetch.ts`.
     ...(mode !== "development" && { entrypoint: "./src/worker.ts" }),
