@@ -1,7 +1,7 @@
 /**
- * Paths of the same page in each locale: for the language links of the site header and of the top
- * page, and as the absolute URLs of the canonical and hreflang links and of the OGP image that
- * `src/layouts/HeadTags.astro` puts in `<head>`.
+ * Paths of the same page in each locale: for the language links of the top page, and as the absolute
+ * URLs of the canonical and hreflang links and of the OGP image that `src/layouts/HeadTags.astro`
+ * puts in `<head>`.
  */
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "./locales";
 
@@ -50,18 +50,6 @@ export function absoluteUrl(path: string, site: URL | undefined): string {
     );
   }
   return new URL(path, site).href;
-}
-
-/**
- * Returns the canonical URL of the page at `pathname`: the page itself as an absolute URL under
- * `site`, such as `https://ikili.pro/blog/hello/`.
- *
- * @param pathname Path of the page, `Astro.url.pathname` in the layout.
- * @param site Astro's `site`, the origin of the absolute URLs.
- * @throws When `site` is undefined, because `astro.config.mjs` does not set it.
- */
-export function canonicalUrl(pathname: string, site: URL | undefined): string {
-  return absoluteUrl(pathname, site);
 }
 
 /**

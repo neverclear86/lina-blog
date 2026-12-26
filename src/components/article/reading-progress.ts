@@ -2,7 +2,14 @@
  * How far the reader is in a post and which `h2` of it they are in, for the line under the site
  * header and the current item of the table of contents.
  */
-import { currentSectionIndex } from "../site/site-nav";
+
+/**
+ * Distance from the top of the viewport above which a heading counts as passed. It is more than
+ * the height of the sticky header (`--header-h` in `global.css`) and the distance from the top at
+ * which a link to a heading lands (`scroll-padding` in `global.css`), so the heading of a clicked
+ * item is the current one.
+ */
+export const SECTION_LINE = 160;
 
 /**
  * Distance in px from the end of the reading range (see `readingProgress`) within which the
@@ -57,10 +64,10 @@ export function readingProgress(
 /**
  * Returns the index of the `h2` that the reader is in. `tops` has, for each `h2` in order, the
  * distance from the top of the viewport to its top, or `null` when the page has no such heading.
- * It is the index that `currentSectionIndex` picks: the last heading whose top is above
- * `SECTION_LINE`, or the first while none is. Once the page is scrolled (`scrollY` above 0) and
- * the body is read to its end (`progress` is 1), it is the last heading, which a short last
- * section may never bring up to the line. It is -1 when there is no heading.
+ * It is the last heading whose top is above `SECTION_LINE`, or the first while none is. Once the
+ * page is scrolled (`scrollY` above 0) and the body is read to its end (`progress` is 1), it is the
+ * last heading, which a short last section may never bring up to the line. It is -1 when there is
+ * no heading.
  */
 export function currentHeadingIndex(
   tops: readonly (number | null)[],
@@ -69,5 +76,8 @@ export function currentHeadingIndex(
 ): number {
   if (tops.length === 0) return -1;
   if (scrollY > 0 && progress >= 1) return tops.length - 1;
-  return currentSectionIndex(tops);
+  return Math.max(
+    0,
+    tops.findLastIndex((top) => top !== null && top < SECTION_LINE),
+  );
 }

@@ -19,9 +19,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const others = languageLinks(lang, Astro.url.pathname).filter(
-  (link) => !link.current,
-);
+const others = languageLinks(lang, Astro.url.pathname);
 ---
 
 <header class="top">

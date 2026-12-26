@@ -39,9 +39,7 @@ const twitter = profileLink("twitter");
 const profiles = PROFILE_LINKS.filter(
   ({ id }) => id !== "twitter" && id !== "zenn",
 );
-const others = languageLinks(lang, Astro.url.pathname).filter(
-  (link) => !link.current,
-);
+const others = languageLinks(lang, Astro.url.pathname);
 ---
 
 <StageSection id="contact" side="l" alt={t("stage.alt.contact")}>

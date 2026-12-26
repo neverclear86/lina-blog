@@ -12,14 +12,13 @@ import {
   verifyEvent,
 } from "nostr-tools/pure";
 import { hexToBytes } from "nostr-tools/utils";
+import {
+  MAX_PLAINTEXT_BYTES,
+  type Nip46Request,
+  requestPlaintext,
+} from "./nip46-request";
 
 const NIP46_KIND = 24133;
-
-/**
- * The longest plaintext in bytes that NIP-44 allows, because its length prefix is 2 bytes.
- * The nostr-no-su bunker drops a request longer than 65536 bytes without an answer.
- */
-const MAX_PLAINTEXT_BYTES = 65535;
 
 /**
  * The longest `content` read: the base64 length of the longest NIP-44 payload, which is the
@@ -28,19 +27,6 @@ const MAX_PLAINTEXT_BYTES = 65535;
 const MAX_CONTENT_LENGTH = 87472;
 
 const HEX_PATTERN = /^[0-9a-f]{64}$/;
-
-/*
- * Making a public key builds the table of multiples of the curve's base point that every
- * signature needs. Doing it when the module loads keeps that work out of the first request.
- */
-getPublicKey(new Uint8Array(32).fill(1));
-
-/** A NIP-46 request. `id` pairs it with its response. */
-export type Nip46Request = {
-  id: string;
-  method: string;
-  params: string[];
-};
 
 /** A NIP-46 response. `result` and `error` are `undefined` when the signer left them out. */
 export type Nip46Response = {
@@ -100,26 +86,6 @@ export function openNip46Session(
   } catch {
     return fail("Client key or signer public key is not a valid key");
   }
-}
-
-/** The JSON of a request, as the bunker decrypts it. */
-function requestPlaintext(request: Nip46Request): string {
-  return JSON.stringify({
-    id: request.id,
-    method: request.method,
-    params: request.params,
-  });
-}
-
-/**
- * Tells whether a request fits in one NIP-46 request: whether its JSON is at most 65535 bytes,
- * the limit that {@link buildNip46Request} fails beyond.
- */
-export function fitsNip46Request(request: Nip46Request): boolean {
-  return (
-    new TextEncoder().encode(requestPlaintext(request)).length <=
-    MAX_PLAINTEXT_BYTES
-  );
 }
 
 /**

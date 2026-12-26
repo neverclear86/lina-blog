@@ -6,7 +6,7 @@
  * `<head>`.
  */
 import type { Locale } from "../i18n/locales";
-import { absoluteUrl, alternateLinks, canonicalUrl } from "../i18n/paths";
+import { absoluteUrl, alternateLinks } from "../i18n/paths";
 import { FEED_PATH, FEED_TITLE } from "../lib/blog/blog-rss";
 import { topOgImagePath } from "../lib/og/og-pages";
 import { openGraphTags, pageDescription, twitterTags } from "../lib/page-meta";
@@ -16,7 +16,7 @@ interface Props {
   lang: Locale;
   /**
    * Name of the page, such as the title of a post. `<title>` is `<name> | ikili.pro`, or
-   * `ikili.pro` alone when the name is omitted or is `ikili.pro` itself.
+   * `ikili.pro` alone when the name is omitted.
    */
   title?: string;
   /**
@@ -33,10 +33,9 @@ interface Props {
 
 const { lang, title, description, image = topOgImagePath(lang) } = Astro.props;
 
-const pageTitle =
-  title && title !== "ikili.pro" ? `${title} | ikili.pro` : "ikili.pro";
+const pageTitle = title ? `${title} | ikili.pro` : "ikili.pro";
 
-const canonical = canonicalUrl(Astro.url.pathname, Astro.site);
+const canonical = absoluteUrl(Astro.url.pathname, Astro.site);
 const alternates = alternateLinks(Astro.url.pathname, Astro.site);
 const metaDescription = pageDescription(lang, description);
 const imageUrl = absoluteUrl(image, Astro.site);

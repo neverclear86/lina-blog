@@ -10,8 +10,6 @@ import { sponsorNotice } from "../components/article/sponsor-notice";
 import type PostRows from "../components/blog/PostRows.astro";
 import { listPosts, topicsOf } from "../lib/blog/post-groups";
 
-export const sampleSite = new URL("https://ikili.pro");
-
 // Sponsors for the notice samples: one with a URL of another site, whose name is a link that
 // opens in a new tab; one with a URL on this site, whose name is a link that does not; and one
 // without a URL.

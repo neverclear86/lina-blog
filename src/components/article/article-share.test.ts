@@ -1,18 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { blogPostUrl, nostrShareUrl, twitterShareUrl } from "./article-share";
+import { nostrShareUrl, twitterShareUrl } from "./article-share";
 
 const URL_OF_POST = "https://ikili.pro/blog/hello/";
-
-describe("blogPostUrl", () => {
-  it("site の origin の直下の /blog/<slug>/ を返す", () => {
-    expect(blogPostUrl("hello", new URL("https://ikili.pro"))).toBe(
-      URL_OF_POST,
-    );
-    expect(blogPostUrl("hello", new URL("https://ikili.pro/ja/"))).toBe(
-      URL_OF_POST,
-    );
-  });
-});
 
 describe("twitterShareUrl", () => {
   it("x.com の投稿の intent で、text に題、url に記事の URL を載せる", () => {

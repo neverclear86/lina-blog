@@ -10,7 +10,7 @@
  */
 import { translate } from "../../i18n/ui";
 import { type BlogTag, tagPath, tagUiKeys } from "../../lib/blog/latest-posts";
-import { externalLinkAttrs } from "../../lib/external-link";
+import { externalLinkAttrs, requireSite } from "../../lib/external-link";
 import BackToList from "../blog/BackToList.astro";
 import PostDate from "../blog/PostDate.astro";
 import ExternalNote from "../site/ExternalNote.astro";
@@ -27,13 +27,11 @@ interface Props {
   minutes: number;
   /** Address of the article of the post on Nostr. */
   nostrUrl: string;
-  /** Origin of the site, to tell that `nostrUrl` leaves it. */
-  site: URL;
 }
 
 const LONG = 32;
 
-const { title, date, tags, minutes, nostrUrl, site } = Astro.props;
+const { title, date, tags, minutes, nostrUrl } = Astro.props;
 ---
 
 <PageHead>
@@ -57,7 +55,7 @@ const { title, date, tags, minutes, nostrUrl, site } = Astro.props;
       class="link"
       href={nostrUrl}
       lang="en"
-      {...externalLinkAttrs(nostrUrl, site)}
+      {...externalLinkAttrs(nostrUrl, requireSite(Astro.site))}
     >
       nostr
       <ExternalNote lang="ja" arrow />

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { SECTION_LINE } from "../site/site-nav";
 import {
   currentHeadingIndex,
   END_TOLERANCE,
   type ReadingGeometry,
   readingProgress,
+  SECTION_LINE,
 } from "./reading-progress";
 
 // 本文は 600px から 3600px、ヘッダーの下端は 60px、画面の高さは 800px、ページの動ける量は 5000px。
@@ -129,6 +129,11 @@ describe("currentHeadingIndex", () => {
     expect(currentHeadingIndex([-300, SECTION_LINE - 1, 900], 600, 0.3)).toBe(
       1,
     );
+  });
+
+  it("ページに無い見出しは飛ばす", () => {
+    expect(currentHeadingIndex([-900, null, 600], 1200, 0.4)).toBe(0);
+    expect(currentHeadingIndex([null, null], 1200, 0.4)).toBe(0);
   });
 
   it("スクロールして本文を読み終えたら、最後の見出し", () => {

@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  absoluteUrl,
-  alternateLinks,
-  canonicalUrl,
-  localizedPath,
-} from "./paths";
+import { absoluteUrl, alternateLinks, localizedPath } from "./paths";
 
 const site = new URL("https://example.com");
 
@@ -35,17 +30,9 @@ describe("absoluteUrl", () => {
       "https://example.com/stage/ogp-ja.jpg",
     );
   });
-});
-
-describe("canonicalUrl", () => {
-  it("ページのパスを site の絶対 URL にする", () => {
-    expect(canonicalUrl("/blog/hello/", site)).toBe(
-      "https://example.com/blog/hello/",
-    );
-  });
 
   it("site が無いと例外を投げる", () => {
-    expect(() => canonicalUrl("/ja/", undefined)).toThrow("site");
+    expect(() => absoluteUrl("/ja/", undefined)).toThrow("site");
   });
 });
 
