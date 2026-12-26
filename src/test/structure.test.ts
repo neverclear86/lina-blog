@@ -14,12 +14,12 @@ const COVERED = ["docs", "public", "scripts", "src", "workers"];
 const WRITTEN_BY_THE_IMPORT = ["src/content/blog"];
 
 /**
- * Returns the lines of the tree under "Project structure" in `docs/development.md`, without the first line
+ * Returns the lines of the tree under 「ディレクトリの構成」 in `docs/development.md`, without the first line
  * (`/`) and the closing fence.
  */
 function treeLines(): string[] {
   const text = readFileSync(new URL("docs/development.md", ROOT), "utf8");
-  const tree = text.split("## Project structure")[1]?.split("```text\n")[1];
+  const tree = text.split("## ディレクトリの構成")[1]?.split("```text\n")[1];
   return (tree?.split("```")[0] ?? "").split("\n").slice(1).filter(Boolean);
 }
 
@@ -78,7 +78,7 @@ function directoriesWithFiles(): Set<string> {
   return directories;
 }
 
-describe("docs/development.md の Project structure の木", () => {
+describe("docs/development.md のディレクトリの構成の木", () => {
   it("木に載るのはディレクトリだけである", () => {
     const names = treeEntries().map((entry) => entry.name);
     expect(names.filter((name) => !name.endsWith("/"))).toEqual([]);

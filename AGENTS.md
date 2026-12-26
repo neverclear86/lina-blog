@@ -45,7 +45,7 @@ Bun と Node.js の版は `flake.nix` で決め、CI も同じ版を使う。dir
 
 ## 直す場所
 
-- 色は `src/styles/tokens.css`。CSS 変数を読めない所の写しは、[docs/css.md](docs/css.md#rules) の表にある
+- 色は `src/styles/tokens.css`。CSS 変数を読めない所の写しは、[docs/css.md](docs/css.md#決まり) の表にある
 - 画面の文言は `src/i18n/ui.ts`、リナとミアのセリフは `src/stage/lines-ja.ts` と `src/stage/lines-en.ts`
 - README は、サイトの説明、技術、ライセンスだけを短く書く。実装の説明は `docs/` に書き、隠し機能（curl への返事など）は README に書かない
 - 二人を描いた画像と映像は、販売されている 3D アバターから作っている。アバターそのものの権利は作者にあるので、すべての権利が創好リナにあるとは書かない

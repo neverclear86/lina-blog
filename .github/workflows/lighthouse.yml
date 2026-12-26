@@ -23,6 +23,6 @@ jobs:
         env:
           LINA_DEV_PAGES: "1"
       - run: bun run lighthouse
-      - name: Write the scores to the job summary
+      - name: Write the scores to the log and the job summary
         if: ${{ !cancelled() && hashFiles('.lighthouseci/manifest.json') != '' }}
-        run: bun scripts/lighthouse/report.ts >> "$GITHUB_STEP_SUMMARY"
+        run: bun scripts/lighthouse/report.ts | tee -a "$GITHUB_STEP_SUMMARY"
