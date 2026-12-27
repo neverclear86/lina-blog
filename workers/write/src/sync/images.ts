@@ -3,6 +3,7 @@ import {
   type ImageKind,
 } from "../../../../src/lib/article/image-kind";
 import type { ImageIndex } from "./ports";
+import { isSameArticle } from "./slug";
 
 const EXTENSIONS: Record<ImageKind, string> = {
   jpeg: "jpg",
@@ -54,7 +55,9 @@ export type FoundImage = {
  *
  * An image named after its content is the same one next to every article, so a paragraph that was
  * moved to another article finds it. Any other name, such as `photo.png`, can be another image there,
- * and is only looked for next to the article itself and the articles that it is a copy of.
+ * and is only looked for next to the article itself and the articles that it is a copy of. That
+ * includes the slug that an article had before it was published: the files under the new one are only
+ * known after the next sync.
  *
  * @param slugs The article and what it is a copy of, the nearest first.
  */
@@ -66,7 +69,11 @@ export function findImage(
   const added = images.get(name);
   if (added !== undefined) return { key: added.key, sha: added.sha };
   for (const slug of slugs) {
-    const sha = files.get(slug)?.get(name);
+    const sha =
+      files.get(slug)?.get(name) ??
+      [...files]
+        .find(([it, names]) => isSameArticle(it, slug) && names.has(name))?.[1]
+        .get(name);
     if (sha !== undefined) return { key: null, sha };
   }
   if (kindOfName(name) === null) return null;

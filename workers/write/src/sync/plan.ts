@@ -4,7 +4,8 @@ import {
 } from "../../../../src/lib/article/article-merge";
 import { isPublished } from "../../../../src/lib/article/article-text";
 import type { Clock, SentArticle, StoredArticle } from "./ports";
-import { freshSlug, normalize } from "./settle";
+import { freshSlug, normalize, splitRenamed } from "./settle";
+import { findSlug } from "./slug";
 
 /** One commit to make: the new text of an article, or `null` to delete it. */
 export type Write = {
@@ -12,10 +13,34 @@ export type Write = {
   text: string | null;
   /** The article whose images the text may use too, when it is a copy. */
   copyOf: string | null;
+  /** The slug that the article has in `main` until now, when this commit gives it another one. */
+  renamedFrom?: string;
 };
 
 /** What a sync does: the commits, and what they mean for the articles of the device. */
 export type SyncPlan = { writes: Write[]; articles: SentArticle[] };
+
+/**
+ * Finds the articles that got another slug on GitHub when they were published: the one of the device
+ * is gone, and one of the same article is there that the device does not have. When it has both, or
+ * when there are several, that cannot be told, and the article counts as deleted.
+ *
+ * @returns The slugs of the device by those on GitHub.
+ */
+function findRenamed(
+  mine: ReadonlyMap<string, StoredArticle>,
+  there: ReadonlySet<string>,
+): Map<string, string> {
+  const renamed = new Map<string, string>();
+  const added = [...there].filter((slug) => !mine.has(slug));
+  for (const [slug, { base, held }] of mine) {
+    // GitHub never had an article without a base.
+    if (there.has(slug) || (base ?? held?.base ?? null) === null) continue;
+    const next = findSlug(slug, added);
+    if (next !== null) renamed.set(next, slug);
+  }
+  return renamed;
+}
 
 /**
  * Merges each article of the device with the one on GitHub.
@@ -36,8 +61,16 @@ export function planSync(
 ): SyncPlan {
   const plan: SyncPlan = { writes: [], articles: [] };
   const copies = new Set<string>();
+  const renamed = findRenamed(mine, new Set([...theirs.keys(), ...unreadable]));
+  const old = new Set(renamed.values());
   for (const slug of new Set([...theirs.keys(), ...mine.keys()])) {
-    const article = mine.get(slug);
+    // It is merged under its new slug.
+    if (old.has(slug)) continue;
+    const from = renamed.get(slug) ?? slug;
+    const isRenamed = from !== slug;
+    const add = (it: SentArticle) =>
+      plan.articles.push(...(isRenamed ? splitRenamed(from, it) : [it]));
+    const article = mine.get(from);
     if (unreadable.has(slug)) continue;
     // It waits for the end of a conversion. It must not even be a part of what is recorded: merged
     // again from its old base, it would clash with what was sent from here.
@@ -60,7 +93,7 @@ export function planSync(
         text: makeCopy(read ?? ""),
       };
       copies.add(copy.slug);
-      plan.articles.push({ slug, read, sent: base, base, copy });
+      add({ slug, read, sent: base, base, copy });
       if (!isOut && base !== raw) {
         plan.writes.push({ slug, text: base, copyOf: null });
       }
@@ -74,8 +107,8 @@ export function planSync(
       if (base === null) continue;
       // Only a withdrawn article can be deleted.
       text ??= base;
-      if (text !== read || base !== known) {
-        plan.articles.push({ slug, read, sent: text, base, copy: null });
+      if (text !== read || base !== known || isRenamed) {
+        add({ slug, read, sent: text, base, copy: null });
       }
       continue;
     }
@@ -84,8 +117,8 @@ export function planSync(
       plan.writes.push({ slug, text, copyOf });
     }
     // An article that was deleted on both sides leaves the device too.
-    if (text !== read || text !== known || text === null) {
-      plan.articles.push({ slug, read, sent: text, base: text, copy: null });
+    if (text !== read || text !== known || text === null || isRenamed) {
+      add({ slug, read, sent: text, base: text, copy: null });
     }
   }
   return plan;

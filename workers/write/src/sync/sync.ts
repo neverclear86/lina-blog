@@ -26,8 +26,14 @@ import { resumeHeld } from "./settle";
 /** How often a sync starts anew because `main` has moved, before it is left to the next one. */
 const ATTEMPTS = 5;
 
-/** What became of a button whose answer had not arrived. `out` tells whether it took effect. */
-export type LateRelease = { slug: string; kind: ReleaseKind; out: boolean };
+/** What became of a button whose answer had not arrived. */
+export type LateRelease = {
+  /** The slug that the article has now. */
+  slug: string;
+  kind: ReleaseKind;
+  /** Whether it took effect. */
+  out: boolean;
+};
 
 /**
  * How a sync ended.
@@ -185,7 +191,12 @@ export function createSync(options: {
       if (sending !== null) {
         // The same commit again: it does no harm when `main` contains it already.
         const out = await deliver(shift, sending);
-        if (sending.release !== null) report({ ...sending.release, out });
+        const { release, articles } = sending;
+        if (release !== null) {
+          const sent = articles.find(({ slug }) => slug === release.slug);
+          const slug = (out && sent?.renamedTo) || release.slug;
+          report({ slug, kind: release.kind, out });
+        }
         ({ at, sending } = await readDevice(shift));
       }
 

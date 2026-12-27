@@ -1,5 +1,6 @@
 import { articleUrl } from "../../../../src/lib/article/article-url";
 import { isZennTarget } from "../../../../src/lib/article/zenn-article";
+import { slugOnDay } from "../sync/slug";
 import type { ArticleView } from "./article";
 import {
   defaultsOf,
@@ -173,7 +174,8 @@ export function openArticleSettings(options: ArticleSettingsOptions): Dialog {
           { href: articleUrl(view.slug), target: "_blank", rel: "noopener" },
           articleUrl(view.slug),
         )
-      : articleUrl(view.slug),
+      : // The day in the slug becomes the one on which it goes out.
+        articleUrl(slugOnDay(view.slug, view.text, "公開した日")),
   );
   const actions = el("div", { className: "actions" });
   const act = (

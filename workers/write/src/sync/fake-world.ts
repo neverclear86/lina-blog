@@ -5,8 +5,10 @@
  */
 
 import { IDBFactory } from "fake-indexeddb";
+import { isEmptyValue } from "../../../../src/lib/article/article-defaults";
 import { listImageNames } from "../../../../src/lib/article/article-syntax";
 import {
+  getField,
   isPublished,
   normalizeArticleText,
   readArticle,
@@ -26,6 +28,7 @@ import type {
 import { DESTINATIONS } from "./publication";
 import type { ReleaseView } from "./publish";
 import { normalize } from "./settle";
+import { isSameArticle, slugDay } from "./slug";
 import { openStore } from "./store";
 import type { SyncResult } from "./sync";
 import { createWriter, type OpenRelease, type Writer } from "./writer";
@@ -46,6 +49,10 @@ export const NO_COUNTS = {
   copies: 0,
   held: 0,
   published: 0,
+  /** First publications that put another day into the slug. */
+  renamed: 0,
+  /** Devices on which an open article went on under its new slug. */
+  followed: 0,
   updated: 0,
   withdrawn: 0,
   moved: 0,
@@ -131,11 +138,22 @@ const mend = (text: string) =>
 
 const readPublished = remembered(isPublished);
 
+/** The day of `date` in the form of a slug, or `null` when there is none. */
+const readDay = remembered((text) => {
+  const date = getField(text, "date");
+  return date instanceof Date ? slugDay(date.getTime()) : null;
+});
+
+const hasDate = (text: string) => !isEmptyValue(getField(text, "date"));
+
 const isOut = (text: string | null | undefined) =>
   text != null && readPublished(text);
 
 const without = (text: string, line: string) =>
-  text.replace(new RegExp(`^${line.replace(/[()[\]!]/g, "\\$&")}\n*`, "m"), "");
+  text.replace(
+    new RegExp(`^${line.replace(/[()[\]!]/g, "\\$&")}$\n*`, "m"),
+    "",
+  );
 
 // ---- The people and their devices ----
 
@@ -256,6 +274,14 @@ export async function runWorld(
   const presses: Press[] = [];
   /** What each copy was made from. */
   const origins = new Map<string, string>();
+  /** The slugs that articles had before, by those that they got. */
+  const formerSlugs = new Map<string, string>();
+  /** The slugs under which an article has been out. They never change. */
+  const outOnce = new Set<string>();
+  /** The slugs of the articles that the clone has deleted. */
+  const deletedOnce = new Set<string>();
+  const wasDeleted = (slug: string) =>
+    [...deletedOnce].some((it) => isSameArticle(it, slug));
   const heldOnce = new Set<string>();
 
   const type = (line: string) => {
@@ -270,8 +296,10 @@ export async function runWorld(
   /** Takes what the clone has done to an article for the wish of the author. */
   function byClone(slug: string): void {
     const text = github.articles().get(slug);
-    if (text !== undefined && isOut(text)) allowed.set(slug, text);
-    else if (allowed.delete(slug)) withdrawn.set(slug, github.main);
+    if (text !== undefined && isOut(text)) {
+      allowed.set(slug, text);
+      outOnce.add(slug);
+    } else if (allowed.delete(slug)) withdrawn.set(slug, github.main);
   }
 
   function checkCommit(commit: string): void {
@@ -293,7 +321,10 @@ export async function runWorld(
       return;
     }
     const slug = message.split("\n")[0] ?? "";
-    if (slugs.size !== 1 || !slugs.has(slug)) {
+    const isButton = message === `${slug}\n`;
+    const isAbout = (it: string) =>
+      isButton ? isSameArticle(it, slug) : it === slug;
+    if (!slugs.has(slug) || ![...slugs].every(isAbout)) {
       fail("a commit is not about its article alone");
     }
     if (message === `${slug}\n\n[skip ci]\n`) return;
@@ -304,7 +335,7 @@ export async function runWorld(
     const press = presses.findLast(
       (it) =>
         it.page === author &&
-        it.slug === slug &&
+        isSameArticle(it.slug, slug) &&
         undated(it.view.after) === undated(text),
     );
     if (press === undefined) {
@@ -327,7 +358,18 @@ export async function runWorld(
     if (taken !== undefined && !github.contains(at ?? "", taken)) {
       fail("a withdrawn article came back");
     }
-    if ((deletedAt.get(`${device} ${slug}`) ?? 0) > press.tick) {
+    if (press.slug !== slug) checkRenamed(press.slug, slug, commit);
+    const old = github.read(path(press.slug), parent ?? "") ?? "";
+    const datedSlug = `${readDay(text)}${slug.slice(8)}`;
+    if (
+      slug !== datedSlug &&
+      !outOnce.has(slug) &&
+      !hasDate(old) &&
+      !github.articles(parent ?? "").has(datedSlug)
+    ) {
+      fail("the slug does not have the day on which it went out");
+    }
+    if ((deletedAt.get(`${device} ${press.slug}`) ?? 0) > press.tick) {
       fail("it came out after the author had deleted it");
     }
     if (listImageNames(text).some((name) => !after.has(path(slug, name)))) {
@@ -336,6 +378,27 @@ export async function runWorld(
     if (allowed.has(slug)) counts.updated++;
     else counts.published++;
     allowed.set(slug, text);
+    outOnce.add(slug);
+  }
+
+  /** Checks a commit of a button that gives an article another slug. */
+  function checkRenamed(former: string, slug: string, commit: string): void {
+    note("    renamed from", former);
+    counts.renamed++;
+    formerSlugs.set(slug, former);
+    if (outOnce.has(former)) fail("renamed after it had been out");
+    if (!isSameArticle(former, slug)) fail("renamed to another article");
+    const { parent } = github.commits.get(commit) ?? {};
+    const before = github.treeOf(parent ?? "");
+    const after = github.treeOf(commit);
+    for (const [at, { sha }] of before) {
+      if (!at.startsWith(path(former, ""))) continue;
+      if (after.has(at)) fail("a file stayed under the old slug");
+      const name = at.slice(path(former, "").length);
+      if (name !== "index.md" && after.get(path(slug, name))?.sha !== sha) {
+        fail("a file did not come along");
+      }
+    }
   }
 
   github.onMove = (from, to) => {
@@ -440,7 +503,7 @@ export async function runWorld(
         };
       },
       newId: () => `page${next()}`,
-      newSlug: () => `20260101-${String(next()).padStart(6, "0")}`,
+      newSlug: () => `${slugDay(time)}-${String(next()).padStart(6, "0")}`,
     };
     const handling: Handling = {
       turn: () => (slowStore ? turn() : Promise.resolve()),
@@ -458,6 +521,15 @@ export async function runWorld(
     const screen = new FakeScreen((reason) => {
       if (reason === "copied") note("    the screen of", name, "is a copy now");
       if (reason === "restored") counts.putBack++;
+      if (reason === "renamed") counts.followed++;
+      const former = screen.previous?.slug ?? "";
+      if (reason === "deleted" && !hasGaps) {
+        for (const [slug, it] of formerSlugs) {
+          if (it !== former || wasDeleted(slug)) continue;
+          if (!github.articles().has(slug)) continue;
+          fail(`${slug} was taken for deleted`);
+        }
+      }
     }, fail);
     const connected = github.connect(weather, name);
     const openWriter = () =>
@@ -867,6 +939,8 @@ export async function runWorld(
       return;
     }
     note("vim in", slug);
+    const isDraft = !outOnce.has(slug) && !isOut(text);
+    const renamed = `${slugDay(time)}${slug.slice(8)}`;
     actors.add("vim");
     if (breaks && chance(0.35)) {
       const lines = text.replaceAll("\r\n", "\n");
@@ -879,15 +953,33 @@ export async function runWorld(
     } else if (chance(focus ? 0.4 : 0.08)) {
       note("    vim deletes it");
       drop(text);
+      // A device that has changes brings it back, and may not have heard of what it was before.
+      outOnce.delete(slug);
+      deletedOnce.add(slug);
       const files = [...github.treeOf().keys()].filter((it) =>
         it.startsWith(path(slug, "")),
       );
       github.push(files.map((it) => ({ path: it, content: null })));
+    } else if (chance(0.06) && isDraft && !github.articles().has(renamed)) {
+      note("    vim renames it to", renamed);
+      const files = [...github.treeOf()].filter(([at]) =>
+        at.startsWith(path(slug, "")),
+      );
+      formerSlugs.set(renamed, slug);
+      github.push(
+        files.flatMap(([at, { sha }]) => [
+          { path: at, content: null },
+          {
+            path: at.replace(slug, renamed),
+            content: github.blobs.get(sha) ?? "",
+          },
+        ]),
+      );
     } else if (chance(0.06)) {
       note("    vim writes CRLF");
       const content = text.replace(/\r?\n/g, "\r\n");
       github.push([{ path: path(slug), content }]);
-    } else if (chance(0.1) && split(text) !== null) {
+    } else if (chance(0.15) && split(text) !== null) {
       note("    vim adds a photo");
       const photo = `\x89PNG\r\n\x1a\nphoto of ${slug}`;
       const content = text.includes(PHOTO_LINE)
@@ -927,6 +1019,7 @@ export async function runWorld(
           if (!left.has(line)) dropped.add(line);
       }
       allowed.clear();
+      outOnce.clear();
     }
     withdrawn.clear();
     github.remake(keepsFiles);
@@ -980,17 +1073,24 @@ export async function runWorld(
     return device;
   });
 
-  /** Checks that nothing disappears from a device that nobody has deleted. */
-  async function checkSeen(device: Device): Promise<void> {
-    if (device.storage.isBusy) return;
-    const { articles, sending } = await contentsOf(device);
-    const lines = new Set<string>();
+  /** Writes down what each copy is a copy of. A device can lose that when it is interrupted. */
+  function noteOrigins({ articles, sending }: Contents): void {
     for (const { slug, copy } of sending?.articles ?? []) {
       if (copy !== null) origins.set(copy.slug, slug);
     }
-    const open = device.owner?.screen.open ?? null;
-    for (const { slug, text, held, copyOf } of articles.values()) {
+    for (const { slug, copyOf } of articles.values()) {
       if (copyOf !== null) origins.set(slug, copyOf);
+    }
+  }
+
+  /** Checks that nothing disappears from a device that nobody has deleted. */
+  async function checkSeen(device: Device): Promise<void> {
+    if (device.storage.isBusy) return;
+    const contents = await contentsOf(device);
+    noteOrigins(contents);
+    const lines = new Set<string>();
+    const open = device.owner?.screen.open ?? null;
+    for (const { slug, text, held } of contents.articles.values()) {
       const wait = held && `${device.name} ${slug} ${held.sent}`;
       if (wait !== null && !heldOnce.has(wait)) {
         heldOnce.add(wait);
@@ -1013,6 +1113,8 @@ export async function runWorld(
   async function step(): Promise<void> {
     tick++;
     time += Math.floor(roll() * 60_000);
+    // The author comes back on another day. A dialog can be open over midnight.
+    if (chance(0.04)) time += Math.floor(roll() * 48 * 60 * 60_000);
     if (remakes && chance(0.05)) return remake();
     if (focus && breaks && chance(0.05)) return vim();
     const device = pick(focus ? devices.slice(0, 2) : devices);
@@ -1194,13 +1296,15 @@ export async function runWorld(
   async function finishAll(): Promise<void> {
     const isWaiting = ({ gates, busy, editing, dialog }: Page) =>
       gates.length > 0 || busy !== null || editing > 0 || dialog !== null;
-    for (const { pages } of devices) {
+    for (const device of devices) {
+      const { pages, storage } = device;
       while (pages.some(isWaiting)) {
         for (const page of pages) cancel(page);
         // A page without a gate may wait for the transaction of another one.
         const page = pages.find(({ gates }) => gates.length > 0);
         if (page === undefined) await rest();
         else await advance(page);
+        if (!storage.isBusy) noteOrigins(await contentsOf(device));
       }
     }
     quiet = true;
@@ -1282,8 +1386,16 @@ export async function runWorld(
       const photo = github.read(path(slug, PHOTO));
       const of = photo && /photo of (.*)$/.exec(photo)?.[1];
       let from: string | undefined = slug;
-      while (of && from !== of && from !== undefined) from = origins.get(from);
+      while (of && from !== undefined && !isSameArticle(from, of)) {
+        from = origins.get(from) ?? origins.get(formerSlugs.get(from) ?? "");
+      }
       if (of && from === undefined) fail("the photo is of another article");
+    }
+    for (const [slug, former] of formerSlugs) {
+      const isTwice = articles.has(former) && articles.has(slug);
+      if (isTwice && !hasGaps && !wasDeleted(slug)) {
+        fail(`${slug} is there under its old slug too`);
+      }
     }
     for (const line of typed) {
       if (!dropped.has(line) && !present.has(line)) fail(`lost ${line}`);
@@ -1337,9 +1449,11 @@ export async function runWorld(
 
   if (focus) {
     // Two devices start with the same article, and it is published much.
-    const out = chance(0.5) ? "\npublished: true" : "";
+    const isDated = chance(0.6);
+    const out = isDated && chance(0.8) ? "\npublished: true" : "";
+    const date = isDated ? "\ndate: 2026-01-01T00:00:00Z" : "";
     const title = type("title a0").slice(6);
-    const text = `---\ntitle: ${title}\ntags: [日記]\ndate: 2026-01-01T00:00:00Z${out}\n---\n\n${type("t0")}\n`;
+    const text = `---\ntitle: ${title}\ntags: [日記]${date}${out}\n---\n\n${type("t0")}\n`;
     github.push([{ path: path("20260101-000000"), content: text }]);
     byClone("20260101-000000");
   }

@@ -914,6 +914,446 @@ describe("公開と取り下げ", () => {
   });
 });
 
+describe("公開した日の slug", () => {
+  /** {@link A} when it goes out two days after it was made. */
+  const NEXT = "20261227-aaaaaa";
+  const DATE = "2026-12-27T00:00:00Z";
+  const DAY = 24 * 60 * 60_000;
+  /** What becomes of a draft when it goes out then. */
+  const sent = (paragraphs?: readonly string[], fields = {}) =>
+    article(paragraphs, { published: "true", date: DATE, ...fields });
+
+  /** Opens a page two days after {@link A} was made. */
+  async function openLater(
+    hub: FakeGitHub,
+    slug: string | null = A,
+    options?: Parameters<typeof openPage>[1],
+  ): Promise<Page> {
+    const page = await openSynced(hub, slug, options);
+    page.clock.time += 2 * DAY;
+    return page;
+  }
+
+  async function prepare(page: Page) {
+    const prepared = await page.writer.prepareRelease("publish");
+    if (!prepared.ok) throw new Error(prepared.stop.reason);
+    return prepared.release;
+  }
+
+  /** Lets the commit through, but not the answer. */
+  function loseAnswer({ github }: Page): () => void {
+    const { moveMain } = github;
+    github.moveMain = async (commit) => {
+      await moveMain(commit);
+      return NO_ANSWER();
+    };
+    return () => {
+      github.moveMain = moveMain;
+    };
+  }
+
+  it("はじめて公開した日に替え、1 つのコミットでディレクトリごと移す", async () => {
+    const hub = repository({ [A]: article(), [B]: article() });
+    hub.push([
+      { path: `articles/${A}/unused.png`, content: png("使っていない") },
+      { path: `articles/${A}/notes/memo.txt`, content: "覚え書き" },
+    ]);
+    const files = hub.treeOf();
+    const phone = await openLater(hub);
+    const before = hub.main;
+    expect(await phone.publish()).toEqual({ kind: "done", renamedTo: NEXT });
+    expect(messages(hub, before)).toEqual([`${NEXT}\n`]);
+    expect(hub.articles()).toEqual(
+      new Map([
+        [B, article()],
+        [NEXT, sent()],
+      ]),
+    );
+    const after = hub.treeOf();
+    expect([...after.keys()].filter((path) => path.includes(A))).toEqual([]);
+    for (const name of ["unused.png", "notes/memo.txt"]) {
+      expect(after.get(`articles/${NEXT}/${name}`)).toEqual(
+        files.get(`articles/${A}/${name}`),
+      );
+    }
+  });
+
+  it("日付は日本の日で決める", async () => {
+    const hub = repository({ [A]: article() });
+    const phone = await openSynced(hub);
+    phone.clock.time = Date.parse("2026-12-26T15:00:00Z");
+    expect(await phone.publish()).toMatchObject({ renamedTo: NEXT });
+  });
+
+  it("作った日に公開した記事の slug は、変わらない", async () => {
+    const hub = repository({ [A]: article() });
+    const phone = await openSynced(hub);
+    const release = await prepare(phone);
+    expect(release.view.publicSlug).toBe(A);
+    expect(await release.commit()).toEqual({ kind: "done" });
+    expect([...hub.articles().keys()]).toEqual([A]);
+  });
+
+  it("手で付けた slug は変えない", async () => {
+    const slug = "my-first-article";
+    const hub = repository({ [slug]: article() });
+    const phone = await openLater(hub, slug);
+    expect(await phone.publish()).toEqual({ kind: "done" });
+    expect([...hub.articles().keys()]).toEqual([slug]);
+  });
+
+  it("公開した後は、更新しても、取り下げて出し直しても変えない", async () => {
+    const hub = repository({ [A]: article() });
+    const phone = await openLater(hub);
+    await phone.publish();
+    phone.clock.time += DAY;
+    phone.screen.type(replace("一", "直し"));
+    expect(await phone.publish()).toEqual({ kind: "done" });
+    expect(await phone.publish("withdraw")).toEqual({ kind: "done" });
+    phone.clock.time += DAY;
+    expect(await phone.publish()).toEqual({ kind: "done" });
+    // Without its date, what the withdrawal has left still tells that it was out.
+    await phone.publish("withdraw");
+    phone.screen.type(replace(`date: ${DATE}\n`, ""));
+    expect(await phone.publish()).toEqual({ kind: "done" });
+    expect([...hub.articles().keys()]).toEqual([NEXT]);
+  });
+
+  it("公開中の記事に日付が無くても、更新で slug を変えない", async () => {
+    const hub = repository({
+      [A]: article(undefined, { published: "true" }),
+    });
+    const phone = await openLater(hub);
+    phone.screen.type(replace("一", "直し"));
+    expect(await phone.publish()).toEqual({ kind: "done" });
+    expect(hub.articles().get(A)).toContain(`date: ${DATE}\n`);
+  });
+
+  it("新しい slug が GitHub で使われていたら、元の slug で公開する", async () => {
+    const hub = repository({ [A]: article(), [NEXT]: article(["別"]) });
+    const phone = await openLater(hub);
+    expect(await phone.publish()).toEqual({ kind: "done" });
+    expect(hub.articles()).toEqual(
+      new Map([
+        [A, sent()],
+        [NEXT, article(["別"])],
+      ]),
+    );
+
+    // A directory without an article counts too.
+    const other = repository({ [A]: article() });
+    other.push([{ path: `articles/${NEXT}/a/b.txt`, content: "" }]);
+    const pc = await openLater(other);
+    expect(await pc.publish()).toEqual({ kind: "done" });
+    expect([...other.articles().keys()]).toEqual([A]);
+  });
+
+  it("新しい slug が端末で使われていたら、元の slug で公開する", async () => {
+    const hub = repository({ [A]: article() });
+    const phone = await openLater(hub);
+    const release = await prepare(phone);
+    phone.clock.newSlug = () => NEXT;
+    await phone.writer.create(article(["別"]));
+    expect(await release.commit()).toEqual({ kind: "done" });
+    expect(hub.articles()).toEqual(new Map([[A, sent()]]));
+    expect(phone.texts()).toEqual({ [A]: sent(), [NEXT]: article(["別"]) });
+  });
+
+  it("押した端末では、写しも知らせも出さずに、新しい slug で続く", async () => {
+    const hub = repository({ [A]: article() });
+    const phone = await openLater(hub);
+    during(phone, "moveMain", () =>
+      phone.screen.type((text) => `${text}\n四\n`),
+    );
+    await phone.publish();
+    expect(phone.reasons).toEqual(["opened", "renamed"]);
+    const text = sent(["一", "二", "三", "四"]);
+    expect(phone.screen.open).toEqual({ slug: NEXT, text });
+    expect(phone.texts()).toEqual({ [NEXT]: text });
+    expect(phone.find(NEXT)).toMatchObject({ state: "edited" });
+    await phone.publish();
+    await phone.writer.sync();
+    expect(hub.articles()).toEqual(new Map([[NEXT, text]]));
+  });
+
+  it("変換の途中でも、新しい slug で続く", async () => {
+    const hub = repository({ [A]: article() });
+    const phone = await openLater(hub);
+    const release = await prepare(phone);
+    phone.screen.composing = true;
+    await release.commit();
+    expect(phone.screen.composing).toBe(true);
+    expect(phone.screen.open).toEqual({ slug: NEXT, text: sent() });
+  });
+
+  it("画像は、同期の前でも新しい slug で読める", async () => {
+    const hub = repository({ [A]: `${article()}\n![](photo.png)\n` });
+    hub.push([{ path: `articles/${A}/photo.png`, content: png("写真") }]);
+    const phone = await openLater(hub);
+    await phone.publish();
+    const { image } = await phone.writer.loadImage(NEXT, "photo.png");
+    expect(await image?.bytes()).toEqual(png("写真"));
+  });
+
+  it("元の記事が付け替わっても、控えはそれを指し続ける", async () => {
+    const hub = repository({ [A]: article() });
+    const phone = await openSynced(hub);
+    phone.screen.type(replace("一", "手元"));
+    write(hub, { [A]: article(["向こう", "二", "三"]) });
+    await phone.writer.sync();
+    const copy = phone.screen.open?.slug ?? "";
+    phone.clock.time += 2 * DAY;
+    await phone.writer.open(A);
+    await phone.publish();
+    expect(phone.storage.contents.articles.get(copy)?.copyOf).toBe(NEXT);
+  });
+
+  it("返事が届かなくても、次の同期で同じ結果になる", async () => {
+    const hub = repository({ [A]: article() });
+    const phone = await openLater(hub);
+    const restore = loseAnswer(phone);
+    expect(await phone.publish()).toEqual({ kind: "checking" });
+    expect(phone.find(A)).toMatchObject({ checking: "publish" });
+    expect(await phone.writer.remove(A)).toMatchObject({ reason: "checking" });
+    phone.screen.type((text) => `${text}\n四\n`);
+    restore();
+    expect(await phone.writer.sync()).toEqual({
+      kind: "done",
+      released: { slug: NEXT, kind: "publish", out: true },
+    });
+    expect(phone.reasons).toEqual(["opened", "renamed"]);
+    const text = sent(["一", "二", "三", "四"]);
+    expect(phone.screen.open).toEqual({ slug: NEXT, text });
+    expect(phone.texts()).toEqual({ [NEXT]: text });
+  });
+
+  it("返事を待つ間に画面が終わっても、記録から同じ結果になる", async () => {
+    const hub = repository({ [A]: article() });
+    const phone = await openLater(hub);
+    loseAnswer(phone);
+    await phone.publish();
+    const next = await openPage(hub, { storage: phone.storage });
+    await next.writer.open(A);
+    expect(await next.writer.sync()).toMatchObject({
+      released: { slug: NEXT, out: true },
+    });
+    expect(next.texts()).toEqual({ [NEXT]: sent() });
+    expect(next.reasons).toEqual(["opened", "renamed"]);
+  });
+
+  it("公開が止まったら、元の slug のまま何も変わらない", async () => {
+    const hub = repository({ [A]: article(), [B]: article() });
+    const phone = await openLater(hub);
+    const release = await prepare(phone);
+    write(hub, { [B]: article(["向こう"]) });
+    expect(await release.commit()).toEqual({
+      kind: "stopped",
+      stop: { reason: "moved" },
+    });
+    expect(phone.screen.open).toEqual({ slug: A, text: article() });
+    expect(hub.articles().get(A)).toBe(article());
+
+    // The same when that is only found out in the next sync.
+    const { moveMain } = phone.github;
+    phone.github.moveMain = NO_ANSWER;
+    expect(await phone.publish()).toEqual({ kind: "checking" });
+    write(hub, { [B]: article(["もっと向こう"]) });
+    phone.github.moveMain = moveMain;
+    const syncing = phone.writer.sync();
+    await phone.clock.pass(0);
+    expect(await syncing).toMatchObject({
+      released: { slug: A, out: false },
+    });
+    expect(phone.texts()[A]).toBe(article());
+    expect(phone.reasons).toEqual(["opened"]);
+  });
+
+  it("ほかの端末は、開いている記事を新しい slug で開いたままにする", async () => {
+    const hub = repository({ [A]: article() });
+    const pc = await openSynced(hub, A, { name: "pc" });
+    const phone = await openLater(hub);
+    await phone.publish();
+    const before = hub.main;
+    await pc.writer.sync();
+    expect(pc.reasons).toEqual(["opened", "renamed"]);
+    expect(pc.screen.open).toEqual({ slug: NEXT, text: sent() });
+    expect(pc.texts()).toEqual({ [NEXT]: sent() });
+    expect(pc.find(NEXT)).toMatchObject({ state: "published", unsent: false });
+    expect(hub.main).toBe(before);
+  });
+
+  it("ほかの端末の送っていない直しは、新しい slug の記事に合わさる", async () => {
+    const hub = repository({ [A]: article() });
+    const pc = await openSynced(hub, A, { name: "pc" });
+    pc.screen.type(replace("三", "三の直し"));
+    const phone = await openLater(hub);
+    phone.screen.type(replace("一", "一の直し"));
+    await phone.publish();
+    await pc.writer.sync();
+    const text = sent(["一の直し", "二", "三の直し"]);
+    expect(pc.screen.open).toEqual({ slug: NEXT, text });
+    expect(pc.texts()).toEqual({ [NEXT]: text });
+    expect(pc.find(NEXT)?.state).toBe("edited");
+    expect([...hub.articles().keys()]).toEqual([NEXT]);
+  });
+
+  it("ほかの端末の直しとぶつかったら、写しを作る", async () => {
+    const hub = repository({ [A]: article() });
+    const pc = await openSynced(hub, A, { name: "pc" });
+    pc.screen.type(replace("一", "手元"));
+    const phone = await openLater(hub);
+    phone.screen.type(replace("一", "向こう"));
+    await phone.publish();
+    await pc.writer.sync();
+    const copy = pc.screen.open?.slug ?? "";
+    const text = article(["手元", "二", "三"], { title: "題（控え）" });
+    expect(pc.reasons).toEqual(["opened", "renamed", "copied"]);
+    expect(pc.texts()).toEqual({
+      [NEXT]: sent(["向こう", "二", "三"]),
+      [copy]: text,
+    });
+    expect(pc.storage.contents.articles.get(copy)?.copyOf).toBe(NEXT);
+    expect(hub.articles().get(copy)).toBe(text);
+  });
+
+  it("ほかの端末で変換の途中なら、終わってから新しい slug の記事に合わせる", async () => {
+    const hub = repository({ [A]: article() });
+    const pc = await openSynced(hub, A, { name: "pc" });
+    pc.screen.composing = true;
+    const phone = await openLater(hub);
+    phone.screen.type(replace("一", "一の直し"));
+    await phone.publish();
+    await pc.writer.sync();
+    expect(pc.screen.open).toEqual({ slug: NEXT, text: article() });
+    pc.screen.type((text) => `${text}\n四\n`);
+    pc.screen.composing = false;
+    await pc.writer.compositionEnded();
+    expect(pc.screen.open?.text).toBe(sent(["一の直し", "二", "三", "四"]));
+    expect(Object.keys(pc.texts())).toEqual([NEXT]);
+  });
+
+  it("前から合わせるのを待っている記事も、終わってから付け替える", async () => {
+    const hub = repository({ [A]: article() });
+    const pc = await openSynced(hub, A, { name: "pc" });
+    pc.screen.composing = true;
+    write(hub, { [A]: article(["一の直し", "二", "三"]) });
+    await pc.writer.sync();
+    const phone = await openLater(hub);
+    await phone.publish();
+    await pc.writer.sync();
+    expect(Object.keys(pc.texts())).toEqual([A]);
+    pc.screen.composing = false;
+    await pc.writer.compositionEnded();
+    await pc.writer.sync();
+    const text = sent(["一の直し", "二", "三"]);
+    expect(pc.screen.open).toEqual({ slug: NEXT, text });
+    expect(pc.texts()).toEqual({ [NEXT]: text });
+  });
+
+  it("ほかの端末で消していても、公開された記事は戻る", async () => {
+    const hub = repository({ [A]: article() });
+    const pc = await openSynced(hub, A, { name: "pc" });
+    const phone = await openLater(hub);
+    await pc.writer.remove(A);
+    await phone.publish();
+    await pc.writer.sync();
+    expect(pc.texts()).toEqual({ [NEXT]: sent() });
+    expect([...hub.articles().keys()]).toEqual([NEXT]);
+  });
+
+  it("新しい slug を端末がすでに持っていたら、消えた記事として扱う", async () => {
+    const hub = repository({ [A]: article(), [NEXT]: article(["別"]) });
+    const pc = await openSynced(hub, A, { name: "pc" });
+    pc.screen.type(replace("三", "三の直し"));
+    write(hub, { [A]: null, [NEXT]: sent(["別"]) });
+    await pc.writer.sync();
+    expect(pc.texts()).toEqual({
+      [A]: article(["一", "二", "三の直し"]),
+      [NEXT]: sent(["別"]),
+    });
+    write(hub, { [A]: null });
+    await pc.writer.sync();
+    expect(pc.reasons.at(-1)).toBe("deleted");
+  });
+
+  it("押した後の同期でほかの端末の公開が分かったら、出さずにそう伝える", async () => {
+    const hub = repository({ [A]: article() });
+    const pc = await openSynced(hub, A, { name: "pc" });
+    const phone = await openLater(hub);
+    await phone.publish();
+    expect(await pc.publish()).toEqual({ reason: "turned", published: true });
+    expect(pc.screen.open?.slug).toBe(NEXT);
+  });
+
+  it("別の画面で公開した記事は、戻った画面でも新しい slug で開く", async () => {
+    const hub = repository({ [A]: article() });
+    const old = await openSynced(hub);
+    const next = await openPage(hub, { storage: old.storage });
+    next.clock.time += 2 * DAY;
+    await next.writer.open(A);
+    await next.publish();
+    old.screen.type(replace("二", "古い画面"));
+    await old.writer.take();
+    expect(old.screen.open).toEqual({ slug: NEXT, text: sent() });
+    const { [NEXT]: _, ...copies } = old.texts();
+    expect(Object.values(copies)).toEqual([
+      article(["一", "古い画面", "三"], { title: "題（控え）" }),
+    ]);
+  });
+
+  it("書けなかったら元の slug の画面に戻し、次の同期で決着する", async () => {
+    const hub = repository({ [A]: article() });
+    const phone = await openLater(hub);
+    const { moveMain } = phone.github;
+    const { update } = phone.store;
+    phone.github.moveMain = async (commit) => {
+      phone.github.moveMain = moveMain;
+      phone.store.update = async (owner, slugs, change) => {
+        phone.store.update = update;
+        await update(owner, slugs, (state) => {
+          change({ ...state, articles: new Map(state.articles) });
+        });
+        phone.screen.type((text) => `${text}\n四\n`);
+        return { ok: false, failure: "full" };
+      };
+      return moveMain(commit);
+    };
+    expect(await phone.publish()).toMatchObject({ renamedTo: NEXT });
+    expect(phone.screen.open).toEqual({
+      slug: A,
+      text: article(["一", "二", "三", "四"]),
+    });
+    await phone.writer.sync();
+    const text = sent(["一", "二", "三", "四"]);
+    expect(phone.texts()).toEqual({ [NEXT]: text });
+  });
+
+  it("確かめる間に日付が変わったら、押した時の日にする", async () => {
+    const hub = repository({ [A]: article() });
+    const phone = await openLater(hub);
+    const release = await prepare(phone);
+    expect(release.view).toMatchObject({ slug: A, publicSlug: NEXT });
+    phone.clock.time += DAY;
+    const later = "20261228-aaaaaa";
+    expect(await release.commit()).toEqual({ kind: "done", renamedTo: later });
+    expect(hub.articles().get(later)).toContain("date: 2026-12-28T00:00:00Z\n");
+  });
+
+  it("古い版の画面には、消えた記事と来た記事に見える記録を残す", async () => {
+    const hub = repository({ [A]: article() });
+    const phone = await openLater(hub);
+    phone.github.moveMain = NO_ANSWER;
+    await phone.publish();
+    const { sending } = phone.storage.contents;
+    const none = { sent: null, base: null, copy: null };
+    expect(sending?.articles).toEqual([
+      { slug: A, read: article(), ...none, renamedTo: NEXT },
+      { slug: NEXT, read: null, sent: sent(), base: sent(), copy: null },
+    ]);
+    expect(sending?.release).toEqual({ slug: A, kind: "publish" });
+  });
+});
+
 describe("2 つの画面", () => {
   it("別の画面が開いたら書かず、保存前の文章は控えにする", async () => {
     const hub = repository({ [A]: article() });

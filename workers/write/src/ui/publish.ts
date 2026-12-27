@@ -128,7 +128,7 @@ export function openPublish(options: PublishOptions): Dialog {
             el("dt", {}, "場所"),
             el("dd", {}, places.join("、")),
             el("dt", {}, "URL"),
-            el("dd", { className: "address" }, articleUrl(slug)),
+            el("dd", { className: "address" }, articleUrl(checked.slug)),
           ),
       kind !== "withdraw" &&
         isZennTarget(tags) &&
@@ -182,8 +182,11 @@ export function openPublish(options: PublishOptions): Dialog {
   const send = async (proposal: Proposal) => {
     wait("送っています");
     let reasons: string[] | null;
+    let sentSlug = slug;
     try {
-      reasons = reasonsOf(await proposal.confirm());
+      const outcome = await proposal.confirm();
+      reasons = reasonsOf(outcome);
+      if (outcome.state === "sent") sentSlug = outcome.renamedTo ?? slug;
     } catch (error) {
       console.error(error);
       reasons = [
@@ -191,7 +194,7 @@ export function openPublish(options: PublishOptions): Dialog {
       ];
     }
     if (reasons === null) {
-      if (dialog.isOpen) showSent();
+      if (dialog.isOpen) showSent(sentSlug);
     } else if (dialog.isOpen) {
       stop(reasons);
     } else {
@@ -200,9 +203,9 @@ export function openPublish(options: PublishOptions): Dialog {
     }
   };
 
-  const showSent = () => {
+  const showSent = (sentSlug: string) => {
     const results = el("div", {});
-    const url = articleUrl(slug);
+    const url = articleUrl(sentSlug);
     const address = el("p", { className: "address" });
     fill(
       dialog.body,

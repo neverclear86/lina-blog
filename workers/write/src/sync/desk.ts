@@ -15,6 +15,7 @@ import type {
   StoreResult,
 } from "./ports";
 import { freshSlug, resumeHeld, settle } from "./settle";
+import { findSlug } from "./slug";
 
 /** What the desk has last seen in the storage, for the list of the articles. */
 export type DeskView = {
@@ -141,11 +142,13 @@ export function createDesk(options: {
     const now = screen.read();
     let { slug, text } = before;
     if (now !== null && after !== null && now.text !== after.text) {
-      const isCopy =
+      // A copy of it, or the article itself with another slug.
+      const isSuccessor =
         !articles.has(after.slug) &&
-        made.articles.get(after.slug)?.copyOf === slug;
+        (made.articles.get(after.slug)?.copyOf === slug ||
+          !made.articles.has(slug));
       const merged =
-        after.slug === slug || isCopy
+        after.slug === slug || isSuccessor
           ? mergeArticle(after.text, now.text, text)
           : null;
       if (merged?.ok && merged.text !== null) {
@@ -261,21 +264,32 @@ export function createDesk(options: {
           "all",
           (state, previous) => {
             const open = screen.read();
-            const stored = open && state.articles.get(open.slug);
+            // Another screen may have published it, which can change its slug.
+            const slug =
+              open && (findSlug(open.slug, state.articles.keys()) ?? open.slug);
+            const stored = slug === null ? null : state.articles.get(slug);
             if (open !== null && !isSaved(open) && stored?.text !== open.text) {
               if (previous === mine) {
                 saveInto(state);
               } else {
-                const slug = freshSlug(clock, (it) => state.articles.has(it));
-                const text = makeCopy(open.text);
-                const copy = { slug, text, base: null, held: null };
-                state.articles.set(slug, { ...copy, copyOf: open.slug });
+                const copy = {
+                  slug: freshSlug(clock, (it) => state.articles.has(it)),
+                  text: makeCopy(open.text),
+                  copyOf: slug,
+                };
+                state.articles.set(copy.slug, {
+                  ...copy,
+                  base: null,
+                  held: null,
+                });
               }
             }
-            const text = open && (state.articles.get(open.slug)?.text ?? null);
-            if (open !== null && text !== open.text) {
-              const { slug } = open;
-              screen.show(text === null ? null : { slug, text }, "opened");
+            const text = slug && (state.articles.get(slug)?.text ?? null);
+            if (open !== null && (slug !== open.slug || text !== open.text)) {
+              screen.show(
+                slug === null || text === null ? null : { slug, text },
+                "opened",
+              );
             }
             resumeHeld(state, screen, clock);
             return null;

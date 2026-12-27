@@ -109,7 +109,10 @@ export class App implements Screen {
     if (
       article !== null &&
       view !== null &&
-      (reason === "copied" || reason === "restored" || article.slug === before)
+      (reason === "copied" ||
+        reason === "renamed" ||
+        reason === "restored" ||
+        article.slug === before)
     ) {
       // The same text goes on, as another article: the cursor and a conversion stay.
       view.slug = article.slug;
