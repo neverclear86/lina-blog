@@ -15,4 +15,5 @@ export const LIGHTNING_ADDRESS: string | undefined =
  * The URL of the page on GitHub Sponsors, such as `https://github.com/sponsors/user`. A value shows
  * the "Sponsor" button.
  */
-export const GITHUB_SPONSORS_URL: string | undefined = undefined;
+export const GITHUB_SPONSORS_URL: string | undefined =
+  "https://github.com/sponsors/neverclear86";
