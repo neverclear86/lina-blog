@@ -10,6 +10,10 @@
  * Its shape is drawn behind the text, so the outline of the focus is around it. The left margin puts
  * the lower corner on the edge of the text.
  *
+ * `.notch-button` is a 48px `--ivory` square with two corners cut off that holds only an icon: the
+ * buttons that share an article and copy an address. Its clip-path would cut an outline off, so the
+ * outline of the focus is inside it.
+ *
  * An accordion is a `<details>` between two lines, with a `--keyword` plus at the right end of its
  * `<summary>`, a minus while it is open: the one that an article writes as raw HTML, and the table of
  * contents of the narrow pages (`ArticleToc.astro`). The selectors have no specificity, so the rules
@@ -65,6 +69,39 @@ a.slant-chip:focus-visible {
 
 .slant-button:is(:hover, :focus-visible)::before {
   background: var(--ivory);
+}
+
+.notch-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: var(--ivory);
+  clip-path: var(--cut-s);
+  color: var(--logo-black);
+  cursor: pointer;
+}
+
+.notch-button[hidden] {
+  display: none;
+}
+
+.notch-button:is(:hover, :focus-visible) {
+  background: var(--logo-white);
+  color: var(--logo-black);
+}
+
+.notch-button:focus-visible {
+  outline: 3px solid var(--keyword);
+  outline-offset: -5px;
+}
+
+.notch-button svg {
+  width: 20px;
+  height: 20px;
 }
 
 :where(.article-body details, details.sheet) {

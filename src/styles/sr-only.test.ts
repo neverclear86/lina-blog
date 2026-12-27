@@ -88,6 +88,10 @@ describe("視覚的に隠す CSS", () => {
     expect(footer).toContain('<span class="sr-only">{label}</span>');
     const share = source("components/article/ArticleShare.astro");
     expect(share).toContain('<span class="sr-only">{name}</span>');
+    const support = source("components/article/ArticleSupport.astro");
+    expect(support).toContain('<span class="sr-only">{sponsorName}</span>');
+    expect(support).toContain("aria-label={zapName}");
+    expect(support).toContain("aria-label={copyName}");
     for (const text of [
       share,
       source("components/article/ArticleBody.astro"),

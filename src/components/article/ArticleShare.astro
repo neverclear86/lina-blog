@@ -7,6 +7,9 @@
  * The result of the copy is said beside the buttons for a moment (`./copy-button`). The copy button is
  * `hidden` in the HTML, and the script shows it only when the browser can write to the clipboard, so
  * that it does not appear without JavaScript or outside a secure context.
+ *
+ * The slot is for more buttons in the same row (`ArticleSupport`). They are between the icons and the
+ * result of the copy, and place themselves with `order`.
  */
 import { translate } from "../../i18n/ui";
 import { externalLinkAttrs, requireSite } from "../../lib/external-link";
@@ -43,7 +46,7 @@ const copyName = translate("ja", "articleShare.copy");
 <div class="share" data-article-share>
   {links.map(({ href, name, Icon }) => (
     <a
-      class="button"
+      class="notch-button"
       href={href}
       title={name}
       {...externalLinkAttrs(href, site, "noopener noreferrer")}
@@ -54,7 +57,7 @@ const copyName = translate("ja", "articleShare.copy");
     </a>
   ))}
   <button
-    class="button"
+    class="notch-button"
     type="button"
     title={copyName}
     aria-label={copyName}
@@ -74,6 +77,7 @@ const copyName = translate("ja", "articleShare.copy");
       </svg>
     </CopyIcons>
   </button>
+  <slot />
   <p role="status"></p>
 </div>
 
@@ -82,8 +86,8 @@ import { canCopy } from "./code-copy";
 import { wireCopyButton } from "./copy-button";
 
 for (const root of document.querySelectorAll("[data-article-share]")) {
-  const button = root.querySelector("button");
-  const status = root.querySelector<HTMLElement>("[role=status]");
+  const button = root.querySelector<HTMLButtonElement>(":scope > button");
+  const status = root.querySelector<HTMLElement>(":scope > [role=status]");
   const { url = "", done = "", fail = "" } = button?.dataset ?? {};
   if (button && status && canCopy(navigator.clipboard?.writeText, url)) {
     button.hidden = false;
@@ -100,36 +104,14 @@ for (const root of document.querySelectorAll("[data-article-share]")) {
   gap: 10px;
   margin-top: 16px;
 }
-.button {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  background: var(--ivory);
-  clip-path: var(--cut-s);
-  color: var(--logo-black);
-  cursor: pointer;
-}
-.button[hidden] {
-  display: none;
-}
-.button:is(:hover, :focus-visible) {
-  background: var(--logo-white);
-  color: var(--logo-black);
-}
-/* The notched corners cut an outline off, so the focus is drawn inside the button. */
-.button:focus-visible {
-  outline: 3px solid var(--keyword);
-  outline-offset: -5px;
-}
-.button :global(svg) {
-  width: 20px;
-  height: 20px;
-}
+/*
+ * The result takes only the width that is left in the row and wraps there. The negative margins let a
+ * long one run over the gaps above and below, so that it never moves what is around it.
+ */
 p {
-  margin: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  margin-block: -16px;
   color: var(--muted);
   font-size: 14px;
 }

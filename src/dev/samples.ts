@@ -39,6 +39,10 @@ export const sampleTopics = topicsOf({
   topics: ["Minecraft", "MOD", "長い名前のタグも途中で切らずに折り返して出す"],
 });
 
+// Where the samples of the support buttons send money: nobody's.
+export const sampleLightningAddress = "sample@example.com";
+export const sampleSponsorsUrl = "https://github.com/sponsors/example";
+
 // Items for the table of contents samples: the last has a long text with a word that has no
 // break, to show that an item wraps and never pushes the window wider.
 export const sampleToc: ComponentProps<typeof ArticleToc>["items"] = [

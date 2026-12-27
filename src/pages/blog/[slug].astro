@@ -2,10 +2,11 @@
 /**
  * The page of a blog post, `/blog/<slug>/`, in Japanese only: the head (`ArticleHead`), the body in a
  * column of at most 720px, and after it the topics of the post (`ArticleTopics`), the buttons that share
- * it (`ArticleShare`), the links to the posts one step older and newer (`PostNav`), which
- * `getStaticPaths` gives as props, and the button back to the list of posts. Before the body, a post with `sponsor` has its PR notice
- * (`SponsorNotice`) and a post with `series` the list of the parts (`ArticleSeries`). `emoji` is not
- * shown.
+ * it (`ArticleShare`) and those that send money (`ArticleSupport`, only with a value in
+ * `src/lib/support.ts`), the links to the posts one step older and newer (`PostNav`), which
+ * `getStaticPaths` gives as props, and the button back to the list of posts. Before the body, a post with
+ * `sponsor` has its PR notice (`SponsorNotice`) and a post with `series` the list of the parts
+ * (`ArticleSeries`). `emoji` is not shown.
  *
  * From 1024px the table of contents of the `h2` headings of the post (`ArticleToc`) is at the left of
  * the body and sticks below the site header; below 1024px the same items are in a closed `<details>`
@@ -28,6 +29,7 @@ import ArticleBody from "../../components/article/ArticleBody.astro";
 import ArticleHead from "../../components/article/ArticleHead.astro";
 import ArticleSeries from "../../components/article/ArticleSeries.astro";
 import ArticleShare from "../../components/article/ArticleShare.astro";
+import ArticleSupport from "../../components/article/ArticleSupport.astro";
 import ArticleToc from "../../components/article/ArticleToc.astro";
 import ArticleTopics from "../../components/article/ArticleTopics.astro";
 import PostNav from "../../components/article/PostNav.astro";
@@ -46,6 +48,7 @@ import { nostrArticleUrl } from "../../lib/blog/nostr-address";
 import { topicsOf } from "../../lib/blog/post-groups";
 import { postOgImagePath } from "../../lib/og/og-pages";
 import { NOSTR_NPUB } from "../../lib/profile-links";
+import { GITHUB_SPONSORS_URL, LIGHTNING_ADDRESS } from "../../lib/support";
 
 export const getStaticPaths = (async () =>
   blogPostPaths(await getCollection("blog"))) satisfies GetStaticPaths;
@@ -98,7 +101,14 @@ const nostrUrl = nostrArticleUrl({ npub: NOSTR_NPUB, slug });
         )}
         <ArticleBody lang="ja"><Content /></ArticleBody>
         <ArticleTopics topics={topicsOf(post.data)} />
-        <ArticleShare title={title} url={url} />
+        <ArticleShare title={title} url={url}>
+          {(LIGHTNING_ADDRESS || GITHUB_SPONSORS_URL) && (
+            <ArticleSupport
+              lightningAddress={LIGHTNING_ADDRESS}
+              sponsorsUrl={GITHUB_SPONSORS_URL}
+            />
+          )}
+        </ArticleShare>
         <PostNav prev={prev} next={next} />
         <a class="slant-button" href={BLOG_INDEX_PATH}>
           {translate("ja", "blog.index.subtitle")}

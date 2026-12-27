@@ -73,9 +73,28 @@ Astro を入れると、Worker は 3 倍の大きさになり、読み込みに 
 - **シリーズとタグ**：記事はシリーズに入れられ、`#Minecraft` のような自由な言葉のタグも付けられる。`src/lib/blog/post-groups.ts` が、`/blog/series/<slug>/` と `/blog/topics/<slug>/` のページを記事から作り、シリーズの回の番号を日付の順に付ける
 - **一覧**：シリーズの記事は、いちばん新しい回だけを出す。ほかの回の行も、`hidden` を付けて HTML に入れておく。検索（`src/components/blog/PostSearch.astro`）が、サーバーに聞かずにページの中の行から探すためである
 - **Nostr へのリンク**：記事の頭の、日付と読む時間の後ろに `nostr ↗` を置く。njump で記事を開く（`src/lib/blog/nostr-address.ts` の `nostrArticleUrl`）
+- **投げ銭**：記事の終わりの共有のアイコンの隣に、Zap と Sponsor のボタンを置く（[投げ銭のボタン](#投げ銭のボタン)）
 
 `src/content/blog-dev/` は、見た目を確かめるための記事である。
 `astro dev` と、`LINA_DEV_PAGES=1` の build だけが読み込む（[css.md](css.md#見本のページ)）。
+
+### 投げ銭のボタン
+
+受け取り先は `src/lib/support.ts` に書く。
+値を書いたものだけ、次の build からボタンが出る。
+両方とも `undefined` なら、記事のページには何も出ない。
+
+| 設定 | 出るもの |
+| :-- | :-- |
+| `LIGHTNING_ADDRESS` | Zap のボタン。押すと、その下にライトニングアドレス、コピーのボタン、ウォレットで開くリンクが出る。768px 以上では QR コードも出る |
+| `GITHUB_SPONSORS_URL` | GitHub Sponsors を新しいタブで開く、Sponsor のリンク |
+
+部品は `src/components/article/ArticleSupport.astro` で、`ArticleShare.astro` の slot に入れる。
+リンクと QR コードの中身は、アドレスから作った LNURL である（`src/lib/lightning-address.ts`）。
+アドレスの形が正しくないと、build が失敗する。
+アドレスの持ち主がいるか、受け取れるかは確かめない。
+QR コードは build のときに SVG にする（`src/lib/qr-code.ts`）ので、ブラウザーには QR コードを作るコードを送らない。
+Zap のボタンはスクリプトが出すので、JavaScript が動かないときは Sponsor のリンクだけが残る。
 
 ## Markdown の変換
 
