@@ -1,0 +1,353 @@
+---
+/**
+ * The buttons at the end of an article that send money, in the slot of `ArticleShare`, in Japanese
+ * only: "Zap" with `lightningAddress` and "Sponsor", a link to GitHub Sponsors, with `sponsorsUrl`.
+ *
+ * "Zap" opens a panel under the row: the Lightning address with a button that copies it, a link that
+ * opens a wallet, and from 768px the same link as a QR code for the wallet of a phone. The QR code is
+ * drawn when the site is built. The Zap button and the copy button are `hidden` in the HTML and the
+ * script shows them, the latter only when the browser can write to the clipboard, so that no button
+ * appears that does nothing. The script also gives the panel its id, one for each on the page.
+ *
+ * The result of the copy takes the place of the label above the address for a moment, so that nothing
+ * moves.
+ */
+import { translate } from "../../i18n/ui";
+import { externalLinkAttrs, requireSite } from "../../lib/external-link";
+import { lightningQrText, lightningUri } from "../../lib/lightning-address";
+import { qrCode } from "../../lib/qr-code";
+import ExternalNote from "../site/ExternalNote.astro";
+import CopyIcons from "./CopyIcons.astro";
+
+interface Props {
+  /** The Lightning address, `user@domain`. */
+  lightningAddress?: string | undefined;
+  /** The URL of the page on GitHub Sponsors. */
+  sponsorsUrl?: string | undefined;
+}
+
+const { lightningAddress, sponsorsUrl } = Astro.props;
+const site = requireSite(Astro.site);
+const qr = lightningAddress && qrCode(lightningQrText(lightningAddress));
+const zapName = translate("ja", "articleSupport.zapName");
+const sponsorName = translate("ja", "articleSupport.sponsorName");
+const copyName = translate("ja", "articleSupport.copy");
+---
+
+<div class="support" data-article-support>
+  <div class="buttons">
+    {lightningAddress && (
+      <button
+        class="outline-button"
+        type="button"
+        title={zapName}
+        aria-label={zapName}
+        aria-expanded="false"
+        data-zap
+        hidden
+      >
+        <svg
+          class="bolt"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            fill="currentColor"
+            d="M14.5 1.5L4 14h6.6L8.6 22.5L20 9.5h-7z"
+          ></path>
+        </svg>
+        {translate("ja", "articleSupport.zap")}
+      </button>
+    )}
+    {sponsorsUrl && (
+      <a
+        class="outline-button"
+        href={sponsorsUrl}
+        title={sponsorName}
+        {...externalLinkAttrs(sponsorsUrl, site)}
+      >
+        <svg
+          class="heart"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            fill="currentColor"
+            d="M12 21.2L3.2 12.4a5.7 5.7 0 0 1 8.1-8.1l.7.7.7-.7a5.7 5.7 0 0 1 8.1 8.1z"
+          ></path>
+        </svg>
+        <span aria-hidden="true">
+          {translate("ja", "articleSupport.sponsor")}
+        </span>
+        <span class="sr-only">{sponsorName}</span>
+        <ExternalNote lang="ja" />
+      </a>
+    )}
+  </div>
+  {lightningAddress && qr && (
+    <div class="panel" data-zap-panel hidden>
+      <svg
+        class="qr"
+        viewBox={`0 0 ${qr.size} ${qr.size}`}
+        role="img"
+        aria-label={translate("ja", "articleSupport.qr")}
+        shape-rendering="crispEdges"
+      >
+        <path d={qr.path}></path>
+      </svg>
+      <div class="pay">
+        <div class="row">
+          <div class="address">
+            <p class="label">{translate("ja", "articleSupport.address")}</p>
+            <p class="status" role="status"></p>
+            <p class="value">{lightningAddress}</p>
+          </div>
+          <button
+            class="notch-button"
+            type="button"
+            title={copyName}
+            aria-label={copyName}
+            data-address={lightningAddress}
+            data-done={translate("ja", "articleShare.copyDone")}
+            data-fail={translate("ja", "articleSupport.copyFail")}
+            hidden
+          >
+            <CopyIcons>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  d="M8.5 8.5V4H20v11.5h-4.5M4 8.5h11.5V20H4z"
+                ></path>
+              </svg>
+            </CopyIcons>
+          </button>
+        </div>
+        <a class="slant-button wallet" href={lightningUri(lightningAddress)}>
+          {translate("ja", "articleSupport.wallet")}
+        </a>
+      </div>
+    </div>
+  )}
+</div>
+
+<script>
+import { canCopy } from "./code-copy";
+import { wireCopyButton } from "./copy-button";
+
+const roots = document.querySelectorAll("[data-article-support]");
+for (const [index, root] of roots.entries()) {
+  const zap = root.querySelector<HTMLButtonElement>("[data-zap]");
+  const panel = root.querySelector<HTMLElement>("[data-zap-panel]");
+  if (!zap || !panel) continue;
+  panel.id = `zap-panel-${index + 1}`;
+  zap.setAttribute("aria-controls", panel.id);
+  zap.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    zap.setAttribute("aria-expanded", String(!panel.hidden));
+  });
+  zap.hidden = false;
+
+  const button = panel.querySelector("button");
+  const status = panel.querySelector<HTMLElement>("[role=status]");
+  const { address = "", done = "", fail = "" } = button?.dataset ?? {};
+  if (button && status && canCopy(navigator.clipboard?.writeText, address)) {
+    button.hidden = false;
+    wireCopyButton({ button, status, text: address, done, fail });
+  }
+}
+</script>
+
+<style>
+/* The buttons and the panel are items of the row of `ArticleShare`. */
+.support {
+  display: contents;
+}
+/* The 5px at the sides are what the slanted ends of a button take outside its box. */
+.buttons {
+  display: flex;
+  gap: 12px;
+  order: 1;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding-inline: 5px;
+}
+.outline-button {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-sizing: border-box;
+  max-width: 200px;
+  height: 48px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  isolation: isolate;
+}
+.outline-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--line-strong);
+  transform: skewX(var(--slant));
+}
+.outline-button svg {
+  flex: none;
+  color: var(--keyword);
+}
+.outline-button:is(:focus-visible, [aria-expanded="true"]) {
+  color: var(--ink);
+}
+.outline-button:is(:focus-visible, [aria-expanded="true"]) svg {
+  color: inherit;
+}
+.outline-button:is(:focus-visible, [aria-expanded="true"])::before {
+  border-color: var(--ivory);
+  background: var(--ivory);
+}
+/* After a tap the hover stays, and a closed button would look like an open one. */
+@media (hover: hover) {
+  .outline-button:hover {
+    color: var(--ink);
+  }
+  .outline-button:hover svg {
+    color: inherit;
+  }
+  .outline-button:hover::before {
+    border-color: var(--ivory);
+    background: var(--ivory);
+  }
+}
+/* The outline of the focus has the shape of the button. */
+.outline-button:focus-visible {
+  outline: none;
+}
+.outline-button:focus-visible::before {
+  outline: 2px solid var(--keyword);
+  outline-offset: 2px;
+}
+.bolt {
+  width: 21px;
+  height: 21px;
+}
+.heart {
+  width: 19px;
+  height: 19px;
+}
+.panel {
+  order: 2;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+:is(.outline-button, .panel)[hidden] {
+  display: none;
+}
+.qr {
+  display: none;
+  flex: none;
+  width: 176px;
+  height: 176px;
+  background: var(--ivory);
+  fill: var(--logo-black);
+  forced-color-adjust: none;
+}
+.pay {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.address {
+  position: relative;
+  min-width: 0;
+}
+.address p {
+  margin: 0;
+  line-height: 1.6;
+}
+.address :is(.label, .status) {
+  color: var(--muted);
+  font-size: 14px;
+}
+/* The result ends at the bottom of the label, and a long one grows up into the empty space above. */
+.address .status {
+  position: absolute;
+  inset: auto 0 100%;
+  transform: translateY(1lh);
+}
+.label:has(+ .status:not(:empty)) {
+  visibility: hidden;
+}
+.address .value {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .address {
+    flex: 1 1 0;
+  }
+  .wallet {
+    align-self: stretch;
+    margin-inline: 5px;
+    text-align: center;
+  }
+}
+
+@media (min-width: 768px) {
+  .buttons {
+    order: 0;
+    width: auto;
+    margin: 0 0 0 26px;
+    padding: 0;
+  }
+  .outline-button {
+    flex: none;
+    max-width: none;
+    padding-inline: 22px;
+  }
+  .panel {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    margin-top: 22px;
+    padding-top: 28px;
+  }
+  .qr {
+    display: block;
+  }
+  .pay {
+    gap: 22px;
+  }
+  .address .value {
+    font-size: 20px;
+  }
+}
+</style>

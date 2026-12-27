@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 const WIRED: readonly (readonly [file: string, links: number])[] = [
   ["components/article/ArticleHead.astro", 1],
   ["components/article/ArticleShare.astro", 1],
+  ["components/article/ArticleSupport.astro", 1],
   ["components/article/SponsorNotice.astro", 1],
   ["components/home/BlogSection.astro", 2],
   ["components/home/ContactSection.astro", 2],

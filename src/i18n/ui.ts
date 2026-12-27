@@ -13,6 +13,18 @@ const ja = {
   "articleShare.copyDone": "コピーしました！",
   "articleShare.copyFail":
     "コピーできませんでした。アドレスバーから URL をコピーしてください",
+  // Buttons after them that send money (src/components/article/ArticleSupport.astro): the text and the
+  // name of each, and what the panel of the Zap button holds.
+  "articleSupport.zap": "Zap",
+  "articleSupport.zapName": "Zap を送る",
+  "articleSupport.sponsor": "Sponsor",
+  "articleSupport.sponsorName": "GitHub Sponsors で支援",
+  "articleSupport.address": "ライトニングアドレス",
+  "articleSupport.copy": "アドレスをコピー",
+  "articleSupport.copyFail":
+    "コピーできませんでした。アドレスを選んでコピーしてください",
+  "articleSupport.qr": "ライトニングアドレスの QR コード",
+  "articleSupport.wallet": "ウォレットで開く",
   // Name of the name logo in the first section of the top page.
   "blog.author": "創好リナ",
   // Labels of the post tags. The Japanese labels are the tag names in the frontmatter.
@@ -176,6 +188,15 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     "articleShare.copyDone": "Copied the link.",
     "articleShare.copyFail":
       "Couldn't copy. Copy the URL from the address bar.",
+    "articleSupport.zap": "Zap",
+    "articleSupport.zapName": "Send a Zap",
+    "articleSupport.sponsor": "Sponsor",
+    "articleSupport.sponsorName": "Sponsor on GitHub Sponsors",
+    "articleSupport.address": "Lightning address",
+    "articleSupport.copy": "Copy address",
+    "articleSupport.copyFail": "Couldn't copy. Select the address and copy it.",
+    "articleSupport.qr": "QR code of the Lightning address",
+    "articleSupport.wallet": "Open in a wallet",
     "blog.author": "Tsukusu Lina",
     "blog.tag.diary": "Diary",
     "blog.tag.tech": "Tech",

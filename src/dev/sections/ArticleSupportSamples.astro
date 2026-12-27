@@ -1,0 +1,28 @@
+---
+import ArticleShare from "../../components/article/ArticleShare.astro";
+import ArticleSupport from "../../components/article/ArticleSupport.astro";
+import { sampleLightningAddress, sampleSponsorsUrl } from "../samples";
+
+const post = {
+  title: "サンプルの記事の題",
+  url: "https://ikili.pro/blog/sample/",
+};
+---
+
+<section id="article-support" class="dev-section">
+  <h2>投げ銭</h2>
+  <div class="dev-stack">
+    <ArticleShare {...post}>
+      <ArticleSupport
+        lightningAddress={sampleLightningAddress}
+        sponsorsUrl={sampleSponsorsUrl}
+      />
+    </ArticleShare>
+    <ArticleShare {...post}>
+      <ArticleSupport lightningAddress={sampleLightningAddress} />
+    </ArticleShare>
+    <ArticleShare {...post}>
+      <ArticleSupport sponsorsUrl={sampleSponsorsUrl} />
+    </ArticleShare>
+  </div>
+</section>

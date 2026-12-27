@@ -23,7 +23,7 @@ CSS は、素の CSS で書く。
 | `src/styles/tokens.css` | 色。ページの色のほとんどは、舞台の色（`--stage-*`）に別の名前を付けたものである。コードブロックの色は `--code-*`。書く画面もこのファイルを使うので、変えると書く画面の色も変わる |
 | `src/styles/global.css` | ページの枠、中身の幅（`.page-width`。余白を含めて最大 1440px で、中央に置く）、書体、`html` の変数、リンク、キーボードのフォーカスの枠、スクロールの余白 |
 | `src/styles/sr-only.css` | `.sr-only` と、フォーカスが来るまで隠しておく `.sr-only-focusable`（本文へ飛ぶリンクに使う） |
-| `src/styles/parts.css` | 部品と記事の両方で使う形。斜めの札（`.slant-chip`）、ページの終わりの斜めのリンク（`.slant-button`）、アコーディオン |
+| `src/styles/parts.css` | 部品と記事の両方で使う形。斜めの札（`.slant-chip`）、ページの終わりの斜めのリンク（`.slant-button`）、角を切ったアイコンのボタン（`.notch-button`）、アコーディオン |
 | `src/markdown/article.css` | Markdown からできる要素。`.article-body` の下に書く |
 | `src/markdown/highlight.css` | コードブロック |
 

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cssOfAstro, parseCss, rulesFor, valueIn } from "../test/css-source";
+import { parseCss, rulesFor, valueIn } from "../test/css-source";
 
 /** Returns a file under `src/` as text. */
 function read(path: string): string {
@@ -51,13 +51,10 @@ describe("アコーディオン", () => {
 });
 
 describe("角を切ったボタン", () => {
-  it("記事の共有のボタンは、輪が clip-path で切れないよう内側に描く", () => {
-    const share = parseCss(
-      cssOfAstro(read("components/article/ArticleShare.astro")),
-    );
-    const [button] = rulesFor(share, ".button");
+  it("輪が clip-path で切れないよう内側に描く", () => {
+    const [button] = rulesFor(PARTS, ".notch-button");
     expect(valueIn(button, "clip-path")).toBeDefined();
-    const [focus] = rulesFor(share, ".button:focus-visible");
+    const [focus] = rulesFor(PARTS, ".notch-button:focus-visible");
     expect(valueIn(focus, "outline-offset")).toMatch(/^-/);
   });
 });

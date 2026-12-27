@@ -69,8 +69,6 @@ describe("サービスのアイコン", () => {
     const part = (path: string) =>
       readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
     expect(part("site/SiteFooter.astro")).toContain("color: var(--logo-white)");
-    expect(part("article/ArticleShare.astro")).toContain(
-      "color: var(--logo-black)",
-    );
+    expect(part("../styles/parts.css")).toContain("color: var(--logo-black)");
   });
 });

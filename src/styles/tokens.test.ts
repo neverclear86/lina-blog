@@ -71,7 +71,7 @@ const PAGE_TEXT_PAIRS: readonly Pair[] = [
   ["--text", ["--rail", "--bg"]],
   // The name of the file of a code block.
   ["--muted", "--panel"],
-  // A tag, `PR` and the current item of the tag filter.
+  // A tag, `PR`, the current item of the tag filter, and a hovered or open support button.
   ["--ink", "--ivory"],
   // The current item of the site header, a hovered post and tag, the skip link and the label of a
   // warning.
@@ -94,7 +94,8 @@ const UI_PAIRS: readonly Pair[] = [
   // a post in a list and the check mark in a checked box.
   ["--text", ["--rail", "--bg"]],
   ["--ink", "--keyword"],
-  // A share button: its ground, its icon at rest and with the focus, and its focus ring.
+  // A share button: its ground, its icon at rest and with the focus, and its focus ring. The QR code
+  // of the Lightning address has the colors of its rest.
   ["--ivory", "--bg"],
   ["--logo-black", "--ivory"],
   ["--logo-black", "--logo-white"],
