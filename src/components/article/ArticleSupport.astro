@@ -29,6 +29,8 @@ interface Props {
 const { lightningAddress, sponsorsUrl } = Astro.props;
 const site = requireSite(Astro.site);
 const qr = lightningAddress && qrCode(lightningQrText(lightningAddress));
+// A long address breaks before its "@" first.
+const [user, domain] = lightningAddress?.split("@") ?? [];
 const zapName = translate("ja", "articleSupport.zapName");
 const sponsorName = translate("ja", "articleSupport.sponsorName");
 const copyName = translate("ja", "articleSupport.copy");
@@ -102,7 +104,7 @@ const copyName = translate("ja", "articleSupport.copy");
           <div class="address">
             <p class="label">{translate("ja", "articleSupport.address")}</p>
             <p class="status" role="status"></p>
-            <p class="value">{lightningAddress}</p>
+            <p class="value">{[user, <wbr />, `@${domain}`]}</p>
           </div>
           <button
             class="notch-button"

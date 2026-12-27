@@ -8,7 +8,8 @@
  * The Lightning address that zaps go to, such as `user@example.com`. A value shows the "Zap" button,
  * and one that is not a Lightning address stops the build (`lightningUri`).
  */
-export const LIGHTNING_ADDRESS: string | undefined = undefined;
+export const LIGHTNING_ADDRESS: string | undefined =
+  "hatefulmuscle556@walletofsatoshi.com";
 
 /**
  * The URL of the page on GitHub Sponsors, such as `https://github.com/sponsors/user`. A value shows
