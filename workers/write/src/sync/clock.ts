@@ -1,8 +1,8 @@
 import type { Clock } from "./ports";
+import { slugDay } from "./slug";
 
 const LETTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
 const SUFFIX_LENGTH = 6;
-const JAPAN_MS = 9 * 60 * 60_000;
 
 /**
  * Makes a slug: the date in Japan and 6 letters or digits, such as `20261225-k3x9a2`.
@@ -14,7 +14,6 @@ export function makeSlug(
   now: number,
   random: (count: number) => Uint8Array,
 ): string {
-  const day = new Date(now + JAPAN_MS).toISOString().slice(0, 10);
   let suffix = "";
   while (suffix.length < SUFFIX_LENGTH) {
     for (const byte of random(SUFFIX_LENGTH)) {
@@ -23,7 +22,7 @@ export function makeSlug(
       suffix += LETTERS[byte % LETTERS.length];
     }
   }
-  return `${day.replaceAll("-", "")}-${suffix}`;
+  return `${slugDay(now)}-${suffix}`;
 }
 
 /** The {@link Clock} of the browser. */

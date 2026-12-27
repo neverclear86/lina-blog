@@ -75,6 +75,7 @@ function checkedOf(view: ReleaseView): Checked {
     notes.push(`リンク先の記事 ${slug} は、公開中ではありません。`);
   }
   return {
+    slug: view.publicSlug,
     text: view.after,
     publicText: view.before ?? "",
     problems: view.problems.map((problem) => problem.message),
@@ -190,7 +191,7 @@ export function openDesk(screen: Screen): Desk {
       case "done":
         sentAt = clock.newId();
         void readResults();
-        return { state: "sent" };
+        return { state: "sent", renamedTo: result.renamedTo };
       case "unchanged":
         return {
           state: "stopped",

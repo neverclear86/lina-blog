@@ -34,9 +34,12 @@ describe("無作為の試験", () => {
       // The stories must have what the rules are for.
       const { copies, held, updated, moved, checking, takeovers, kills } =
         total;
+      const { renamed, followed } = total;
       expect(
         [copies, held, updated, moved, checking, takeovers, kills].indexOf(0),
       ).toBe(-1);
+      expect(renamed).toBeGreaterThan(runs / 30);
+      expect(followed).toBeGreaterThan(runs / 30);
     },
     10_000 + RUNS * 1000,
   );

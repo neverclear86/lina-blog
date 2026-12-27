@@ -19,7 +19,7 @@ export type ArticleViewOptions = {
   slug: string;
   text: string;
   vim: boolean;
-  /** Called with the slug, which changes when the article becomes a copy. */
+  /** Called with the slug, which changes when the article becomes a copy or goes out. */
   loadPhoto: (slug: string, name: string) => ReturnType<LoadPhoto>;
   addPhoto: (photo: Blob) => Promise<string>;
   onInput: () => void;

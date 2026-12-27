@@ -1,3 +1,5 @@
+import { findSlug, isSameArticle } from "../sync/slug";
+
 /** Where the author was in each article, on this device. */
 export type Whereabouts = { cursor: number | null; first: number };
 
@@ -15,11 +17,12 @@ function read(): [slug: string, place: Whereabouts][] {
 }
 
 export function placeOf(slug: string): Whereabouts | null {
-  return new Map(read()).get(slug) ?? null;
+  const places = new Map(read());
+  return places.get(findSlug(slug, places.keys()) ?? slug) ?? null;
 }
 
 export function keepPlace(slug: string, place: Whereabouts): void {
-  const others = read().filter(([other]) => other !== slug);
+  const others = read().filter(([other]) => !isSameArticle(other, slug));
   try {
     localStorage.setItem(
       KEY,

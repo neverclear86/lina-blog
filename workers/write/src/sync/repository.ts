@@ -13,6 +13,7 @@ import type {
   Store,
   StoredArticle,
   TreeChange,
+  TreeFile,
 } from "./ports";
 import { answered, Interrupted, type Problem, stored } from "./problem";
 
@@ -27,6 +28,8 @@ export type Remote = {
   commit: string;
   /** The SHA of its tree. */
   tree: string;
+  /** Every file in it. */
+  files: TreeFile[];
   /** The files in the directory of each article, by slug and name. */
   directories: Map<string, Map<string, { sha: string; regular: boolean }>>;
   /** The texts as they are, by slug. */
@@ -34,6 +37,20 @@ export type Remote = {
   /** The slugs whose `index.md` is not a regular file in UTF-8. */
   unreadable: Set<string>;
 };
+
+const under = ({ files }: Remote, slug: string) =>
+  files.filter(({ path }) => path.startsWith(`articles/${slug}/`));
+
+/**
+ * Whether the directory of an article can get another name: nothing has that name yet, and it has
+ * only regular files, which a commit from here can write.
+ */
+export function canRename(remote: Remote, from: string, to: string): boolean {
+  return (
+    under(remote, to).length === 0 &&
+    under(remote, from).every(({ regular }) => regular)
+  );
+}
 
 /** The outcome of {@link Repository.loadImage}. */
 export type LoadedImage =
@@ -48,7 +65,7 @@ export type Repository = {
   /**
    * Makes the commits after `remote`, one for each article, with the images that the texts use and
    * the directory of the article does not have. An image that cannot be found is left out: the text
-   * is worth sending without it.
+   * is worth sending without it. An article that gets another slug takes all its files along.
    *
    * @param message Makes the message from the slug.
    * @returns The last commit, and the names of the images that were left out.
@@ -189,7 +206,7 @@ export function createRepository(options: {
       if (text === null) unreadable.add(slug);
       else found.set(slug, text);
     }
-    latest = { commit, tree, directories, texts: found, unreadable };
+    latest = { commit, tree, files, directories, texts: found, unreadable };
     return latest;
   }
 
@@ -223,15 +240,15 @@ export function createRepository(options: {
   async function imageChanges(
     owner: string,
     remote: Remote,
-    { slug, text, copyOf }: Write,
+    { slug, text, copyOf, renamedFrom = slug }: Write,
     index: ImageIndex,
     again: boolean,
   ): Promise<{ changes: TreeChange[]; missing: string[] }> {
-    const directory = remote.directories.get(slug);
+    const directory = remote.directories.get(renamedFrom);
     const names = listImageNames(text ?? "").filter(
       (name) => !directory?.has(name),
     );
-    const slugs = lineage(slug, copyOf);
+    const slugs = lineage(renamedFrom, copyOf);
     const { done, failure } = await inParallel(names, async (name) => {
       const found = findImage(index, slugs, name);
       return { ok: true, value: found && (await upload(owner, found, again)) };
@@ -253,7 +270,7 @@ export function createRepository(options: {
     base: string,
     write: Write,
   ): Promise<{ tree: string; missing: string[] }> {
-    const { slug, text } = write;
+    const { slug, text, renamedFrom } = write;
     if (text === null) {
       const names = [...(remote.directories.get(slug)?.keys() ?? [])];
       const changes = names
@@ -264,11 +281,18 @@ export function createRepository(options: {
         missing: [],
       };
     }
+    const moves: TreeChange[] = [];
+    for (const { path, sha } of renamedFrom ? under(remote, renamedFrom) : []) {
+      const name = path.slice(`articles/${renamedFrom}/`.length);
+      moves.push({ path, sha: null });
+      if (name !== INDEX) moves.push({ path: `articles/${slug}/${name}`, sha });
+    }
     const index = stored(await store.readImages());
     for (let again = false; ; again = true) {
       const images = await imageChanges(owner, remote, write, index, again);
       const { changes, missing } = images;
       const made = await github.createTree(base, [
+        ...moves,
         { path: `articles/${slug}/${INDEX}`, text },
         ...changes,
       ]);

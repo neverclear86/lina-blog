@@ -129,6 +129,12 @@ export type SentArticle = Forward & {
   slug: string;
   /** The copy that keeps the text of this device, when the two clashed. */
   copy: { slug: string; text: string } | null;
+  /**
+   * The slug that the article has from this commit on. The article under that slug is in the same
+   * list, as if it were new. A version of this page that does not know this field takes the two for
+   * one article that was deleted and one that came, which loses nothing.
+   */
+  renamedTo?: string;
 };
 
 /** What a button does to an article. An update of a published article is `publish` too. */
@@ -139,7 +145,11 @@ export type Sending = {
   commit: string;
   articles: SentArticle[];
   /** Set when a button made it, and not the sync. */
-  release: { slug: string; kind: ReleaseKind } | null;
+  release: {
+    /** The slug that the article had when the button was pressed. */
+    slug: string;
+    kind: ReleaseKind;
+  } | null;
 };
 
 /** The commit whose statuses tell how the last publication went. */
@@ -257,10 +267,12 @@ export type OpenArticle = { slug: string; text: string };
  * - `opened`: the author asked for it, or closed the article.
  * - `copied`: the text on the screen lives on as a copy. The body is the same, so that the cursor
  *   and a conversion go on; only the title and `published` differ.
+ * - `renamed`: the same article with the same text has another slug now.
  * - `deleted`: the article was deleted on GitHub.
  * - `restored`: the storage refused a change that the screen had already shown.
  */
-export type ShowReason = "opened" | "copied" | "deleted" | "restored";
+export type ShowReason =
+  "opened" | "copied" | "renamed" | "deleted" | "restored";
 
 /**
  * The screen. Its functions are called inside transactions, so they do their work at once. After

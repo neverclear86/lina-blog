@@ -90,6 +90,50 @@ function keepAsCopy(
   }
 }
 
+/**
+ * Writes down that an article gets another slug: as one that goes and one that comes. `settle` puts
+ * the two together again.
+ *
+ * @param from The slug before.
+ * @param article What is to become of the article, under its new slug.
+ */
+export function splitRenamed(
+  from: string,
+  { slug, read, sent, base, copy }: SentArticle,
+): SentArticle[] {
+  return [
+    // The copy is here, because the text that it keeps is.
+    { slug: from, read, sent: null, base: null, copy, renamedTo: slug },
+    { slug, read: null, sent, base, copy: null },
+  ];
+}
+
+/**
+ * Gives an article of the device its new slug, with its text and base as they are.
+ *
+ * @returns Whether it was done. It is not when the article is gone or the slug is taken.
+ */
+function rename(
+  state: DeviceState,
+  screen: Screen,
+  from: string,
+  to: string,
+): boolean {
+  const article = state.articles.get(from);
+  if (article === undefined || state.articles.has(to)) return false;
+  state.articles.delete(from);
+  state.articles.set(to, { ...article, slug: to });
+  for (const copy of [...state.articles.values()]) {
+    if (copy.copyOf !== from) continue;
+    state.articles.set(copy.slug, { ...copy, copyOf: to });
+  }
+  const open = screen.read();
+  if (open?.slug === from) {
+    screen.show({ slug: to, text: open.text }, "renamed");
+  }
+  return true;
+}
+
 /** Brings one article forward by what the sync made of the text that it had read. */
 function forward(
   state: DeviceState,
@@ -189,7 +233,17 @@ export function settle(
   articles: readonly SentArticle[],
 ): void {
   resumeHeld(state, screen, clock);
-  for (const { slug, copy, ...step } of articles) {
+  /** What was written down under the old slugs, by the new ones. */
+  const renamed = new Map<string, SentArticle>();
+  for (const old of articles) {
+    const { slug, renamedTo } = old;
+    if (renamedTo === undefined) continue;
+    if (rename(state, screen, slug, renamedTo)) renamed.set(renamedTo, old);
+  }
+  for (const { slug, renamedTo, sent, base, ...own } of articles) {
+    if (renamedTo !== undefined && renamed.has(renamedTo)) continue;
+    const { read, copy } = renamed.get(slug) ?? own;
+    const step = { read, sent, base };
     if (copy !== null) {
       const { slug: copySlug, text } = copy;
       const target = { slug: copySlug, base: text };

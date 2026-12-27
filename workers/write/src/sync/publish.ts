@@ -17,13 +17,19 @@ import type { Desk, Shift } from "./desk";
 import type { Write } from "./plan";
 import type { Clock, GitHub, ReleaseKind, Screen, SentArticle } from "./ports";
 import { type Problem, problemOf, stored } from "./problem";
-import type { Repository } from "./repository";
-import { normalize } from "./settle";
+import { canRename, type Repository } from "./repository";
+import { isOut, normalize, splitRenamed } from "./settle";
+import { isSameArticle, slugDay, slugOnDay } from "./slug";
 import type { Sync, SyncResult } from "./sync";
 
 /** What the author sees before confirming. */
 export type ReleaseView = {
   slug: string;
+  /**
+   * The slug under which it goes out when the button is confirmed now. It differs from `slug` when
+   * the article goes out for the first time, on another day than the one in its slug.
+   */
+  publicSlug: string;
   kind: ReleaseKind;
   /** The text that is out now, or `null` when the article is not out. */
   before: string | null;
@@ -64,14 +70,16 @@ export type ReleaseStop =
 /**
  * What became of a confirmed button.
  *
- * - `done`: `main` contains the commit, and the workflow starts.
+ * - `done`: `main` contains the commit, and the workflow starts. `renamedTo` is the new slug of the
+ *   article when it got one.
  * - `unchanged`: GitHub has this text already.
  * - `checking`: no answer arrived. The next sync sends the same commit again and tells the outcome
  *   in {@link SyncResult}. Until then the article can be written but not deleted or published.
  * - `stopped`: nothing went out.
  */
 export type ReleaseResult =
-  | { kind: "done" | "unchanged" | "checking" }
+  | { kind: "done"; renamedTo?: string }
+  | { kind: "unchanged" | "checking" }
   | { kind: "stopped"; stop: ReleaseStop };
 
 /** An article that has been synced and checked, and waits for the author to confirm. */
@@ -186,7 +194,12 @@ export function createPublisher(options: {
     );
     if (open?.slug !== slug) {
       const now = open && desk.view().articles.get(open.slug);
-      if (now?.copyOf === slug) return stop({ reason: "copied" });
+      if (now?.copyOf && isSameArticle(now.copyOf, slug)) {
+        return stop({ reason: "copied" });
+      }
+      if (now && isSameArticle(now.slug, slug)) {
+        return stop({ reason: "turned", published: isOut(now) });
+      }
       return stop({ reason: open === null ? "deleted" : "closed" });
     }
     if (held !== null || at === null) return stop({ reason: "composing" });
@@ -205,6 +218,15 @@ export function createPublisher(options: {
     const write = (text: string): Write => ({ slug, text, copyOf });
     const files = await repository.filesFor(shift.owner, remote, write(shown));
 
+    /** The slug under which `shown` goes out at a time. */
+    const slugAt = (time: number): string => {
+      if (kind !== "publish" || published) return slug;
+      const next = slugOnDay(slug, shown, slugDay(time));
+      const isFree =
+        canRename(remote, slug, next) && !desk.view().articles.has(next);
+      return isFree ? next : slug;
+    };
+
     const look = (): ReleaseView => {
       const after = setPublished(shown, kind === "publish");
       const checked =
@@ -214,6 +236,7 @@ export function createPublisher(options: {
       const links = kind === "publish" ? listLinkedSlugs(after) : [];
       return {
         slug,
+        publicSlug: slugAt(clock.now()),
         kind,
         before: published ? base : null,
         after,
@@ -231,22 +254,37 @@ export function createPublisher(options: {
     const commit = async (): Promise<ReleaseResult> => {
       if (view.problems.length > 0)
         return stopped({ reason: "problems", view });
+      const time = Math.floor(clock.now() / 1000) * 1000;
+      const out = slugAt(time);
+      const isRenamed = out !== slug;
       let text = view.after;
       if (kind === "publish" && isEmptyValue(getField(text, "date"))) {
-        const seconds = Math.floor(clock.now() / 1000);
-        text = setField(text, "date", new Date(seconds * 1000));
+        text = setField(text, "date", new Date(time));
       }
-      const article = { slug, read: shown, sent: text, base: text, copy: null };
+      const article = {
+        slug: out,
+        read: shown,
+        sent: text,
+        base: text,
+        copy: null,
+      };
+      const articles = isRenamed ? splitRenamed(slug, article) : [article];
       try {
         if (remote.texts.get(slug) === text) {
-          stored(await shift.settle(remote.commit, [article]));
+          stored(await shift.settle(remote.commit, articles));
           return { kind: "unchanged" };
         }
         const made = await repository.commit(
           shift.owner,
           remote,
-          [write(text)],
-          () => `${slug}\n`,
+          [
+            {
+              ...write(text),
+              slug: out,
+              ...(isRenamed && { renamedFrom: slug }),
+            },
+          ],
+          (it) => `${it}\n`,
         );
         if (kind === "publish" && made.missing.length > 0) {
           return stopped({ reason: "image_missing", names: made.missing });
@@ -255,12 +293,15 @@ export function createPublisher(options: {
           await shift.update([], (state) => {
             state.sending = {
               commit: made.commit,
-              articles: [article],
+              articles,
               release: { slug, kind },
             };
           }),
         );
-        return await deliver(shift, made.commit, [article]);
+        const result = await deliver(shift, made.commit, articles);
+        return result.kind === "done" && isRenamed
+          ? { ...result, renamedTo: out }
+          : result;
       } catch (error) {
         return stopped({ reason: "failed", problem: problemOf(error) });
       }

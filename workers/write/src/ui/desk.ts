@@ -80,6 +80,8 @@ export type ButtonKind = "publish" | "update" | "withdraw";
 
 /** What goes out, as it was checked last. */
 export type Checked = {
+  /** The slug under which it goes out. The day in it can still change until it is confirmed. */
+  slug: string;
   text: string;
   /** The text that is out now. Empty when the article is a draft. */
   publicText: string;
@@ -107,7 +109,11 @@ export type Preparation =
 
 /** What came of a button after it was confirmed. */
 export type Outcome =
-  | { state: "sent" }
+  | {
+      state: "sent";
+      /** The slug that the article has now, when it got another one. */
+      renamedTo?: string;
+    }
   /** The answer did not arrive. The next sync finds out. */
   | { state: "checking" }
   | { state: "stopped"; reasons: string[] };
