@@ -1,8 +1,9 @@
 ---
 /**
  * The last section of the top page: the email address, the line about a DM on Twitter
- * (self-proclaimed X), the profiles on other services, and the end of the page with the copyright
- * and, on a narrow window, the link to the page in the other language.
+ * (self-proclaimed X), Marshmallow for anonymous messages, the profiles on other services, and the
+ * end of the page with the copyright and, on a narrow window, the link to the page in the other
+ * language.
  *
  * The address is written out on its `mailto:` link, because the link does nothing for a reader
  * without a mail app. The button beside it copies the address with the Clipboard API and reads the
@@ -15,6 +16,7 @@ import { useTranslations } from "../../i18n/ui";
 import { externalLinkAttrs, requireSite } from "../../lib/external-link";
 import {
   CONTACT_EMAIL,
+  MARSHMALLOW,
   PROFILE_LINKS,
   profileLink,
 } from "../../lib/profile-links";
@@ -35,10 +37,11 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const site = requireSite(Astro.site);
 const twitter = profileLink("twitter");
-/** The profiles in the list: not the one that the line about a DM links to, nor Zenn, which the articles link to. */
-const profiles = PROFILE_LINKS.filter(
-  ({ id }) => id !== "twitter" && id !== "zenn",
-);
+/** The links in the list: Marshmallow, then the profiles, but not the one that the line about a DM links to, nor Zenn, which the articles link to. */
+const links = [
+  MARSHMALLOW,
+  ...PROFILE_LINKS.filter(({ id }) => id !== "twitter" && id !== "zenn"),
+];
 const others = languageLinks(lang, Astro.url.pathname);
 ---
 
@@ -72,7 +75,7 @@ const others = languageLinks(lang, Astro.url.pathname);
     >{t("contact.dm.after")}
   </p>
   <ul class="links in" aria-label={t("hero.links")}>
-    {profiles.map(({ label, url, note }) => (
+    {links.map(({ label, url, note }) => (
       <li>
         <a href={url} {...externalLinkAttrs(url, site, "me")}>
           <b>{label[lang]}</b>

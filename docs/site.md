@@ -127,7 +127,7 @@ Zap のボタンはスクリプトが出すので、JavaScript が動かない�
 | `/sitemap-index.xml` | `@astrojs/sitemap` | ブログのページと、トップページ。トップページには、もう一方の言語と、`x-default` の `/` を添える。開発用のページと、`/` で終わらない URL は `src/lib/sitemap.ts` が外す |
 | `/robots.txt` | `src/pages/robots.txt.ts` | AI のものも含めて、クローラーを全部許し、sitemap の場所を示す。Cloudflare が中身を変えることがある（[deployment.md](deployment.md#cloudflare-の設定)） |
 
-メールアドレスとプロフィールへのリンクは、`src/lib/profile-links.ts` に置く。
+メールアドレス、マシュマロ、プロフィールへのリンクは、`src/lib/profile-links.ts` に置く。
 例外は、トップページのプロンプトの `github` と `zenn` で、行き先を `src/stage/lines.ts` に書いている。
 
 ## 画像

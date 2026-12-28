@@ -28,6 +28,7 @@ describe("buildLlmsTxt", () => {
   });
 
   it.each([
+    ["マシュマロ", "https://marshmallow-qa.com/tsukusulina"],
     ["YouTube", "https://www.youtube.com/@LinaTsukusu"],
     ["Twitter(自称X)", "https://x.com/TsukusuLina"],
     ["GitHub", "https://github.com/neverclear86"],
@@ -44,11 +45,12 @@ describe("buildLlmsTxt", () => {
     expect(text).not.toMatch(/\[[^\]]*\](?!\()/);
   });
 
-  it("リンクの節は YouTube、Twitter(自称X)、GitHub、Nostr、Zenn の順に並ぶ", () => {
+  it("リンクの節はマシュマロ、YouTube、Twitter(自称X)、GitHub、Nostr、Zenn の順に並ぶ", () => {
     const labels = [
       ...text.matchAll(/^- \[([^\]]+)\]\(https:\/\/(?!example\.com\/)/gm),
     ].map((m) => m[1]);
     expect(labels).toEqual([
+      "マシュマロ",
       "YouTube",
       "Twitter(自称X)",
       "GitHub",
