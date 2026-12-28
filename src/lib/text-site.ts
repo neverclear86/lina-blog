@@ -11,7 +11,12 @@ import { FEED_PATH, rssItemTitle } from "./blog/blog-rss";
 import type { BlogFrontmatter } from "./blog/blog-schema";
 import { newestPosts } from "./blog/latest-posts";
 import { isoJstDate } from "./jst-date";
-import { CONTACT_EMAIL, PROFILE_LINKS, profileLink } from "./profile-links";
+import {
+  CONTACT_EMAIL,
+  MARSHMALLOW,
+  PROFILE_LINKS,
+  profileLink,
+} from "./profile-links";
 
 /** Terminal columns that every line of the text version fits in. */
 const MAX_WIDTH = 80;
@@ -122,8 +127,8 @@ function fitWidth(text: string, maxWidth: number): string {
  * Japan time, its title (with `【PR】` for a sponsored post, cut with `...` to fit the line) and
  * the absolute URL of its page; without posts, a line says there are none. The profile links
  * print `shortForm` instead of `url` when a link has one. The contact section ends with a line
- * that invites contact, a line with the email address and a line with the URL of the Twitter
- * (self-proclaimed X) profile.
+ * that invites contact, a line with the email address, a line with the URL of the Twitter
+ * (self-proclaimed X) profile and a line with the URL of Marshmallow.
  *
  * @param locale Language of the text; the post titles stay in Japanese.
  * @param posts Posts of the `blog` collection, in any order.
@@ -177,6 +182,7 @@ export function buildTextSite(
     translate(locale, "top.contact.lead"),
     `${strings.contact.emailLabel} ${CONTACT_EMAIL}`,
     `${strings.contact.dmLabel} ${profileLink("twitter").url}`,
+    `${MARSHMALLOW.label[locale]} (${MARSHMALLOW.note[locale]}): ${MARSHMALLOW.url}`,
     "",
   ].join("\n");
 }

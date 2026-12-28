@@ -7,7 +7,7 @@
 import { LOCALES, type Locale } from "../i18n/locales";
 import { translate } from "../i18n/ui";
 import { FEED_PATH } from "./blog/blog-rss";
-import { CONTACT_EMAIL, PROFILE_LINKS } from "./profile-links";
+import { CONTACT_EMAIL, MARSHMALLOW, PROFILE_LINKS } from "./profile-links";
 
 /** Link text of each locale's top page. The type requires one for every locale. */
 const TOP_PAGE_LABELS: Record<Locale, string> = {
@@ -49,7 +49,7 @@ export function buildLlmsTxt(site: URL | undefined): string {
     "## リンク",
     "",
     `- メール: ${CONTACT_EMAIL}`,
-    ...PROFILE_LINKS.map(
+    ...[MARSHMALLOW, ...PROFILE_LINKS].map(
       ({ label, url, note }) => `- [${label.ja}](${url}): ${note.ja}`,
     ),
     "",

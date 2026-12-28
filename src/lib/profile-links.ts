@@ -8,6 +8,16 @@ import type { Locale } from "../i18n/locales";
 /** The address that messages to Lina go to. This is the only place it is written. */
 export const CONTACT_EMAIL = "contact@ikili.pro";
 
+/**
+ * The page on Marshmallow, which takes anonymous messages. It is a way to contact Lina and not a
+ * profile, so it is left out of `PROFILE_LINKS` and is not in the footer.
+ */
+export const MARSHMALLOW: Pick<ProfileLink, "label" | "url" | "note"> = {
+  label: { ja: "マシュマロ", en: "Marshmallow" },
+  url: "https://marshmallow-qa.com/tsukusulina",
+  note: { ja: "任意の文字列を送信可能", en: "Accepts any string" },
+};
+
 /** A profile on another service. */
 export interface ProfileLink {
   /** Service of the profile, by which `profileLink` finds it. */

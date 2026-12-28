@@ -169,20 +169,23 @@ describe("buildTextSite", () => {
       "ja",
       "メール: contact@ikili.pro",
       "Twitter(自称X) の DM: https://x.com/TsukusuLina",
+      "マシュマロ (任意の文字列を送信可能): https://marshmallow-qa.com/tsukusulina",
     ],
     [
       "en",
       "Email: contact@ikili.pro",
       "DM on Twitter (self-proclaimed X): https://x.com/TsukusuLina",
+      "Marshmallow (Accepts any string): https://marshmallow-qa.com/tsukusulina",
     ],
   ] as const)(
-    "%s: お問い合わせの節の末尾に、トップの誘いの行と、メールアドレスの行と、Twitter(自称X) の DM の行を載せる",
-    (locale, email, dm) => {
+    "%s: お問い合わせの節の末尾に、トップの誘いの行、メールアドレス、Twitter(自称X) の DM、マシュマロの行を載せる",
+    (locale, email, dm, marshmallow) => {
       const lines = buildTextSite(locale, [], site).split("\n");
-      expect(lines.slice(-4, -1)).toEqual([
+      expect(lines.slice(-5, -1)).toEqual([
         translate(locale, "top.contact.lead"),
         email,
         dm,
+        marshmallow,
       ]);
     },
   );
