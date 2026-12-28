@@ -72,6 +72,16 @@ Cloudflare は、Worker の手前で AI のクローラーを止めたり、`/ro
 3. AI Crawl Control で、Block になっているクローラーを全部 Allow にする（[Manage AI crawlers](https://developers.cloudflare.com/ai-crawl-control/features/manage-ai-crawlers/)）
 4. `curl -fsS https://ikili.pro/robots.txt` の出力が、build の出力の `robots.txt` と同じであることを確かめる
 
+### アクセス解析
+
+ページのビュー、参照元、国などは、[Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/) で数える（2026-12-29 から）。
+数字は、Cloudflare のダッシュボードの Web Analytics で見る。
+
+- 計測のスクリプトは、自動セットアップの設定により、Cloudflare がページを返すときに差し込む。build の出力には無いので、手元では動かない
+- サイトの CSP は、`static.cloudflareinsights.com` のスクリプトを許している（[site.md](site.md#content-security-policy)）。これを外すと、ブラウザーがスクリプトを止め、何も数えなくなる
+- `Cache-Control` に `no-transform` を付けたページには、スクリプトが入らない
+- 書く画面（`edit.ikili.pro`）の CSP では許さない。GitHub のトークンを持つページで、外のスクリプトを動かさないためである
+
 ### 連打を止めるルール
 
 Workers の無料プランは、Worker が動く回数が 1 日 10 万回までで、超えると `/` と `/api/*` がエラーになる。

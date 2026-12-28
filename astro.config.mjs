@@ -303,6 +303,10 @@ export default defineConfig({
         "frame-src https://www.youtube-nocookie.com",
       ],
       scriptDirective: {
+        // The script of Cloudflare Web Analytics, which Cloudflare adds to the pages as it serves
+        // them. Its URL has a version after the file name, so the whole host is allowed. A list
+        // here replaces Astro's own, so it has to name 'self' too.
+        resources: ["'self'", "https://static.cloudflareinsights.com"],
         hashes: [inlineHash(stageBootScript(STAGE_VERSION))],
       },
     },
