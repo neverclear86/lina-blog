@@ -171,6 +171,7 @@ Astro が、自分でまとめたスクリプトとスタイルのハッシュ�
 | :-- | :-- | :-- |
 | `img-src` | `'self' https://ikili.pro https://i.ytimg.com` | 記事の写真と、YouTube のサムネイル |
 | `frame-src` | `https://www.youtube-nocookie.com` | 記事の中の動画 |
+| `script-src` | `https://static.cloudflareinsights.com` | アクセス解析のスクリプト（[deployment.md](deployment.md#cloudflare-の設定)） |
 | `script-src` | `stageBootScript()`（`src/stage/boot.ts`）のハッシュ | トップページを始めるスクリプト。`is:inline` のスクリプトのハッシュは、Astro が入れない。今は `<meta>` より前で動くので、このハッシュが効くのは、方針をヘッダーに移したときである |
 
 - **`style` 属性は、どの要素にも書けない。** 方針が許していないので、値はクラスで渡す。`style` 属性と、`style` 属性として出力される `define:vars` があると、`src/styles/style-attributes.test.ts` が落ちる
