@@ -1002,6 +1002,32 @@ button:disabled {
   }
 }
 
+/* The zen mode: only the place to write, its buttons for the text, and the button that leads out.
+   What went wrong is still told across the top. */
+.zen.has-article {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.zen.has-article .article {
+  grid-column: 1;
+}
+
+.zen.has-article .list,
+.zen.has-article .article > .bar > :not(.zen-button) {
+  display: none;
+}
+
+.zen.has-article .article > .bar {
+  justify-content: flex-end;
+  min-height: 0;
+  padding-block: 0;
+  border-bottom: 0;
+}
+
+.zen.has-article .zen-button {
+  color: var(--muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .article[aria-busy] .tool-photo {
     animation: none;

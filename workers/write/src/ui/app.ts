@@ -10,6 +10,7 @@ import { ListView, nameOf } from "./list";
 import { openPublish } from "./publish";
 import { openSettings } from "./settings";
 import { openSetup } from "./setup";
+import { isZenKey } from "./zen-key";
 
 const VIM_KEY = "write:vim";
 /** Says after loading the newest version why the page was loaded again. */
@@ -33,6 +34,8 @@ export class App implements Screen {
   readonly #empty: HTMLElement;
   #view: ArticleView | null = null;
   #vim = localStorage.getItem(VIM_KEY) === "1";
+  /** Not kept: the page starts outside the zen mode each time it is loaded. */
+  #zen = false;
   /** Opening one article after another, never two at once. */
   #opening: Promise<void> = Promise.resolve();
   #troubleShown = "";
@@ -68,6 +71,10 @@ export class App implements Screen {
     addEventListener("popstate", () => this.#follow());
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) this.#view?.keepPlace();
+    });
+    // Before the editor: vim keeps the keys that it takes from going any further.
+    document.addEventListener("keydown", (event) => this.#onKey(event), {
+      capture: true,
     });
     this.#follow();
     if (sessionStorage.getItem(RELOADED_KEY) !== null) {
@@ -228,11 +235,13 @@ export class App implements Screen {
       slug,
       text,
       vim: this.#vim,
+      zen: this.#zen,
       loadPhoto: (slug, name) => this.#desk.loadPhoto(slug, name),
       addPhoto: (photo) => this.#desk.addPhoto(photo),
       onInput: () => this.#desk.typed(),
       onCompositionEnd: () => this.#desk.compositionEnded(),
       onBack: () => this.go(null),
+      onZen: () => this.#setZen(!this.#zen),
       onSettings: () => this.#openArticleSettings(),
       onPublish: () => {
         const row = this.#row(view.slug);
@@ -285,6 +294,20 @@ export class App implements Screen {
     if (on) localStorage.setItem(VIM_KEY, "1");
     else localStorage.removeItem(VIM_KEY);
     this.#view?.setVim(on);
+  }
+
+  #setZen(on: boolean): void {
+    this.#zen = on;
+    this.#root.classList.toggle("zen", on);
+    this.#view?.setZen(on);
+  }
+
+  /** The keys that work wherever the cursor is in the open article. */
+  #onKey(event: KeyboardEvent): void {
+    if (!isZenKey(event) || this.#view === null) return;
+    if (document.querySelector("dialog[open]") !== null) return;
+    event.preventDefault();
+    this.#setZen(!this.#zen);
   }
 
   #openArticleSettings(): void {
