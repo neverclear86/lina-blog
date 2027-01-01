@@ -1002,8 +1002,8 @@ button:disabled {
   }
 }
 
-/* The zen mode: only the place to write, and the button that leads out. What went wrong is still
-   told across the top. */
+/* The zen mode: only the place to write, its buttons for the text, and the button that leads out.
+   What went wrong is still told across the top. */
 .zen.has-article {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -1013,7 +1013,6 @@ button:disabled {
 }
 
 .zen.has-article .list,
-.zen.has-article .tools,
 .zen.has-article .article > .bar > :not(.zen-button) {
   display: none;
 }
@@ -1029,14 +1028,8 @@ button:disabled {
   color: var(--muted);
 }
 
-/* Photos are being put in. The button for photos, which shows it otherwise, is not there. */
-.zen.has-article .article[aria-busy] .zen-button {
-  animation: busy 1s ease-in-out infinite alternate;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .article[aria-busy] .tool-photo,
-  .zen.has-article .article[aria-busy] .zen-button {
+  .article[aria-busy] .tool-photo {
     animation: none;
     opacity: 0.5;
   }
