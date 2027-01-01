@@ -13,7 +13,6 @@ import { openSetup } from "./setup";
 import { isZenKey } from "./zen-key";
 
 const VIM_KEY = "write:vim";
-const ZEN_KEY = "write:zen";
 /** Says after loading the newest version why the page was loaded again. */
 const RELOADED_KEY = "write:reloaded";
 /** The last publishing whose failure the author was told of. */
@@ -35,7 +34,8 @@ export class App implements Screen {
   readonly #empty: HTMLElement;
   #view: ArticleView | null = null;
   #vim = localStorage.getItem(VIM_KEY) === "1";
-  #zen = localStorage.getItem(ZEN_KEY) === "1";
+  /** Not kept: the page starts outside the zen mode each time it is loaded. */
+  #zen = false;
   /** Opening one article after another, never two at once. */
   #opening: Promise<void> = Promise.resolve();
   #troubleShown = "";
@@ -48,7 +48,6 @@ export class App implements Screen {
   /** @param makeDesk Makes the desk, which needs the screen to read from. */
   constructor(root: HTMLElement, makeDesk: (screen: Screen) => Desk) {
     this.#root = root;
-    root.classList.toggle("zen", this.#zen);
     this.#list = new ListView({
       onOpen: (slug) => this.go(slug),
       onCreate: () => void this.#create(),
@@ -299,8 +298,6 @@ export class App implements Screen {
 
   #setZen(on: boolean): void {
     this.#zen = on;
-    if (on) localStorage.setItem(ZEN_KEY, "1");
-    else localStorage.removeItem(ZEN_KEY);
     this.#root.classList.toggle("zen", on);
     this.#view?.setZen(on);
   }
