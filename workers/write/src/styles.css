@@ -1002,8 +1002,41 @@ button:disabled {
   }
 }
 
+/* The zen mode: only the place to write, and the button that leads out. What went wrong is still
+   told across the top. */
+.zen.has-article {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.zen.has-article .article {
+  grid-column: 1;
+}
+
+.zen.has-article .list,
+.zen.has-article .tools,
+.zen.has-article .article > .bar > :not(.zen-button) {
+  display: none;
+}
+
+.zen.has-article .article > .bar {
+  justify-content: flex-end;
+  min-height: 0;
+  padding-block: 0;
+  border-bottom: 0;
+}
+
+.zen.has-article .zen-button {
+  color: var(--muted);
+}
+
+/* Photos are being put in. The button for photos, which shows it otherwise, is not there. */
+.zen.has-article .article[aria-busy] .zen-button {
+  animation: busy 1s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .article[aria-busy] .tool-photo {
+  .article[aria-busy] .tool-photo,
+  .zen.has-article .article[aria-busy] .zen-button {
     animation: none;
     opacity: 0.5;
   }

@@ -19,12 +19,15 @@ export type ArticleViewOptions = {
   slug: string;
   text: string;
   vim: boolean;
+  zen: boolean;
   /** Called with the slug, which changes when the article becomes a copy or goes out. */
   loadPhoto: (slug: string, name: string) => ReturnType<LoadPhoto>;
   addPhoto: (photo: Blob) => Promise<string>;
   onInput: () => void;
   onCompositionEnd: () => void;
   onBack: () => void;
+  /** The button that turns the zen mode on and off. */
+  onZen: () => void;
   onSettings: () => void;
   /** The button at the top right: publish or update. */
   onPublish: () => void;
@@ -45,6 +48,7 @@ export class ArticleView {
   readonly #fields: HTMLElement;
   readonly #broken: HTMLElement;
   readonly #state = el("p", { className: "article-state", role: "status" });
+  readonly #zen: HTMLButtonElement;
   readonly #settings: HTMLButtonElement;
   readonly #publish: HTMLButtonElement;
   readonly #page: HTMLElement;
@@ -142,6 +146,20 @@ export class ArticleView {
       },
     });
 
+    this.#zen = el(
+      "button",
+      {
+        type: "button",
+        className: "icon-button zen-button",
+        title: "禅モード（Ctrl+\\）",
+        "aria-label": "禅モード",
+        "aria-pressed": String(options.zen),
+        onclick: options.onZen,
+        // Keeps the focus in the text, so that the keyboard of the phone stays.
+        onmousedown: (event: MouseEvent) => event.preventDefault(),
+      },
+      icon("zen"),
+    );
     this.#settings = el(
       "button",
       {
@@ -181,6 +199,7 @@ export class ArticleView {
           icon("back"),
         ),
         this.#state,
+        this.#zen,
         this.#settings,
         this.#publish,
       ),
@@ -287,6 +306,18 @@ export class ArticleView {
   setVim(on: boolean): void {
     this.#vim = on;
     void this.#editor.setVim(on);
+  }
+
+  /** Called after the page has hidden or shown what the zen mode leaves out. */
+  setZen(on: boolean): void {
+    this.#zen.setAttribute("aria-pressed", String(on));
+    const focused = document.activeElement;
+    if (focused?.checkVisibility() !== false) return;
+    // The focus does not stay on something that is not there to be seen. It goes to the text: on the
+    // button, the next space would turn the zen mode off again.
+    this.#editor.focus();
+    // A text that cannot be written in now takes no focus.
+    if (document.activeElement === focused) this.#zen.focus();
   }
 
   setEditable(editable: boolean): void {
